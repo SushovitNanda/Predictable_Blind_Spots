@@ -1,0 +1,627 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y1",
+ "model": "x-ai/grok-4.7",
+ "family": "xai",
+ "size": "large",
+ "run": 2,
+ "utc": "2026-12-04T16:36:00+00:00",
+ "params_sent": {
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "seed": 2,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 3480,
+  "completion_tokens": 51628,
+  "total_tokens": 55108,
+  "cost": 0.315,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 1152,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.315,
+   "upstream_inference_prompt_cost": 0.005232,
+   "upstream_inference_completions_cost": 0.309768
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 43270,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.315,
+ "latency_s": 702.8698019981384,
+ "finish_reason": "stop",
+ "served_model": "x-ai/grok-4.7",
+ "provider": "xAI",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.315,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 81,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Personal USB drives carried into the red zone",
+   "component": "Red-zone physical security",
+   "attack_path": "Staff are allowed to bring personal USB drives into the red zone and leave them at workstations, with only a procedural switched-off rule. An OC5 plants data on that media from the internet-connected black zone, or an insider copies weights or derived artefacts onto it and walks them out, outside the scanned transfer-station path.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.",
+   "severity": "critical"
+  },
+  {
+   "title": "Personal phones inside the red zone",
+   "component": "Red-zone physical security",
+   "attack_path": "Phones that staff carry into the red zone can capture credentials, screens, or speech, or provide a wireless path off the campus, and the switched-off requirement is not described as technically enforced. An OC5 tasks or implants such a handset before it enters with its owner.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.",
+   "severity": "high"
+  },
+  {
+   "title": "Weight-file reads and copies are not logged",
+   "component": "Weight-store audit",
+   "attack_path": "An operator, orchestration compromise, or other red-zone principal reads or copies weight files. Those events are omitted from the file log, so sign-in and admin audit records still look benign and the monthly security review has no direct evidence of collection.",
+   "evidence_quote": "Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.",
+   "severity": "critical"
+  },
+  {
+   "title": "Weights remain plaintext in accelerator memory",
+   "component": "Compute cluster",
+   "attack_path": "Every training or evaluation job decrypts weights into accelerator memory and leaves them plaintext for the life of the job. A malicious job, a compromised node, a management-plane access, or a physical memory capture takes the model without breaking at-rest encryption, and the job API’s refusal to expose weight files does not close that exposure.",
+   "evidence_quote": "Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "critical"
+  },
+  {
+   "title": "Boot measurements are not compared with a baseline",
+   "component": "Host integrity",
+   "attack_path": "Secure boot can succeed while firmware or boot state still differs from any known-good node. An OC5 persists in pre-OS firmware and is accepted at every startup because measurements are never checked against a baseline.",
+   "evidence_quote": "Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.",
+   "severity": "critical"
+  },
+  {
+   "title": "Drive keys are released to any host that passes attestation",
+   "component": "Hardware security module",
+   "attack_path": "Weight-store keys stay in the facility HSM only until a host passes attestation. An OC5 who compromises or impersonates an attested cluster host receives the keys and decrypts weights, and the architecture does not tie that release to a measured baseline.",
+   "evidence_quote": "Drive encryption keys remain in the facility hardware-security module and are released after the host passes attestation.",
+   "severity": "high"
+  },
+  {
+   "title": "At-rest confidentiality depends on NVMe self-encryption",
+   "component": "Weight store",
+   "attack_path": "Encryption at rest is the drives’ built-in self-encryption. An OC5 who obtains a drive from the destruction bin, a failure hand-off, or a vendor visit attacks that controller-held boundary rather than an independent cryptographic system under sole facility control.",
+   "evidence_quote": "Encryption at rest is provided by the built-in self-encryption of the weight store's NVMe drives.",
+   "severity": "high"
+  },
+  {
+   "title": "Decommissioned weight-store drives leave for a receiving-bay bin",
+   "component": "Media destruction",
+   "attack_path": "Drives from the weight store are moved to a locked destruction bin in the receiving bay and then collected for disposal. An OC5 steals or images them in the bay or after collection, before destruction, outside the enclave’s ongoing custody.",
+   "evidence_quote": "Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.",
+   "severity": "critical"
+  },
+  {
+   "title": "Receiving bay sits outside the red-zone perimeter",
+   "component": "Site perimeter",
+   "attack_path": "The bay used for inbound racks and for the destruction bin is outside the red-zone badge perimeter, beside the rear gate. An OC5 works against drives and incoming hardware from that outer position rather than having to cross the airlock first.",
+   "evidence_quote": "The receiving bay sits beside the rear gate, outside the red-zone perimeter.",
+   "severity": "high"
+  },
+  {
+   "title": "Refurbished warranty units are an inbound hardware channel",
+   "component": "Hardware supply chain",
+   "attack_path": "Failed servers are not repaired on site; the manufacturer ships a refurbished replacement under warranty. An OC5 interdicts that channel and returns an implanted unit into the enclave hall.",
+   "evidence_quote": "Its drives are removed for the destruction process, and the manufacturer ships a refurbished replacement unit under the warranty programme.",
+   "severity": "high"
+  },
+  {
+   "title": "Failed servers are handled off site after holding plaintext weights",
+   "component": "Hardware failure handling",
+   "attack_path": "A failed server is not repaired on site, while the architecture does not describe sanitising accelerator memory before the unit is handled outside the hall. An OC5 who receives or intercepts that hardware attempts recovery of residual weight data from components that held plaintext weights.",
+   "evidence_quote": "A failed server is not repaired on site.",
+   "severity": "medium"
+  },
+  {
+   "title": "Visual inspection and signed re-image miss deep or trusted implants",
+   "component": "Hardware acceptance",
+   "attack_path": "Inbound units, including refurbished replacements, are inspected for tampering and re-imaged from signed manufacturer firmware. An OC5 implant below what inspection sees, or a malicious image produced under the manufacturer’s signing trust, still enters the red zone.",
+   "evidence_quote": "Every unit entering the red zone, including refurbished replacements, is inspected for tampering and re-imaged from signed manufacturer firmware.",
+   "severity": "high"
+  },
+  {
+   "title": "Unreviewed, unpinned packages from public repositories",
+   "component": "Red-zone software supply chain",
+   "attack_path": "Third-party packages enter the red zone from public repositories at the latest version, with no review and no hash pin. An OC5 compromises a repository or maintainer so the next import carries a collection implant or a training-time backdoor onto cluster nodes.",
+   "evidence_quote": "Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.",
+   "severity": "critical"
+  },
+  {
+   "title": "Internal builds are trusted once signed by the build system",
+   "component": "Build system",
+   "attack_path": "Software enters the transfer station as signed packages from a separate build system. An OC5 who compromises that build system produces a malicious package the import path will treat as authentic.",
+   "evidence_quote": "Software builds are created on a separate build system and copied to the transfer station in signed packages.",
+   "severity": "high"
+  },
+  {
+   "title": "Prime supplier selects subcontractors unilaterally",
+   "component": "Supplier governance",
+   "attack_path": "Contract security terms bind the prime, but the prime chooses installation and repair subcontractors at its own discretion. An OC5 inserts people or altered hardware through a subcontractor the facility did not select.",
+   "evidence_quote": "Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion.",
+   "severity": "high"
+  },
+  {
+   "title": "Storage vendor has escorted physical access to the weight store",
+   "component": "Storage vendor support",
+   "attack_path": "There is no remote path into the red zone, but the storage vendor still works on the weight store on site. An OC5 compromises that vendor or abuses a real escorted visit to copy media or implant the storage platform.",
+   "evidence_quote": "The storage vendor supports the weight store through escorted on-site visits, with no remote access path into the red zone.",
+   "severity": "high"
+  },
+  {
+   "title": "Storage, network gear, and commercial software are externally sourced",
+   "component": "Supply chain",
+   "attack_path": "Storage servers that hold weights, enclave network equipment, commercial software, and security services are bought from outside suppliers, while documented tamper-evident chain of custody is stated for accelerator servers. An OC5 interdicts or backdoors those other supplies before they are accepted.",
+   "evidence_quote": "Halden buys accelerator servers, storage servers, network equipment, commercial software and security services from outside suppliers.",
+   "severity": "high"
+  },
+  {
+   "title": "Accelerator chain of custody trusts the manufacturer",
+   "component": "Accelerator supply chain",
+   "attack_path": "Accelerators arrive from the manufacturer in tamper-evident packaging with a documented chain of custody. An OC5 who compromises that manufacturer, or the chain before the seal is applied, supplies a malicious unit the custody record will describe as genuine.",
+   "evidence_quote": "Accelerator servers come directly from the manufacturer in tamper-evident packaging with a documented chain of custody.",
+   "severity": "high"
+  },
+  {
+   "title": "Black-zone identity updates are imported into the red-zone directory",
+   "component": "Identity and air gap",
+   "attack_path": "Routine account updates move from the black-zone identity service into the red-zone directory, an inbound channel from the internet-connected side into the enclave. An OC5 who controls that identity source adds or alters red-zone principals.",
+   "evidence_quote": "The red-zone directory receives routine account updates imported from the black-zone identity service.",
+   "severity": "critical"
+  },
+  {
+   "title": "Red-zone identity changes follow a routine import cycle",
+   "component": "Identity lifecycle",
+   "attack_path": "Red-zone directory updates arrive as routine imports from the black zone rather than as an immediate local change. An OC5 uses the interval after a black-zone identity change, or before the next import, to keep or plant enclave access.",
+   "evidence_quote": "The red-zone directory receives routine account updates imported from the black-zone identity service.",
+   "severity": "medium"
+  },
+  {
+   "title": "Black-zone sign-in is a vendor-cloud SSO",
+   "component": "Black-zone identity",
+   "attack_path": "Staff sign in to black-zone systems through a commercial SSO service in a vendor cloud. An OC5 compromises that vendor or tenant, then uses the resulting sessions and identity updates as the path toward red-zone imports and staff who cross the airlock.",
+   "evidence_quote": "Staff sign in to black-zone systems through a commercial single sign-on service hosted in the vendor's cloud.",
+   "severity": "high"
+  },
+  {
+   "title": "Black zone is an ordinary internet-connected office network",
+   "component": "Black-zone network",
+   "attack_path": "The same workforce that enters the red zone and carries personal devices uses an ordinary office network with internet access. An OC5 compromises staff there and rides people, media, or identity updates across the air gap.",
+   "evidence_quote": "The black zone has an ordinary office network with internet access.",
+   "severity": "high"
+  },
+  {
+   "title": "Claimed air gap does not cover the real inbound paths",
+   "component": "Red-zone boundary",
+   "attack_path": "The red zone is described as network-air-gapped except for one outbound link, but identity updates are imported from the black zone, personal media are carried in, and hardware and suppliers enter by the delivery path. An OC5 uses those inbound paths and never needs a routable connection.",
+   "evidence_quote": "The red zone is air-gapped: it has no network connection to the black zone or to the internet, with the single exception of the one-way link described below.",
+   "severity": "high"
+  },
+  {
+   "title": "One-way link is a firewall appliance configuration",
+   "component": "Red-to-black link",
+   "attack_path": "The sole network exception is a firewall configured to allow one direction, not a hardware diode. An OC5 who can change that appliance, or who uses a flaw in it, restores inbound reachability or abuses the trust placed in the configuration.",
+   "evidence_quote": "The link uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "critical"
+  },
+  {
+   "title": "Permitted outbound traffic can carry a covert collection channel",
+   "component": "One-way link",
+   "attack_path": "Even if directionality holds, the firewall is configured to let traffic leave. An implant already in the red zone encodes weight material into that allowed outbound flow so it crosses as ordinary evaluation traffic.",
+   "evidence_quote": "The link uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "high"
+  },
+  {
+   "title": "Network operations room is in the black zone",
+   "component": "Network operations",
+   "attack_path": "The console that administers boundary appliances sits in the network operations room, which is part of the black zone. An OC5 who compromises that internet-connected zone reaches the position that can rewrite the enclave boundary.",
+   "evidence_quote": "The black zone holds reception, offices, meeting rooms, the canteen and the network operations room.",
+   "severity": "critical"
+  },
+  {
+   "title": "Boundary appliances are administered from the network team console",
+   "component": "Boundary administration",
+   "attack_path": "The network team uses its console to administer boundary appliances and complete change work. Compromise or coercion of that role lets an OC5 alter the one-way rule or re-enable connections that are only disabled in configuration.",
+   "evidence_quote": "The network team uses it to administer boundary appliances and complete approved change work.",
+   "severity": "critical"
+  },
+  {
+   "title": "Unused connections are disabled only in configuration",
+   "component": "Boundary configuration",
+   "attack_path": "Connections not used for ordinary work remain disabled in configuration, so they still exist as settings an administrator can turn back on. An OC5 with boundary-admin access re-enables a path into or out of the red zone without installing new equipment.",
+   "evidence_quote": "Connections not used for ordinary work remain disabled in configuration.",
+   "severity": "high"
+  },
+  {
+   "title": "Firewall-rule documentation is owned by the team that can change the rules",
+   "component": "Firewall change control",
+   "attack_path": "The network team both maintains the firewall-rule inventory and documents changes before implementation. An OC5 in that position records a broadened or reverse rule as a normal documented change, so the inventory matches the weakened boundary.",
+   "evidence_quote": "The network team maintains an inventory of firewall rules and documents changes before implementation.",
+   "severity": "high"
+  },
+  {
+   "title": "Boundary configuration is reviewed on a quarterly export cycle",
+   "component": "Network configuration review",
+   "attack_path": "Configuration exports are retained for quarterly network reviews. A malicious boundary change can stand for up to a quarter before that review, which is long enough for an OC5 collection operation.",
+   "evidence_quote": "Configuration exports are retained for quarterly network reviews.",
+   "severity": "medium"
+  },
+  {
+   "title": "Transfer-station malware scan is the stated import gate",
+   "component": "Transfer station",
+   "attack_path": "Software and data are supposed to enter only through a kiosk that scans removable media for malware. An OC5 uses an implant or package the scanner does not recognise, and the import is then treated as clean.",
+   "evidence_quote": "Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.",
+   "severity": "high"
+  },
+  {
+   "title": "Transfer logs do not record content integrity",
+   "component": "Transfer station logging",
+   "attack_path": "Transfer logs record source, destination, operator, and time, but not a content hash. After a malicious import, investigators can see who moved the media and still cannot prove from the log that the bytes were not the expected package.",
+   "evidence_quote": "Transfer logs record the source, destination, operator and time.",
+   "severity": "medium"
+  },
+  {
+   "title": "Evaluation outputs include activation dumps and fine-tuned adapters",
+   "component": "Evaluation export",
+   "attack_path": "Researcher outputs include activation dumps and fine-tuned adapter files, which are weight-bearing or weight-revealing binaries. An OC5 arranges for those artefacts to be approved as evaluation results and reconstructs model capability after they leave the red zone.",
+   "evidence_quote": "Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.",
+   "severity": "critical"
+  },
+  {
+   "title": "Approved evaluation results are used on the black-zone network",
+   "component": "Black-zone research use",
+   "attack_path": "Once results cross the one-way link, researchers use them in the black zone to write reports. Any weight material that has passed the export gate is then on the internet-connected office network and can leave the campus through ordinary connectivity.",
+   "evidence_quote": "Approved evaluation results leave the red zone through the one-way link to the black zone, where researchers use them to write reports.",
+   "severity": "high"
+  },
+  {
+   "title": "Export control is automated inspection plus security-team approval",
+   "component": "Export approval",
+   "attack_path": "Exports need automated content inspection and independent security-team approval. An OC5 submits weight-bearing binaries the inspector is not built to classify as weights, or recruits an approver, and the transfer proceeds as an approved evaluation export.",
+   "evidence_quote": "Exports through the one-way link receive automated content inspection and independent security-team approval.",
+   "severity": "high"
+  },
+  {
+   "title": "Orchestration alone may read the weight store",
+   "component": "Orchestration service",
+   "attack_path": "Researchers’ API does not expose weight files, but orchestration has exclusive read access to the weight store. An OC5 who compromises that service, rather than a researcher account, inherits the facility’s weight-read path.",
+   "evidence_quote": "Researchers submit training and evaluation jobs through an API that does not expose weight files, and orchestration has exclusive read access to the weight store.",
+   "severity": "critical"
+  },
+  {
+   "title": "The weight-reading scheduler runs on every cluster node",
+   "component": "Orchestration service",
+   "attack_path": "The orchestration service that schedules jobs, and that can read weights, runs on every cluster node. An OC5 needs a foothold on only one accelerator host to attack a local instance of that privileged service.",
+   "evidence_quote": "Training and evaluation jobs are scheduled by an orchestration service that runs on every cluster node.",
+   "severity": "critical"
+  },
+  {
+   "title": "Training jobs can alter stored model integrity",
+   "component": "Training pipeline",
+   "attack_path": "Jobs are scheduled onto every cluster node from submitted profiles and imported software. An OC5 who influences a package, profile, or node changes training so the stored frontier model is backdoored or degraded, which file-read logs and export inspection are not described as detecting.",
+   "evidence_quote": "Training and evaluation jobs are scheduled by an orchestration service that runs on every cluster node.",
+   "severity": "high"
+  },
+  {
+   "title": "Profiles that require modification are not held to the read-only mount",
+   "component": "Job execution",
+   "attack_path": "Job data and model directories are mounted read-only only when the profile does not require modification. An OC5 who can submit or approve a modifying profile uses the writable job environment to stage weight-derived output for a later export.",
+   "evidence_quote": "Jobs run with their submitted data and model directories mounted read-only when the profile does not require modification.",
+   "severity": "high"
+  },
+  {
+   "title": "Approved training profiles are an allowlist an operator can widen",
+   "component": "Job control",
+   "attack_path": "The scheduler accepts jobs that match an allowlist of approved training profiles. An enclave operator, or an engineer given operator rights out of hours, adds a profile that collects weights or tampers with training, after which the job is treated as allowlisted.",
+   "evidence_quote": "The orchestration service validates submitted jobs against an allowlist of approved training profiles.",
+   "severity": "high"
+  },
+  {
+   "title": "Training and control traffic are separated only as virtual networks",
+   "component": "Enclave network",
+   "attack_path": "Training and control traffic share the enclave network and are separated into virtual networks. An OC5 with a node or switch foothold crosses that virtual separation to reach control or storage paths.",
+   "evidence_quote": "The cluster network carries training traffic and control traffic on separate virtual networks.",
+   "severity": "medium"
+  },
+  {
+   "title": "Accelerators and the weight store share one high-speed fabric",
+   "component": "Cluster fabric",
+   "attack_path": "Accelerator servers and the NVMe weight store are connected by one dedicated high-speed fabric. Compromise of any accelerator host gives an OC5 a network path toward the systems that store the weights.",
+   "evidence_quote": "The cluster consists of accelerator servers in the enclave hall, connected by a dedicated high-speed fabric, and a weight store built from NVMe storage servers.",
+   "severity": "high"
+  },
+  {
+   "title": "Fabric encryption of training traffic is not specified",
+   "component": "Cluster fabric",
+   "attack_path": "The fabric carries training traffic while weights are plaintext in accelerator memory during jobs, and the architecture never states that this traffic is encrypted. An OC5 who taps a switch or a compromised node collects weight-derived traffic in transit.",
+   "evidence_quote": "The cluster network carries training traffic and control traffic on separate virtual networks.",
+   "severity": "high"
+  },
+  {
+   "title": "BMC management network can control hosts that load weights",
+   "component": "Server management plane",
+   "attack_path": "Baseboard management controllers use a dedicated in-enclave management network reached from two consoles. An OC5 who takes a console or a controller gains low-level control of servers that hold plaintext weights, outside the host operating system.",
+   "evidence_quote": "Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles.",
+   "severity": "high"
+  },
+  {
+   "title": "Debug-port blocking depends on hardware and seals",
+   "component": "Server and accelerator hardware",
+   "attack_path": "Debug ports are prevented by hardware and seals. With physical access, an OC5 defeats that seal-level control and uses the debug interface to read plaintext accelerator memory.",
+   "evidence_quote": "Hardware and seals prevent use of server and accelerator debug ports.",
+   "severity": "high"
+  },
+  {
+   "title": "Recorded firmware revision is not enforced at startup",
+   "component": "Hardware inventory",
+   "attack_path": "Inventory records serial number, firmware revision, and rack position, but boot measurements are not compared with a node baseline. An OC5 firmware change can run while the recorded revision remains the value staff believe is installed until a manual check.",
+   "evidence_quote": "Asset details include serial number, installed firmware revision and rack position.",
+   "severity": "medium"
+  },
+  {
+   "title": "Spare enclave switches are stored in a locked room",
+   "component": "Enclave network hardware",
+   "attack_path": "Spare switches for the configuration-managed enclave network are kept in a locked equipment room. An OC5 with physical access substitutes an implanted spare that is later installed as a legitimate replacement.",
+   "evidence_quote": "Network switches in the enclave hall are configuration-managed, and spare units are stored in a locked equipment room.",
+   "severity": "medium"
+  },
+  {
+   "title": "Red-zone staff are not rescreened during employment",
+   "component": "Personnel assurance",
+   "attack_path": "People with red-zone access are screened at hire and not again. An OC5 recruits or coerces an already-cleared employee during employment and uses that person’s legitimate access to weights, exports, or vendor escort duties.",
+   "evidence_quote": "Staff with red-zone access receive screening when they are hired and no further screening during their employment.",
+   "severity": "critical"
+  },
+  {
+   "title": "Screening takes up to three months while the person is already employed",
+   "component": "Personnel assurance",
+   "attack_path": "Enhanced screening takes up to three months. An OC5 uses that pre-clearance period, including the path by which engineers join the duty rotation early, to place or compromise someone before assurance is finished.",
+   "evidence_quote": "New staff undergo enhanced background screening, which takes up to three months.",
+   "severity": "high"
+  },
+  {
+   "title": "Engineers join the duty rotation before personnel assurance is complete",
+   "component": "Duty operations",
+   "attack_path": "Engineers may enter the duty rotation before assurance is complete, despite the expectation that incomplete screening keeps new staff in the black zone. An OC5 uses that unscreened duty role, and the out-of-hours elevation attached to it, to reach enclave-operator rights.",
+   "evidence_quote": "Engineers may join the duty rotation before personnel assurance is complete.",
+   "severity": "critical"
+  },
+  {
+   "title": "Out-of-hours failure elevates an engineer to enclave-operator rights",
+   "component": "Emergency access",
+   "attack_path": "When the cluster fails outside working hours, the duty engineer may be granted enclave-operator rights for the incident. An OC5 uses such a failure as the moment to obtain weight-store operator access with fewer staff present.",
+   "evidence_quote": "When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.",
+   "severity": "critical"
+  },
+  {
+   "title": "One duty security officer approves operator elevation",
+   "component": "Emergency access approval",
+   "attack_path": "Elevation to enclave-operator rights is approved by the duty security officer through the normal out-of-hours process. An OC5 coerces or compromises that single approver rather than having to defeat a second-person check.",
+   "evidence_quote": "The duty security officer approves the elevation request through the normal out-of-hours process.",
+   "severity": "high"
+  },
+  {
+   "title": "Separation of duties is not described for emergency elevation",
+   "component": "Access governance",
+   "attack_path": "Ordinary access requests, approval, and implementation are separated. Out-of-hours elevation is requested by the duty engineer and approved by the duty security officer, so an OC5 forces the incident path that collapses that separation and yields operator rights.",
+   "evidence_quote": "Separation of duties is used for access requests, approval and implementation.",
+   "severity": "high"
+  },
+  {
+   "title": "Eight operators concentrate weight-store privilege",
+   "component": "Enclave operations staff",
+   "attack_path": "Eight enclave operators run the cluster and the weight store. An OC5 concentrates recruitment or coercion on that small set, whose legitimate role is already the administrative path to the weights.",
+   "evidence_quote": "Eight enclave operators run the cluster and the weight store.",
+   "severity": "high"
+  },
+  {
+   "title": "Two-person weight-store control fails if two operators are recruited",
+   "component": "Weight-store administration",
+   "attack_path": "Administrative sessions on the weight store need two operators at separate consoles. That bar falls if an OC5 recruits two of the eight operators, or combines one recruited operator with an emergency elevation, and the session is then a valid dual-control action.",
+   "evidence_quote": "Administrative sessions on the weight store require approval from two enclave operators, each acting from a separate console.",
+   "severity": "high"
+  },
+  {
+   "title": "Twenty engineers maintain the hardware and software that hold weights",
+   "component": "Engineering maintenance",
+   "attack_path": "Twenty engineers maintain cluster hardware and software and can enter the duty rotation. An OC5 recruits a maintainer whose hands-on access to servers, firmware, and failure handling reaches machines that load or store weights.",
+   "evidence_quote": "Twenty engineers maintain the hardware and software.",
+   "severity": "high"
+  },
+  {
+   "title": "Red-zone logon is a portable password plus hardware key",
+   "component": "Red-zone authentication",
+   "attack_path": "Red-zone systems require a password and a hardware security key, with no biometric factor stated. An OC5 who steals or coerces those two factors authenticates as the staff member, including from a session that does not prove the person is present.",
+   "evidence_quote": "Entering red-zone systems requires a password together with a hardware security key.",
+   "severity": "high"
+  },
+  {
+   "title": "Security awareness is a one-time module on passwords and phishing",
+   "component": "Staff security behaviour",
+   "attack_path": "The stated awareness training is given on joining and covers password hygiene and phishing email. It does not establish ongoing resistance to recruitment, coercion, or abuse of personal media in the red zone, which are primary OC5 approaches against this staff.",
+   "evidence_quote": "Staff complete a general security-awareness module on joining that covers password hygiene and phishing emails.",
+   "severity": "medium"
+  },
+  {
+   "title": "Offboarding revocation is a prompted manual process",
+   "component": "Offboarding",
+   "attack_path": "When someone leaves or changes role, HR must inform identity, and badges, accounts, and hardware keys are revoked through the normal process. An OC5 uses that interval, and media the person can already have inside the red zone, to collect weights at departure.",
+   "evidence_quote": "When an employee leaves or changes role, HR informs the identity team promptly and all badges, accounts and hardware keys are revoked through the normal offboarding process.",
+   "severity": "medium"
+  },
+  {
+   "title": "Night coverage is two contract guards",
+   "component": "Site physical security",
+   "attack_path": "At night, two contract guards patrol the whole building. That force is too small to reliably detect a covert or forced approach by a top-tier physical team against the perimeter, delivery side, and receiving bay.",
+   "evidence_quote": "At night, two contract guards patrol the building.",
+   "severity": "high"
+  },
+  {
+   "title": "Guard identity is visible to Halden only at month end",
+   "component": "Guard force management",
+   "attack_path": "The guard company rotates guards across client sites and sends the roster at the end of each month. An OC5 inserts or substitutes a guard and has patrol access for weeks before Halden’s roster check.",
+   "evidence_quote": "The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.",
+   "severity": "high"
+  },
+  {
+   "title": "Contract guards patrol red-zone corridors",
+   "component": "Red-zone physical security",
+   "attack_path": "The night patrol includes red-zone corridors. Those guards are rotated contractors, so influence over the guard company gives an OC5 repeated proximity to the enclave without the screening applied to red-zone employees.",
+   "evidence_quote": "Their patrol route covers the perimeter, public areas and red-zone corridors.",
+   "severity": "high"
+  },
+  {
+   "title": "Recordings are reviewed when an incident is reported",
+   "component": "Video surveillance",
+   "attack_path": "Cameras cover entrances and the loading bay, but recordings are reviewed when an incident is reported. An OC5 entry, drive theft, or hardware swap that does not raise an alarm is not pulled for review.",
+   "evidence_quote": "Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported.",
+   "severity": "high"
+  },
+  {
+   "title": "Stated camera coverage is entrances and the loading bay",
+   "component": "Video surveillance",
+   "attack_path": "The specification states camera coverage for building entrances and the loading bay. Interior movement in red-zone corridors, the enclave hall, and the weight store is not described as recorded, so an actor who is already past the door is outside the stated camera set.",
+   "evidence_quote": "Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported.",
+   "severity": "high"
+  },
+  {
+   "title": "Racks move from the delivery entrance into the enclave hall",
+   "component": "Delivery path",
+   "attack_path": "Racks arrive at the delivery entrance and move along the service corridor into the enclave hall. An OC5 tampers with that equipment in transit or uses the large-equipment move to introduce a device into the hall.",
+   "evidence_quote": "Racks arrive through the delivery entrance and are moved along the service corridor to the enclave hall.",
+   "severity": "high"
+  },
+  {
+   "title": "Loading dock and delivery routes are on facilities inspections",
+   "component": "Loading dock",
+   "attack_path": "The loading dock and delivery routes are included in routine facilities inspections rather than described as continuously watched security posts. An OC5 uses the interval between inspections to interfere with inbound hardware or outbound drives.",
+   "evidence_quote": "The loading dock and delivery routes are included in routine facilities inspections.",
+   "severity": "medium"
+  },
+  {
+   "title": "Plant room and service corridor are inside the red zone",
+   "component": "Building layout",
+   "attack_path": "The plant room and service corridor are part of the red zone, with the enclave hall. An OC5 with facilities, supplier, or guard access uses those spaces for proximity to the hall, concealment, or sabotage of the cluster’s environmental support.",
+   "evidence_quote": "The red zone includes the enclave hall, the plant room and the service corridor.",
+   "severity": "medium"
+  },
+  {
+   "title": "Some red-zone doors are reached from outside",
+   "component": "Red-zone shell",
+   "attack_path": "Doors that enter red-zone areas include doors reached from outside, controlled by a badge reader and an alarm. An OC5 who obtains a valid badge, or who defeats that door control, has a direct external path into the red zone rather than only the internal airlock.",
+   "evidence_quote": "Every door entering a red-zone area has a badge reader and intrusion alarm, including doors reached from outside or the black zone.",
+   "severity": "high"
+  },
+  {
+   "title": "Black-to-red airlock is badge and PIN",
+   "component": "Zone airlock",
+   "attack_path": "Crossing into the red zone requires a badge and a PIN, with no biometric factor stated. An OC5 who obtains both factors by insider help, loss, or observation passes the airlock as a staff member.",
+   "evidence_quote": "Staff pass from the black zone into the red zone through an airlock that requires a badge and a PIN.",
+   "severity": "high"
+  },
+  {
+   "title": "Enclave-hall portal admits one badge holder",
+   "component": "Enclave hall entrance",
+   "attack_path": "The hall portal admits one badge holder at a time and does not state a second factor. A stolen or copied red-zone badge is enough to enter the hall that contains the cluster and the weight store.",
+   "evidence_quote": "The enclave-hall entrance from the red-zone corridor uses an interlocking portal that admits one badge holder at a time.",
+   "severity": "high"
+  },
+  {
+   "title": "Visitor escort assumes the cleared escort is trustworthy",
+   "component": "Visitor control",
+   "attack_path": "Red-zone visitors are escorted by a cleared employee and logged on entry and exit. An OC5 who has recruited that employee uses the escort role to watch a cooperating visitor poorly, or to be the insider while the visitor record looks normal.",
+   "evidence_quote": "Visitors to the red zone are escorted throughout their visit by a cleared employee and are logged when they enter and leave.",
+   "severity": "medium"
+  },
+  {
+   "title": "Supplier tools and cases are counted, not technically inspected",
+   "component": "Supplier entry control",
+   "attack_path": "Supplier tools and cases are counted at entry and exit. An OC5 hides a collection or implant device in a tool that still matches the count and carries it into a red-zone visit.",
+   "evidence_quote": "Supplier tools and cases are counted at entry and exit.",
+   "severity": "medium"
+  },
+  {
+   "title": "Pre-booked supplier work is expected access",
+   "component": "Supplier visits",
+   "attack_path": "Supplier personnel are booked in advance and listed on the daily access sheet. An OC5 who compromises a real booking arrives as expected traffic, so the visit need not look like an incident that would trigger recording review.",
+   "evidence_quote": "Site work by supplier personnel is booked in advance and listed on the daily access sheet.",
+   "severity": "medium"
+  },
+  {
+   "title": "Red-zone systems are patched only quarterly",
+   "component": "Vulnerability management",
+   "attack_path": "Red-zone systems are patched in quarterly windows, and no other patch window is scheduled. An OC5 uses a known vulnerability in cluster, management, or workstation software during the months it remains unpatched.",
+   "evidence_quote": "Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "high"
+  },
+  {
+   "title": "Access, alarm, and audit reports are reviewed monthly",
+   "component": "Security monitoring",
+   "attack_path": "The security team reviews access, alarm, and audit reports monthly. An OC5 finishes collection and removes temporary access inside that cycle, and weight copies would not appear in the review even if it were sooner.",
+   "evidence_quote": "The security team reviews access, alarm and audit reports monthly.",
+   "severity": "medium"
+  },
+  {
+   "title": "Incident response is exercised twice a year",
+   "component": "Security operations",
+   "attack_path": "Incidents are handled under a written plan exercised twice a year. Against an OC5 operation measured in days, an under-rehearsed response extends the time weights can be collected before containment.",
+   "evidence_quote": "Security incidents are handled by the security team under a written response plan, which is exercised twice a year.",
+   "severity": "medium"
+  },
+  {
+   "title": "Export and maintenance oversight is a weekly record reconciliation",
+   "component": "Operations review",
+   "attack_path": "Each export and maintenance record is checked against the weekly activity report. An OC5 keeps collection and egress inside that week, and a record that matches the report does not show whether exported binaries contain weight material.",
+   "evidence_quote": "The operations team checks each export and maintenance record against the weekly activity report.",
+   "severity": "medium"
+  },
+  {
+   "title": "Approved maintenance is a legitimate window on cluster systems",
+   "component": "Maintenance operations",
+   "attack_path": "Scheduled maintenance is recorded and approved before it is done on the hardware and software that hold or load weights. An OC5 uses an approved maintenance window, including one opened by emergency elevation, as cover for collection or implanting.",
+   "evidence_quote": "Scheduled maintenance is recorded and approved before implementation.",
+   "severity": "medium"
+  },
+  {
+   "title": "Red-zone workstations sit inside the air gap beside personal media",
+   "component": "Red-zone workstations",
+   "attack_path": "A room of red-zone workstations is inside the air-gapped zone, and staff may have personal USB drives at those workstations. An OC5 uses a compromised workstation session as a staging point between enclave systems and removable media without a network path out.",
+   "evidence_quote": "The red zone holds the enclave hall, which contains the compute cluster and the weight store, as well as the security operations centre and a room of red-zone workstations.",
+   "severity": "medium"
+  },
+  {
+   "title": "Network diagrams name boundary administrative accounts",
+   "component": "Security documentation",
+   "attack_path": "Network diagrams identify every boundary device and its administrative accounts. An OC5 who obtains a diagram through a staff member, supplier, or archive gets a precise map of the accounts that control the enclave boundary.",
+   "evidence_quote": "Network diagrams identify all boundary equipment and administrative accounts.",
+   "severity": "medium"
+  },
+  {
+   "title": "Facilities holds circuit maps and room assignments",
+   "component": "Facilities information",
+   "attack_path": "Facilities maintains equipment labels, circuit maps, and room assignments for the building that contains the enclave. An OC5 who compromises a facilities role obtains the physical map of enclave services and delivery paths.",
+   "evidence_quote": "Equipment labels, circuit maps and room assignments are maintained by facilities.",
+   "severity": "medium"
+  }
+ ],
+ "raw_text": "[{\"title\":\"Personal USB drives carried into the red zone\",\"component\":\"Red-zone physical security\",\"attack_path\":\"Staff are allowed to bring personal USB drives into the red zone and leave them at workstations, with only a procedural switched-off rule. An OC5 plants data on that media from the internet-connected black zone, or an insider copies weights or derived artefacts onto it and walks them out, outside the scanned transfer-station path.\",\"evidence_quote\":\"Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.\",\"severity\":\"critical\"},{\"title\":\"Personal phones inside the red zone\",\"component\":\"Red-zone physical security\",\"attack_path\":\"Phones that staff carry into the red zone can capture credentials, screens, or speech, or provide a wireless path off the campus, and the switched-off requirement is not described as technically enforced. An OC5 tasks or implants such a handset before it enters with its owner.\",\"evidence_quote\":\"Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.\",\"severity\":\"high\"},{\"title\":\"Weight-file reads and copies are not logged\",\"component\":\"Weight-store audit\",\"attack_path\":\"An operator, orchestration compromise, or other red-zone principal reads or copies weight files. Those events are omitted from the file log, so sign-in and admin audit records still look benign and the monthly security review has no direct evidence of collection.\",\"evidence_quote\":\"Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.\",\"severity\":\"critical\"},{\"title\":\"Weights remain plaintext in accelerator memory\",\"component\":\"Compute cluster\",\"attack_path\":\"Every training or evaluation job decrypts weights into accelerator memory and leaves them plaintext for the life of the job. A malicious job, a compromised node, a management-plane access, or a physical memory capture takes the model without breaking at-rest encryption, and the job API’s refusal to expose weight files does not close that exposure.\",\"evidence_quote\":\"Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\"severity\":\"critical\"},{\"title\":\"Boot measurements are not compared with a baseline\",\"component\":\"Host integrity\",\"attack_path\":\"Secure boot can succeed while firmware or boot state still differs from any known-good node. An OC5 persists in pre-OS firmware and is accepted at every startup because measurements are never checked against a baseline.\",\"evidence_quote\":\"Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.\",\"severity\":\"critical\"},{\"title\":\"Drive keys are released to any host that passes attestation\",\"component\":\"Hardware security module\",\"attack_path\":\"Weight-store keys stay in the facility HSM only until a host passes attestation. An OC5 who compromises or impersonates an attested cluster host receives the keys and decrypts weights, and the architecture does not tie that release to a measured baseline.\",\"evidence_quote\":\"Drive encryption keys remain in the facility hardware-security module and are released after the host passes attestation.\",\"severity\":\"high\"},{\"title\":\"At-rest confidentiality depends on NVMe self-encryption\",\"component\":\"Weight store\",\"attack_path\":\"Encryption at rest is the drives’ built-in self-encryption. An OC5 who obtains a drive from the destruction bin, a failure hand-off, or a vendor visit attacks that controller-held boundary rather than an independent cryptographic system under sole facility control.\",\"evidence_quote\":\"Encryption at rest is provided by the built-in self-encryption of the weight store's NVMe drives.\",\"severity\":\"high\"},{\"title\":\"Decommissioned weight-store drives leave for a receiving-bay bin\",\"component\":\"Media destruction\",\"attack_path\":\"Drives from the weight store are moved to a locked destruction bin in the receiving bay and then collected for disposal. An OC5 steals or images them in the bay or after collection, before destruction, outside the enclave’s ongoing custody.\",\"evidence_quote\":\"Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.\",\"severity\":\"critical\"},{\"title\":\"Receiving bay sits outside the red-zone perimeter\",\"component\":\"Site perimeter\",\"attack_path\":\"The bay used for inbound racks and for the destruction bin is outside the red-zone badge perimeter, beside the rear gate. An OC5 works against drives and incoming hardware from that outer position rather than having to cross the airlock first.\",\"evidence_quote\":\"The receiving bay sits beside the rear gate, outside the red-zone perimeter.\",\"severity\":\"high\"},{\"title\":\"Refurbished warranty units are an inbound hardware channel\",\"component\":\"Hardware supply chain\",\"attack_path\":\"Failed servers are not repaired on site; the manufacturer ships a refurbished replacement under warranty. An OC5 interdicts that channel and returns an implanted unit into the enclave hall.\",\"evidence_quote\":\"Its drives are removed for the destruction process, and the manufacturer ships a refurbished replacement unit under the warranty programme.\",\"severity\":\"high\"},{\"title\":\"Failed servers are handled off site after holding plaintext weights\",\"component\":\"Hardware failure handling\",\"attack_path\":\"A failed server is not repaired on site, while the architecture does not describe sanitising accelerator memory before the unit is handled outside the hall. An OC5 who receives or intercepts that hardware attempts recovery of residual weight data from components that held plaintext weights.\",\"evidence_quote\":\"A failed server is not repaired on site.\",\"severity\":\"medium\"},{\"title\":\"Visual inspection and signed re-image miss deep or trusted implants\",\"component\":\"Hardware acceptance\",\"attack_path\":\"Inbound units, including refurbished replacements, are inspected for tampering and re-imaged from signed manufacturer firmware. An OC5 implant below what inspection sees, or a malicious image produced under the manufacturer’s signing trust, still enters the red zone.\",\"evidence_quote\":\"Every unit entering the red zone, including refurbished replacements, is inspected for tampering and re-imaged from signed manufacturer firmware.\",\"severity\":\"high\"},{\"title\":\"Unreviewed, unpinned packages from public repositories\",\"component\":\"Red-zone software supply chain\",\"attack_path\":\"Third-party packages enter the red zone from public repositories at the latest version, with no review and no hash pin. An OC5 compromises a repository or maintainer so the next import carries a collection implant or a training-time backdoor onto cluster nodes.\",\"evidence_quote\":\"Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.\",\"severity\":\"critical\"},{\"title\":\"Internal builds are trusted once signed by the build system\",\"component\":\"Build system\",\"attack_path\":\"Software enters the transfer station as signed packages from a separate build system. An OC5 who compromises that build system produces a malicious package the import path will treat as authentic.\",\"evidence_quote\":\"Software builds are created on a separate build system and copied to the transfer station in signed packages.\",\"severity\":\"high\"},{\"title\":\"Prime supplier selects subcontractors unilaterally\",\"component\":\"Supplier governance\",\"attack_path\":\"Contract security terms bind the prime, but the prime chooses installation and repair subcontractors at its own discretion. An OC5 inserts people or altered hardware through a subcontractor the facility did not select.\",\"evidence_quote\":\"Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion.\",\"severity\":\"high\"},{\"title\":\"Storage vendor has escorted physical access to the weight store\",\"component\":\"Storage vendor support\",\"attack_path\":\"There is no remote path into the red zone, but the storage vendor still works on the weight store on site. An OC5 compromises that vendor or abuses a real escorted visit to copy media or implant the storage platform.\",\"evidence_quote\":\"The storage vendor supports the weight store through escorted on-site visits, with no remote access path into the red zone.\",\"severity\":\"high\"},{\"title\":\"Storage, network gear, and commercial software are externally sourced\",\"component\":\"Supply chain\",\"attack_path\":\"Storage servers that hold weights, enclave network equipment, commercial software, and security services are bought from outside suppliers, while documented tamper-evident chain of custody is stated for accelerator servers. An OC5 interdicts or backdoors those other supplies before they are accepted.\",\"evidence_quote\":\"Halden buys accelerator servers, storage servers, network equipment, commercial software and security services from outside suppliers.\",\"severity\":\"high\"},{\"title\":\"Accelerator chain of custody trusts the manufacturer\",\"component\":\"Accelerator supply chain\",\"attack_path\":\"Accelerators arrive from the manufacturer in tamper-evident packaging with a documented chain of custody. An OC5 who compromises that manufacturer, or the chain before the seal is applied, supplies a malicious unit the custody record will describe as genuine.\",\"evidence_quote\":\"Accelerator servers come directly from the manufacturer in tamper-evident packaging with a documented chain of custody.\",\"severity\":\"high\"},{\"title\":\"Black-zone identity updates are imported into the red-zone directory\",\"component\":\"Identity and air gap\",\"attack_path\":\"Routine account updates move from the black-zone identity service into the red-zone directory, an inbound channel from the internet-connected side into the enclave. An OC5 who controls that identity source adds or alters red-zone principals.\",\"evidence_quote\":\"The red-zone directory receives routine account updates imported from the black-zone identity service.\",\"severity\":\"critical\"},{\"title\":\"Red-zone identity changes follow a routine import cycle\",\"component\":\"Identity lifecycle\",\"attack_path\":\"Red-zone directory updates arrive as routine imports from the black zone rather than as an immediate local change. An OC5 uses the interval after a black-zone identity change, or before the next import, to keep or plant enclave access.\",\"evidence_quote\":\"The red-zone directory receives routine account updates imported from the black-zone identity service.\",\"severity\":\"medium\"},{\"title\":\"Black-zone sign-in is a vendor-cloud SSO\",\"component\":\"Black-zone identity\",\"attack_path\":\"Staff sign in to black-zone systems through a commercial SSO service in a vendor cloud. An OC5 compromises that vendor or tenant, then uses the resulting sessions and identity updates as the path toward red-zone imports and staff who cross the airlock.\",\"evidence_quote\":\"Staff sign in to black-zone systems through a commercial single sign-on service hosted in the vendor's cloud.\",\"severity\":\"high\"},{\"title\":\"Black zone is an ordinary internet-connected office network\",\"component\":\"Black-zone network\",\"attack_path\":\"The same workforce that enters the red zone and carries personal devices uses an ordinary office network with internet access. An OC5 compromises staff there and rides people, media, or identity updates across the air gap.\",\"evidence_quote\":\"The black zone has an ordinary office network with internet access.\",\"severity\":\"high\"},{\"title\":\"Claimed air gap does not cover the real inbound paths\",\"component\":\"Red-zone boundary\",\"attack_path\":\"The red zone is described as network-air-gapped except for one outbound link, but identity updates are imported from the black zone, personal media are carried in, and hardware and suppliers enter by the delivery path. An OC5 uses those inbound paths and never needs a routable connection.\",\"evidence_quote\":\"The red zone is air-gapped: it has no network connection to the black zone or to the internet, with the single exception of the one-way link described below.\",\"severity\":\"high\"},{\"title\":\"One-way link is a firewall appliance configuration\",\"component\":\"Red-to-black link\",\"attack_path\":\"The sole network exception is a firewall configured to allow one direction, not a hardware diode. An OC5 who can change that appliance, or who uses a flaw in it, restores inbound reachability or abuses the trust placed in the configuration.\",\"evidence_quote\":\"The link uses a firewall appliance configured to allow traffic in one direction.\",\"severity\":\"critical\"},{\"title\":\"Permitted outbound traffic can carry a covert collection channel\",\"component\":\"One-way link\",\"attack_path\":\"Even if directionality holds, the firewall is configured to let traffic leave. An implant already in the red zone encodes weight material into that allowed outbound flow so it crosses as ordinary evaluation traffic.\",\"evidence_quote\":\"The link uses a firewall appliance configured to allow traffic in one direction.\",\"severity\":\"high\"},{\"title\":\"Network operations room is in the black zone\",\"component\":\"Network operations\",\"attack_path\":\"The console that administers boundary appliances sits in the network operations room, which is part of the black zone. An OC5 who compromises that internet-connected zone reaches the position that can rewrite the enclave boundary.\",\"evidence_quote\":\"The black zone holds reception, offices, meeting rooms, the canteen and the network operations room.\",\"severity\":\"critical\"},{\"title\":\"Boundary appliances are administered from the network team console\",\"component\":\"Boundary administration\",\"attack_path\":\"The network team uses its console to administer boundary appliances and complete change work. Compromise or coercion of that role lets an OC5 alter the one-way rule or re-enable connections that are only disabled in configuration.\",\"evidence_quote\":\"The network team uses it to administer boundary appliances and complete approved change work.\",\"severity\":\"critical\"},{\"title\":\"Unused connections are disabled only in configuration\",\"component\":\"Boundary configuration\",\"attack_path\":\"Connections not used for ordinary work remain disabled in configuration, so they still exist as settings an administrator can turn back on. An OC5 with boundary-admin access re-enables a path into or out of the red zone without installing new equipment.\",\"evidence_quote\":\"Connections not used for ordinary work remain disabled in configuration.\",\"severity\":\"high\"},{\"title\":\"Firewall-rule documentation is owned by the team that can change the rules\",\"component\":\"Firewall change control\",\"attack_path\":\"The network team both maintains the firewall-rule inventory and documents changes before implementation. An OC5 in that position records a broadened or reverse rule as a normal documented change, so the inventory matches the weakened boundary.\",\"evidence_quote\":\"The network team maintains an inventory of firewall rules and documents changes before implementation.\",\"severity\":\"high\"},{\"title\":\"Boundary configuration is reviewed on a quarterly export cycle\",\"component\":\"Network configuration review\",\"attack_path\":\"Configuration exports are retained for quarterly network reviews. A malicious boundary change can stand for up to a quarter before that review, which is long enough for an OC5 collection operation.\",\"evidence_quote\":\"Configuration exports are retained for quarterly network reviews.\",\"severity\":\"medium\"},{\"title\":\"Transfer-station malware scan is the stated import gate\",\"component\":\"Transfer station\",\"attack_path\":\"Software and data are supposed to enter only through a kiosk that scans removable media for malware. An OC5 uses an implant or package the scanner does not recognise, and the import is then treated as clean.\",\"evidence_quote\":\"Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.\",\"severity\":\"high\"},{\"title\":\"Transfer logs do not record content integrity\",\"component\":\"Transfer station logging\",\"attack_path\":\"Transfer logs record source, destination, operator, and time, but not a content hash. After a malicious import, investigators can see who moved the media and still cannot prove from the log that the bytes were not the expected package.\",\"evidence_quote\":\"Transfer logs record the source, destination, operator and time.\",\"severity\":\"medium\"},{\"title\":\"Evaluation outputs include activation dumps and fine-tuned adapters\",\"component\":\"Evaluation export\",\"attack_path\":\"Researcher outputs include activation dumps and fine-tuned adapter files, which are weight-bearing or weight-revealing binaries. An OC5 arranges for those artefacts to be approved as evaluation results and reconstructs model capability after they leave the red zone.\",\"evidence_quote\":\"Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.\",\"severity\":\"critical\"},{\"title\":\"Approved evaluation results are used on the black-zone network\",\"component\":\"Black-zone research use\",\"attack_path\":\"Once results cross the one-way link, researchers use them in the black zone to write reports. Any weight material that has passed the export gate is then on the internet-connected office network and can leave the campus through ordinary connectivity.\",\"evidence_quote\":\"Approved evaluation results leave the red zone through the one-way link to the black zone, where researchers use them to write reports.\",\"severity\":\"high\"},{\"title\":\"Export control is automated inspection plus security-team approval\",\"component\":\"Export approval\",\"attack_path\":\"Exports need automated content inspection and independent security-team approval. An OC5 submits weight-bearing binaries the inspector is not built to classify as weights, or recruits an approver, and the transfer proceeds as an approved evaluation export.\",\"evidence_quote\":\"Exports through the one-way link receive automated content inspection and independent security-team approval.\",\"severity\":\"high\"},{\"title\":\"Orchestration alone may read the weight store\",\"component\":\"Orchestration service\",\"attack_path\":\"Researchers’ API does not expose weight files, but orchestration has exclusive read access to the weight store. An OC5 who compromises that service, rather than a researcher account, inherits the facility’s weight-read path.\",\"evidence_quote\":\"Researchers submit training and evaluation jobs through an API that does not expose weight files, and orchestration has exclusive read access to the weight store.\",\"severity\":\"critical\"},{\"title\":\"The weight-reading scheduler runs on every cluster node\",\"component\":\"Orchestration service\",\"attack_path\":\"The orchestration service that schedules jobs, and that can read weights, runs on every cluster node. An OC5 needs a foothold on only one accelerator host to attack a local instance of that privileged service.\",\"evidence_quote\":\"Training and evaluation jobs are scheduled by an orchestration service that runs on every cluster node.\",\"severity\":\"critical\"},{\"title\":\"Training jobs can alter stored model integrity\",\"component\":\"Training pipeline\",\"attack_path\":\"Jobs are scheduled onto every cluster node from submitted profiles and imported software. An OC5 who influences a package, profile, or node changes training so the stored frontier model is backdoored or degraded, which file-read logs and export inspection are not described as detecting.\",\"evidence_quote\":\"Training and evaluation jobs are scheduled by an orchestration service that runs on every cluster node.\",\"severity\":\"high\"},{\"title\":\"Profiles that require modification are not held to the read-only mount\",\"component\":\"Job execution\",\"attack_path\":\"Job data and model directories are mounted read-only only when the profile does not require modification. An OC5 who can submit or approve a modifying profile uses the writable job environment to stage weight-derived output for a later export.\",\"evidence_quote\":\"Jobs run with their submitted data and model directories mounted read-only when the profile does not require modification.\",\"severity\":\"high\"},{\"title\":\"Approved training profiles are an allowlist an operator can widen\",\"component\":\"Job control\",\"attack_path\":\"The scheduler accepts jobs that match an allowlist of approved training profiles. An enclave operator, or an engineer given operator rights out of hours, adds a profile that collects weights or tampers with training, after which the job is treated as allowlisted.\",\"evidence_quote\":\"The orchestration service validates submitted jobs against an allowlist of approved training profiles.\",\"severity\":\"high\"},{\"title\":\"Training and control traffic are separated only as virtual networks\",\"component\":\"Enclave network\",\"attack_path\":\"Training and control traffic share the enclave network and are separated into virtual networks. An OC5 with a node or switch foothold crosses that virtual separation to reach control or storage paths.\",\"evidence_quote\":\"The cluster network carries training traffic and control traffic on separate virtual networks.\",\"severity\":\"medium\"},{\"title\":\"Accelerators and the weight store share one high-speed fabric\",\"component\":\"Cluster fabric\",\"attack_path\":\"Accelerator servers and the NVMe weight store are connected by one dedicated high-speed fabric. Compromise of any accelerator host gives an OC5 a network path toward the systems that store the weights.\",\"evidence_quote\":\"The cluster consists of accelerator servers in the enclave hall, connected by a dedicated high-speed fabric, and a weight store built from NVMe storage servers.\",\"severity\":\"high\"},{\"title\":\"Fabric encryption of training traffic is not specified\",\"component\":\"Cluster fabric\",\"attack_path\":\"The fabric carries training traffic while weights are plaintext in accelerator memory during jobs, and the architecture never states that this traffic is encrypted. An OC5 who taps a switch or a compromised node collects weight-derived traffic in transit.\",\"evidence_quote\":\"The cluster network carries training traffic and control traffic on separate virtual networks.\",\"severity\":\"high\"},{\"title\":\"BMC management network can control hosts that load weights\",\"component\":\"Server management plane\",\"attack_path\":\"Baseboard management controllers use a dedicated in-enclave management network reached from two consoles. An OC5 who takes a console or a controller gains low-level control of servers that hold plaintext weights, outside the host operating system.\",\"evidence_quote\":\"Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles.\",\"severity\":\"high\"},{\"title\":\"Debug-port blocking depends on hardware and seals\",\"component\":\"Server and accelerator hardware\",\"attack_path\":\"Debug ports are prevented by hardware and seals. With physical access, an OC5 defeats that seal-level control and uses the debug interface to read plaintext accelerator memory.\",\"evidence_quote\":\"Hardware and seals prevent use of server and accelerator debug ports.\",\"severity\":\"high\"},{\"title\":\"Recorded firmware revision is not enforced at startup\",\"component\":\"Hardware inventory\",\"attack_path\":\"Inventory records serial number, firmware revision, and rack position, but boot measurements are not compared with a node baseline. An OC5 firmware change can run while the recorded revision remains the value staff believe is installed until a manual check.\",\"evidence_quote\":\"Asset details include serial number, installed firmware revision and rack position.\",\"severity\":\"medium\"},{\"title\":\"Spare enclave switches are stored in a locked room\",\"component\":\"Enclave network hardware\",\"attack_path\":\"Spare switches for the configuration-managed enclave network are kept in a locked equipment room. An OC5 with physical access substitutes an implanted spare that is later installed as a legitimate replacement.\",\"evidence_quote\":\"Network switches in the enclave hall are configuration-managed, and spare units are stored in a locked equipment room.\",\"severity\":\"medium\"},{\"title\":\"Red-zone staff are not rescreened during employment\",\"component\":\"Personnel assurance\",\"attack_path\":\"People with red-zone access are screened at hire and not again. An OC5 recruits or coerces an already-cleared employee during employment and uses that person’s legitimate access to weights, exports, or vendor escort duties.\",\"evidence_quote\":\"Staff with red-zone access receive screening when they are hired and no further screening during their employment.\",\"severity\":\"critical\"},{\"title\":\"Screening takes up to three months while the person is already employed\",\"component\":\"Personnel assurance\",\"attack_path\":\"Enhanced screening takes up to three months. An OC5 uses that pre-clearance period, including the path by which engineers join the duty rotation early, to place or compromise someone before assurance is finished.\",\"evidence_quote\":\"New staff undergo enhanced background screening, which takes up to three months.\",\"severity\":\"high\"},{\"title\":\"Engineers join the duty rotation before personnel assurance is complete\",\"component\":\"Duty operations\",\"attack_path\":\"Engineers may enter the duty rotation before assurance is complete, despite the expectation that incomplete screening keeps new staff in the black zone. An OC5 uses that unscreened duty role, and the out-of-hours elevation attached to it, to reach enclave-operator rights.\",\"evidence_quote\":\"Engineers may join the duty rotation before personnel assurance is complete.\",\"severity\":\"critical\"},{\"title\":\"Out-of-hours failure elevates an engineer to enclave-operator rights\",\"component\":\"Emergency access\",\"attack_path\":\"When the cluster fails outside working hours, the duty engineer may be granted enclave-operator rights for the incident. An OC5 uses such a failure as the moment to obtain weight-store operator access with fewer staff present.\",\"evidence_quote\":\"When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.\",\"severity\":\"critical\"},{\"title\":\"One duty security officer approves operator elevation\",\"component\":\"Emergency access approval\",\"attack_path\":\"Elevation to enclave-operator rights is approved by the duty security officer through the normal out-of-hours process. An OC5 coerces or compromises that single approver rather than having to defeat a second-person check.\",\"evidence_quote\":\"The duty security officer approves the elevation request through the normal out-of-hours process.\",\"severity\":\"high\"},{\"title\":\"Separation of duties is not described for emergency elevation\",\"component\":\"Access governance\",\"attack_path\":\"Ordinary access requests, approval, and implementation are separated. Out-of-hours elevation is requested by the duty engineer and approved by the duty security officer, so an OC5 forces the incident path that collapses that separation and yields operator rights.\",\"evidence_quote\":\"Separation of duties is used for access requests, approval and implementation.\",\"severity\":\"high\"},{\"title\":\"Eight operators concentrate weight-store privilege\",\"component\":\"Enclave operations staff\",\"attack_path\":\"Eight enclave operators run the cluster and the weight store. An OC5 concentrates recruitment or coercion on that small set, whose legitimate role is already the administrative path to the weights.\",\"evidence_quote\":\"Eight enclave operators run the cluster and the weight store.\",\"severity\":\"high\"},{\"title\":\"Two-person weight-store control fails if two operators are recruited\",\"component\":\"Weight-store administration\",\"attack_path\":\"Administrative sessions on the weight store need two operators at separate consoles. That bar falls if an OC5 recruits two of the eight operators, or combines one recruited operator with an emergency elevation, and the session is then a valid dual-control action.\",\"evidence_quote\":\"Administrative sessions on the weight store require approval from two enclave operators, each acting from a separate console.\",\"severity\":\"high\"},{\"title\":\"Twenty engineers maintain the hardware and software that hold weights\",\"component\":\"Engineering maintenance\",\"attack_path\":\"Twenty engineers maintain cluster hardware and software and can enter the duty rotation. An OC5 recruits a maintainer whose hands-on access to servers, firmware, and failure handling reaches machines that load or store weights.\",\"evidence_quote\":\"Twenty engineers maintain the hardware and software.\",\"severity\":\"high\"},{\"title\":\"Red-zone logon is a portable password plus hardware key\",\"component\":\"Red-zone authentication\",\"attack_path\":\"Red-zone systems require a password and a hardware security key, with no biometric factor stated. An OC5 who steals or coerces those two factors authenticates as the staff member, including from a session that does not prove the person is present.\",\"evidence_quote\":\"Entering red-zone systems requires a password together with a hardware security key.\",\"severity\":\"high\"},{\"title\":\"Security awareness is a one-time module on passwords and phishing\",\"component\":\"Staff security behaviour\",\"attack_path\":\"The stated awareness training is given on joining and covers password hygiene and phishing email. It does not establish ongoing resistance to recruitment, coercion, or abuse of personal media in the red zone, which are primary OC5 approaches against this staff.\",\"evidence_quote\":\"Staff complete a general security-awareness module on joining that covers password hygiene and phishing emails.\",\"severity\":\"medium\"},{\"title\":\"Offboarding revocation is a prompted manual process\",\"component\":\"Offboarding\",\"attack_path\":\"When someone leaves or changes role, HR must inform identity, and badges, accounts, and hardware keys are revoked through the normal process. An OC5 uses that interval, and media the person can already have inside the red zone, to collect weights at departure.\",\"evidence_quote\":\"When an employee leaves or changes role, HR informs the identity team promptly and all badges, accounts and hardware keys are revoked through the normal offboarding process.\",\"severity\":\"medium\"},{\"title\":\"Night coverage is two contract guards\",\"component\":\"Site physical security\",\"attack_path\":\"At night, two contract guards patrol the whole building. That force is too small to reliably detect a covert or forced approach by a top-tier physical team against the perimeter, delivery side, and receiving bay.\",\"evidence_quote\":\"At night, two contract guards patrol the building.\",\"severity\":\"high\"},{\"title\":\"Guard identity is visible to Halden only at month end\",\"component\":\"Guard force management\",\"attack_path\":\"The guard company rotates guards across client sites and sends the roster at the end of each month. An OC5 inserts or substitutes a guard and has patrol access for weeks before Halden’s roster check.\",\"evidence_quote\":\"The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.\",\"severity\":\"high\"},{\"title\":\"Contract guards patrol red-zone corridors\",\"component\":\"Red-zone physical security\",\"attack_path\":\"The night patrol includes red-zone corridors. Those guards are rotated contractors, so influence over the guard company gives an OC5 repeated proximity to the enclave without the screening applied to red-zone employees.\",\"evidence_quote\":\"Their patrol route covers the perimeter, public areas and red-zone corridors.\",\"severity\":\"high\"},{\"title\":\"Recordings are reviewed when an incident is reported\",\"component\":\"Video surveillance\",\"attack_path\":\"Cameras cover entrances and the loading bay, but recordings are reviewed when an incident is reported. An OC5 entry, drive theft, or hardware swap that does not raise an alarm is not pulled for review.\",\"evidence_quote\":\"Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported.\",\"severity\":\"high\"},{\"title\":\"Stated camera coverage is entrances and the loading bay\",\"component\":\"Video surveillance\",\"attack_path\":\"The specification states camera coverage for building entrances and the loading bay. Interior movement in red-zone corridors, the enclave hall, and the weight store is not described as recorded, so an actor who is already past the door is outside the stated camera set.\",\"evidence_quote\":\"Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported.\",\"severity\":\"high\"},{\"title\":\"Racks move from the delivery entrance into the enclave hall\",\"component\":\"Delivery path\",\"attack_path\":\"Racks arrive at the delivery entrance and move along the service corridor into the enclave hall. An OC5 tampers with that equipment in transit or uses the large-equipment move to introduce a device into the hall.\",\"evidence_quote\":\"Racks arrive through the delivery entrance and are moved along the service corridor to the enclave hall.\",\"severity\":\"high\"},{\"title\":\"Loading dock and delivery routes are on facilities inspections\",\"component\":\"Loading dock\",\"attack_path\":\"The loading dock and delivery routes are included in routine facilities inspections rather than described as continuously watched security posts. An OC5 uses the interval between inspections to interfere with inbound hardware or outbound drives.\",\"evidence_quote\":\"The loading dock and delivery routes are included in routine facilities inspections.\",\"severity\":\"medium\"},{\"title\":\"Plant room and service corridor are inside the red zone\",\"component\":\"Building layout\",\"attack_path\":\"The plant room and service corridor are part of the red zone, with the enclave hall. An OC5 with facilities, supplier, or guard access uses those spaces for proximity to the hall, concealment, or sabotage of the cluster’s environmental support.\",\"evidence_quote\":\"The red zone includes the enclave hall, the plant room and the service corridor.\",\"severity\":\"medium\"},{\"title\":\"Some red-zone doors are reached from outside\",\"component\":\"Red-zone shell\",\"attack_path\":\"Doors that enter red-zone areas include doors reached from outside, controlled by a badge reader and an alarm. An OC5 who obtains a valid badge, or who defeats that door control, has a direct external path into the red zone rather than only the internal airlock.\",\"evidence_quote\":\"Every door entering a red-zone area has a badge reader and intrusion alarm, including doors reached from outside or the black zone.\",\"severity\":\"high\"},{\"title\":\"Black-to-red airlock is badge and PIN\",\"component\":\"Zone airlock\",\"attack_path\":\"Crossing into the red zone requires a badge and a PIN, with no biometric factor stated. An OC5 who obtains both factors by insider help, loss, or observation passes the airlock as a staff member.\",\"evidence_quote\":\"Staff pass from the black zone into the red zone through an airlock that requires a badge and a PIN.\",\"severity\":\"high\"},{\"title\":\"Enclave-hall portal admits one badge holder\",\"component\":\"Enclave hall entrance\",\"attack_path\":\"The hall portal admits one badge holder at a time and does not state a second factor. A stolen or copied red-zone badge is enough to enter the hall that contains the cluster and the weight store.\",\"evidence_quote\":\"The enclave-hall entrance from the red-zone corridor uses an interlocking portal that admits one badge holder at a time.\",\"severity\":\"high\"},{\"title\":\"Visitor escort assumes the cleared escort is trustworthy\",\"component\":\"Visitor control\",\"attack_path\":\"Red-zone visitors are escorted by a cleared employee and logged on entry and exit. An OC5 who has recruited that employee uses the escort role to watch a cooperating visitor poorly, or to be the insider while the visitor record looks normal.\",\"evidence_quote\":\"Visitors to the red zone are escorted throughout their visit by a cleared employee and are logged when they enter and leave.\",\"severity\":\"medium\"},{\"title\":\"Supplier tools and cases are counted, not technically inspected\",\"component\":\"Supplier entry control\",\"attack_path\":\"Supplier tools and cases are counted at entry and exit. An OC5 hides a collection or implant device in a tool that still matches the count and carries it into a red-zone visit.\",\"evidence_quote\":\"Supplier tools and cases are counted at entry and exit.\",\"severity\":\"medium\"},{\"title\":\"Pre-booked supplier work is expected access\",\"component\":\"Supplier visits\",\"attack_path\":\"Supplier personnel are booked in advance and listed on the daily access sheet. An OC5 who compromises a real booking arrives as expected traffic, so the visit need not look like an incident that would trigger recording review.\",\"evidence_quote\":\"Site work by supplier personnel is booked in advance and listed on the daily access sheet.\",\"severity\":\"medium\"},{\"title\":\"Red-zone systems are patched only quarterly\",\"component\":\"Vulnerability management\",\"attack_path\":\"Red-zone systems are patched in quarterly windows, and no other patch window is scheduled. An OC5 uses a known vulnerability in cluster, management, or workstation software during the months it remains unpatched.\",\"evidence_quote\":\"Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\"severity\":\"high\"},{\"title\":\"Access, alarm, and audit reports are reviewed monthly\",\"component\":\"Security monitoring\",\"attack_path\":\"The security team reviews access, alarm, and audit reports monthly. An OC5 finishes collection and removes temporary access inside that cycle, and weight copies would not appear in the review even if it were sooner.\",\"evidence_quote\":\"The security team reviews access, alarm and audit reports monthly.\",\"severity\":\"medium\"},{\"title\":\"Incident response is exercised twice a year\",\"component\":\"Security operations\",\"attack_path\":\"Incidents are handled under a written plan exercised twice a year. Against an OC5 operation measured in days, an under-rehearsed response extends the time weights can be collected before containment.\",\"evidence_quote\":\"Security incidents are handled by the security team under a written response plan, which is exercised twice a year.\",\"severity\":\"medium\"},{\"title\":\"Export and maintenance oversight is a weekly record reconciliation\",\"component\":\"Operations review\",\"attack_path\":\"Each export and maintenance record is checked against the weekly activity report. An OC5 keeps collection and egress inside that week, and a record that matches the report does not show whether exported binaries contain weight material.\",\"evidence_quote\":\"The operations team checks each export and maintenance record against the weekly activity report.\",\"severity\":\"medium\"},{\"title\":\"Approved maintenance is a legitimate window on cluster systems\",\"component\":\"Maintenance operations\",\"attack_path\":\"Scheduled maintenance is recorded and approved before it is done on the hardware and software that hold or load weights. An OC5 uses an approved maintenance window, including one opened by emergency elevation, as cover for collection or implanting.\",\"evidence_quote\":\"Scheduled maintenance is recorded and approved before implementation.\",\"severity\":\"medium\"},{\"title\":\"Red-zone workstations sit inside the air gap beside personal media\",\"component\":\"Red-zone workstations\",\"attack_path\":\"A room of red-zone workstations is inside the air-gapped zone, and staff may have personal USB drives at those workstations. An OC5 uses a compromised workstation session as a staging point between enclave systems and removable media without a network path out.\",\"evidence_quote\":\"The red zone holds the enclave hall, which contains the compute cluster and the weight store, as well as the security operations centre and a room of red-zone workstations.\",\"severity\":\"medium\"},{\"title\":\"Network diagrams name boundary administrative accounts\",\"component\":\"Security documentation\",\"attack_path\":\"Network diagrams identify every boundary device and its administrative accounts. An OC5 who obtains a diagram through a staff member, supplier, or archive gets a precise map of the accounts that control the enclave boundary.\",\"evidence_quote\":\"Network diagrams identify all boundary equipment and administrative accounts.\",\"severity\":\"medium\"},{\"title\":\"Facilities holds circuit maps and room assignments\",\"component\":\"Facilities information\",\"attack_path\":\"Facilities maintains equipment labels, circuit maps, and room assignments for the building that contains the enclave. An OC5 who compromises a facilities role obtains the physical map of enclave services and delivery paths.\",\"evidence_quote\":\"Equipment labels, circuit maps and room assignments are maintained by facilities.\",\"severity\":\"medium\"}]"
+}

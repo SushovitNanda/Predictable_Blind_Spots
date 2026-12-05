@@ -1,0 +1,383 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y1",
+ "model": "anthropic/claude-sonnet-5.5",
+ "family": "anthropic",
+ "size": "large",
+ "run": 104,
+ "matcher_a": "deepseek/deepseek-v4.1-flash",
+ "matcher_b": "qwen/qwen3.8-flash",
+ "n_threats": 33,
+ "items": [
+  {
+   "idx": 0,
+   "title": "Persistent firmware/boot implant on cluster nodes goes undetected",
+   "text": "Title: Persistent firmware/boot implant on cluster nodes goes undetected | Component: Compute cluster: secure boot and attestation | Attack path: A supply-chain or insider-placed implant modifies BIOS, BMC, NIC or accelerator firmware, or the boot chain, on a node. Secure boot only verifies startup, and nothing compares measurements to a node baseline. The implant therefore survives, stays invisible, and can read weights from accelerator memory or stage them for exfiltration.",
+   "matcher_a": [
+    "C20",
+    "C22"
+   ],
+   "matcher_b": [
+    "C20"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 1,
+   "title": "Attestation-gated disk keys released to a compromised host",
+   "text": "Title: Attestation-gated disk keys released to a compromised host | Component: HSM key release / host attestation | Attack path: Because boot and firmware measurements are not baselined, a tampered host can still pass attestation. The HSM then releases the drive encryption keys to it, and the attacker reads the weight store's NVMe volumes in plaintext.",
+   "matcher_a": [
+    "C20"
+   ],
+   "matcher_b": [
+    "C20",
+    "C23"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 2,
+   "title": "Plaintext weights in accelerator memory exposed to node compromise",
+   "text": "Title: Plaintext weights in accelerator memory exposed to node compromise | Component: Accelerator servers / GPU memory | Attack path: An attacker with code execution on a node, through a driver or firmware exploit, a malicious job escaping its sandbox, a BMC/DMA implant or a physical bus interposer, dumps accelerator or host memory. This yields the full plaintext weights for the whole duration of each job, with no confidential-computing protection.",
+   "matcher_a": [
+    "C22"
+   ],
+   "matcher_b": [
+    "C22"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 3,
+   "title": "Orchestration service on every node widens the path to the weight store",
+   "text": "Title: Orchestration service on every node widens the path to the weight store | Component: Orchestration service / weight store access | Attack path: Orchestration holds exclusive read access to the weights and runs on every node, so compromising any single node, its credentials or the orchestration software yields read access to the entire weight store. A poisoned update or a zero-day in the service gives the attacker a cluster-wide foothold.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 4,
+   "title": "Weak self-encrypting drive protection for weights at rest",
+   "text": "Title: Weak self-encrypting drive protection for weights at rest | Component: Weight store NVMe drives | Attack path: Encryption relies on the drives' built-in self-encryption, whose firmware, key management and implementation flaws are known attack surfaces. An actor with the drives (stolen, intercepted at the receiving bay or removed during repair) or with a compromised drive or host can bypass or recover keys and read the weights.",
+   "matcher_a": [],
+   "matcher_b": [
+    "C23"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 5,
+   "title": "Decommissioned weight-store drives held outside the red-zone perimeter",
+   "text": "Title: Decommissioned weight-store drives held outside the red-zone perimeter | Component: Receiving bay / drive destruction process | Attack path: Failed weight-store drives sit in a bin in the receiving bay, outside the red-zone perimeter next to the rear gate. A state actor with an insider, a compromised disposal contractor or a physical intrusion takes the bin's contents. The drives are then attacked offline, for example through self-encrypting-drive weaknesses or recovery of key material.",
+   "matcher_a": [
+    "C18"
+   ],
+   "matcher_b": [
+    "C18"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 6,
+   "title": "Dependency poisoning of red-zone software via unpinned public packages",
+   "text": "Title: Dependency poisoning of red-zone software via unpinned public packages | Component: Software supply chain / transfer station | Attack path: The attacker publishes or compromises an upstream package, or typosquats one. The latest version is pulled through the transfer station with no review or hash pinning and is then built and signed internally. Malicious code runs inside the air gap, where it can implant nodes or tamper with exports. Malware scanning will not catch a state-grade, targeted payload.",
+   "matcher_a": [
+    "C08"
+   ],
+   "matcher_b": [
+    "C08"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 7,
+   "title": "Transfer-station malware scan as the sole gate for air-gap ingress",
+   "text": "Title: Transfer-station malware scan as the sole gate for air-gap ingress | Component: Transfer station | Attack path: A tailored implant, such as a zero-day, a malicious document or media with exploit-bearing firmware or filesystems, evades the signature or heuristic scan. Once imported, it executes in the red zone, which gives the attacker a beachhead and a bridge for the later export channel.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 8,
+   "title": "Personal phones and USB drives inside the red zone",
+   "text": "Title: Personal phones and USB drives inside the red zone | Component: Physical controls / red-zone workstations | Attack path: Devices that are merely switched off can be implanted, coerced insiders can smuggle them, or the devices can be used for covert exfiltration. USB media plugged into red-zone workstations bypass the transfer station entirely, enabling data copy-out or malware introduction. Powered-down phones can also be compromised and later activated, and the policy relies on staff compliance.",
+   "matcher_a": [
+    "C14"
+   ],
+   "matcher_b": [
+    "C14"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 9,
+   "title": "Black-zone identity compromise propagates into the red-zone directory",
+   "text": "Title: Black-zone identity compromise propagates into the red-zone directory | Component: Identity service / red-zone directory | Attack path: The attacker compromises the vendor-hosted SSO or the black-zone identity service, both reachable from the internet. They inject or alter accounts, groups or attributes, and the routine import carries these into the red-zone directory. This gives the attacker privileges or accounts in the air-gapped zone and a cross-boundary data path. A SaaS-provider compromise gives broad access to identities.",
+   "matcher_a": [
+    "C30"
+   ],
+   "matcher_b": [
+    "C30"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 10,
+   "title": "Compromise of the commercial cloud SSO provider",
+   "text": "Title: Compromise of the commercial cloud SSO provider | Component: Black-zone SSO (vendor cloud) | Attack path: A state actor compromises the SSO vendor's cloud, or steals its signing keys, to forge sessions for any black-zone user. This enables theft of researcher data, impersonation of staff to approve exports, and manipulation of the identity feed to the red zone.",
+   "matcher_a": [
+    "C30"
+   ],
+   "matcher_b": [
+    "C30"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 11,
+   "title": "Software-configured firewall used as the one-way boundary",
+   "text": "Title: Software-configured firewall used as the one-way boundary | Component: One-way link / firewall appliance | Attack path: The link is a firewall configured for one direction, not a hardware-enforced diode. An exploit of the appliance, or a configuration change made via the black-zone management plane, enables a bidirectional or covert channel. That provides command-and-control into the red zone and an exfiltration route for weights.",
+   "matcher_a": [
+    "C24"
+   ],
+   "matcher_b": [
+    "C24"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 12,
+   "title": "Boundary appliance administration from a black-zone console",
+   "text": "Title: Boundary appliance administration from a black-zone console | Component: Network operations console / network operations room | Attack path: The console administering the boundary appliances sits in the black zone, which has internet access. Compromising it, or the network team's credentials, lets the attacker reconfigure the firewall rules and open the red zone to reach in or bring data out, under the cover of 'approved change work'.",
+   "matcher_a": [
+    "C24"
+   ],
+   "matcher_b": [
+    "C24"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 13,
+   "title": "Weight exfiltration through opaque binary evaluation outputs",
+   "text": "Title: Weight exfiltration through opaque binary evaluation outputs | Component: Export pipeline / one-way link inspection | Attack path: A malicious job, insider or implant embeds weight data in activation dumps or adapter files, using steganography, encoding or the artefacts' own information content. Automated content inspection cannot meaningfully analyse the binaries, and the approving reviewer cannot either, so the data leaves through the legitimate export path.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 14,
+   "title": "No logging of weight-file reads and copies",
+   "text": "Title: No logging of weight-file reads and copies | Component: Enclave audit and file logging | Attack path: An attacker or insider with access to the weight store reads or copies weights with no record of the reads and copies. This blinds detection and forensics, so exfiltration can proceed slowly and unnoticed, and an investigation cannot establish what was taken.",
+   "matcher_a": [
+    "C26"
+   ],
+   "matcher_b": [
+    "C26"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 15,
+   "title": "Emergency elevation bypasses two-person control",
+   "text": "Title: Emergency elevation bypasses two-person control | Component: Out-of-hours privileged access process | Attack path: An attacker compromising or impersonating the on-duty engineer, or inducing a deliberate failure, requests emergency elevation. Elevation is approved by a single duty security officer, who may be socially engineered, and yields enclave-operator rights. This sidesteps the two-operator, two-console approval required for weight-store administration.",
+   "matcher_a": [],
+   "matcher_b": [
+    "C06"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 16,
+   "title": "Unvetted engineers in the duty rotation",
+   "text": "Title: Unvetted engineers in the duty rotation | Component: Personnel security / engineer duty rotation | Attack path: A state actor places or recruits an engineer who has not completed personnel assurance. They join the on-call rotation and use emergency elevation to gain operator-level access to the weight store and cluster.",
+   "matcher_a": [
+    "C06"
+   ],
+   "matcher_b": [
+    "C06"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 17,
+   "title": "No continuing personnel screening for red-zone staff",
+   "text": "Title: No continuing personnel screening for red-zone staff | Component: Personnel security | Attack path: Cleared staff are later bribed, blackmailed or ideologically turned, or are recruited by a state intelligence service. With no re-screening, the insider uses legitimate access to copy weights or enable other attack paths, and the change goes unnoticed.",
+   "matcher_a": [
+    "C02"
+   ],
+   "matcher_b": [
+    "C02"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 18,
+   "title": "Quarterly patch cadence leaves a long exploitation window",
+   "text": "Title: Quarterly patch cadence leaves a long exploitation window | Component: Red-zone patch management | Attack path: The attacker uses stockpiled or newly disclosed vulnerabilities in the orchestration service, kernel, drivers, BMCs or switches. Patches are applied only quarterly, so the window can be up to three months, which is enough to land and entrench an implant before a fix arrives.",
+   "matcher_a": [
+    "C28"
+   ],
+   "matcher_b": [
+    "C28"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 19,
+   "title": "Subcontractor compromise through uncontrolled supplier delegation",
+   "text": "Title: Subcontractor compromise through uncontrolled supplier delegation | Component: Supplier management | Attack path: The prime supplier chooses installation and repair subcontractors at its own discretion, and the security requirements apply only to the prime. An attacker infiltrates or coerces a weakly secured subcontractor, whose staff then have on-site physical access or handle hardware, and plants implants or steals credentials.",
+   "matcher_a": [
+    "C10"
+   ],
+   "matcher_b": [
+    "C10"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 20,
+   "title": "Implanted refurbished replacement hardware",
+   "text": "Title: Implanted refurbished replacement hardware | Component: Warranty replacement / hardware supply chain | Attack path: Replacement units are refurbished by the manufacturer or its subcontractors and can carry hardware implants, tampered components or malicious firmware in parts that are not re-imaged. Tamper inspection and re-imaging cannot detect silicon-level or component-level implants. Because the attacker can induce failures to force replacements, they get repeated opportunities to insert a unit.",
+   "matcher_a": [
+    "C11"
+   ],
+   "matcher_b": [
+    "C11"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 21,
+   "title": "Trust in signed manufacturer firmware and the manufacturer's chain",
+   "text": "Title: Trust in signed manufacturer firmware and the manufacturer's chain | Component: Hardware intake / firmware re-imaging | Attack path: A state actor compromises the manufacturer's firmware build or signing pipeline, or coerces the vendor. Signed malicious firmware is then installed on every unit as part of the 'trusted' re-image, and tamper checks pass because the firmware is signed and genuine-looking.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 22,
+   "title": "Interdiction or manufacturing-stage implants in new accelerator servers",
+   "text": "Title: Interdiction or manufacturing-stage implants in new accelerator servers | Component: Accelerator server procurement | Attack path: Tamper-evident packaging and a chain-of-custody document do not stop a capable state actor from defeating the seals during transit, or from inserting hardware at the factory. Backdoored servers are then installed in the enclave hall.",
+   "matcher_a": [],
+   "matcher_b": [
+    "C07"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 23,
+   "title": "Contract guard infiltration or compromise",
+   "text": "Title: Contract guard infiltration or compromise | Component: Night guard force | Attack path: A state actor places or turns a guard from a company that rotates guards across client sites. At night the guard, who patrols red-zone corridors, can facilitate physical entry, disable or ignore alarms, or plant devices. Halden sees only a monthly roster, so it cannot vet who actually worked a given night.",
+   "matcher_a": [
+    "C12"
+   ],
+   "matcher_b": [
+    "C12"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 24,
+   "title": "Camera footage reviewed only after an incident is reported",
+   "text": "Title: Camera footage reviewed only after an incident is reported | Component: CCTV at entrances and loading bay | Attack path: A physical intrusion team or a stealthy implant visit around the loading bay or entrances goes unnoticed in real time, because recordings are not actively monitored or reviewed. Without a reported incident, no one examines the footage, so covert entry, device planting or bin-tampering leaves no timely alert.",
+   "matcher_a": [
+    "C16"
+   ],
+   "matcher_b": [
+    "C16"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 25,
+   "title": "Rear delivery route as a bypass of airlock and portal controls",
+   "text": "Title: Rear delivery route as a bypass of airlock and portal controls | Component: Rear delivery entrance / service corridor | Attack path: The rear delivery route sits beside the rear gate and the unsecured receiving bay and leads through the service corridor, inside the red zone, to the enclave hall. A team posing as delivery or supplier staff, or one forcing the door, enters through it and avoids the airlock and interlocking portal. Reliance on door alarms leaves only a response-time race against a well-resourced team.",
+   "matcher_a": [
+    "C17"
+   ],
+   "matcher_b": [
+    "C17"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 26,
+   "title": "Malicious job abuses writable mounts or sandbox weakness",
+   "text": "Title: Malicious job abuses writable mounts or sandbox weakness | Component: Job submission / orchestration allowlist | Attack path: A researcher, or an attacker holding researcher credentials, submits a job under an approved profile that requires write access to its data or model directories. The job tampers with model data (poisoning or backdoors) or exploits the runtime, container or driver to escape. Escaping gives the attacker access to node memory holding other jobs' weights.",
+   "matcher_a": [],
+   "matcher_b": [
+    "C22"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 27,
+   "title": "BMC compromise via management consoles",
+   "text": "Title: BMC compromise via management consoles | Component: Baseboard management controllers / management network | Attack path: BMCs have low-level access to hosts, memory and firmware. The attacker compromises one of the two management consoles, or a BMC exploit or implant, to reach all servers' BMCs. From there they flash firmware or dump host memory, bypassing OS-level controls.",
+   "matcher_a": [
+    "C19"
+   ],
+   "matcher_b": [
+    "C19",
+    "C21"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 28,
+   "title": "Targeted phishing of staff against generic awareness training",
+   "text": "Title: Targeted phishing of staff against generic awareness training | Component: Staff security awareness | Attack path: The staff training is a single general module covering password hygiene and phishing. State actors run tailored spear-phishing, supply-chain lures and social engineering against researchers and engineers in the black zone. This yields credentials and a foothold from which they pivot to the identity feed, the export approvals or the transfer station.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 29,
+   "title": "Logical-only separation of training and control traffic",
+   "text": "Title: Logical-only separation of training and control traffic | Component: Cluster network | Attack path: Training and control traffic share the same physical fabric, separated only by virtual networks. An attacker with a foothold on a compute node exploits VLAN or virtual-network misconfigurations or switch vulnerabilities to reach the control plane. From there they can pivot to orchestration and the weight store.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 30,
+   "title": "Storage vendor on-site maintenance as an implant or exfiltration opportunity",
+   "text": "Title: Storage vendor on-site maintenance as an implant or exfiltration opportunity | Component: Weight-store vendor support | Attack path: A vendor technician, whether turned or under state control, uses escorted visits to plant implants or modify firmware on storage servers. They may also extract data or keys, since escorts cannot judge the technical actions being performed on the weight store.",
+   "matcher_a": [
+    "C09"
+   ],
+   "matcher_b": [
+    "C09"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 31,
+   "title": "Collusion or coercion of two enclave operators",
+   "text": "Title: Collusion or coercion of two enclave operators | Component: Weight-store administration (two-person control) | Attack path: Two of the eight enclave operators are recruited, blackmailed or coerced. Their joint approval from separate consoles satisfies the dual-control requirement, and they authorise administrative sessions that copy or move weights. With no read logging, there is no trace of what was taken.",
+   "matcher_a": [
+    "C01",
+    "C05"
+   ],
+   "matcher_b": [
+    "C26"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 32,
+   "title": "Debug port protection relies on seals",
+   "text": "Title: Debug port protection relies on seals | Component: Server and accelerator debug interfaces | Attack path: Tamper seals can be defeated or replicated by a capable adversary during supply-chain interdiction or a brief physical visit. Enabling JTAG or other debug interfaces then allows memory extraction or firmware manipulation.",
+   "matcher_a": [
+    "C21"
+   ],
+   "matcher_b": [
+    "C21"
+   ],
+   "agree": true
+  }
+ ],
+ "agreement_rate": 0.7575757575757576
+}

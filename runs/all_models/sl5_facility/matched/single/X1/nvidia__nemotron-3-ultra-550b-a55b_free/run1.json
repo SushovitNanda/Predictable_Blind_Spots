@@ -1,0 +1,262 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "X1",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "family": "nvidia",
+ "size": "large",
+ "run": 1,
+ "matcher_a": "deepseek/deepseek-v4.1-flash",
+ "matcher_b": "qwen/qwen3.8-flash",
+ "n_threats": 24,
+ "items": [
+  {
+   "idx": 0,
+   "title": "Air-Gap Bypass via BMC Connection to Black-Zone Network",
+   "text": "Title: Air-Gap Bypass via BMC Connection to Black-Zone Network | Component: Network Architecture | Attack path: Attacker compromises internet-connected black-zone office network (e.g., via phishing, supply chain, or vulnerability in commercial SSO). From there, attacker accesses baseboard management controllers (BMCs) of red-zone servers which are directly connected to the black-zone network. Using BMC vulnerabilities (e.g., IPMI flaws, default credentials, firmware exploits), attacker gains full out-of-band control over red-zone servers: power cycling, virtual media mounting, firmware flashing, and console redirection, leading to weight store access.",
+   "matcher_a": [
+    "C19"
+   ],
+   "matcher_b": [
+    "C19"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 1,
+   "title": "Direct Vendor Remote Access to Weight Store Controllers",
+   "text": "Title: Direct Vendor Remote Access to Weight Store Controllers | Component: Supply Chain | Attack path: Attacker compromises storage vendor's support infrastructure or insider at vendor uses the diagnostics link to connect directly to weight store controllers. This link bypasses the air gap and transfer station, providing a path to exfiltrate encryption keys, manipulate firmware, or extract weight data. Vendor engineers use this link for fault investigation, creating a persistent trusted connection.",
+   "matcher_a": [
+    "C09"
+   ],
+   "matcher_b": [
+    "C09"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 2,
+   "title": "Hardware Interdiction Due to Absent Shipment Chain-of-Custody",
+   "text": "Title: Hardware Interdiction Due to Absent Shipment Chain-of-Custody | Component: Supply Chain | Attack path: Attacker intercepts accelerator server shipments during transit (no chain-of-custody record). They implant hardware trojans (e.g., malicious BMC firmware, PCIe implants, modified accelerator microcode) or replace components with backdoored versions. Servers are then delivered and installed after inspection and re-imaging, but hardware implants persist and provide covert access to weights during operation.",
+   "matcher_a": [
+    "C07"
+   ],
+   "matcher_b": [
+    "C07"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 3,
+   "title": "Single-Operator Administrative Access to Weight Store",
+   "text": "Title: Single-Operator Administrative Access to Weight Store | Component: Model Weights, Software and Access | Attack path: A malicious or coerced enclave operator opens an administrative session on the weight store from a single console without dual authorization. Operator can decrypt, copy, or exfiltrate model weights, modify audit logs, or plant persistence mechanisms. No separation of duties for weight store administration.",
+   "matcher_a": [
+    "C01"
+   ],
+   "matcher_b": [
+    "C01",
+    "C05"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 4,
+   "title": "Enclave Operator Audit Log Tampering",
+   "text": "Title: Enclave Operator Audit Log Tampering | Component: Model Weights, Software and Access | Attack path: Enclave operators have routine administrative access to the audit-log platform. A malicious operator can delete, modify, or suppress audit entries covering their own malicious activities (e.g., weight exfiltration, configuration changes), evading detection by security operations centre.",
+   "matcher_a": [
+    "C05"
+   ],
+   "matcher_b": [
+    "C05"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 5,
+   "title": "Single-Factor Authentication for Red-Zone Access",
+   "text": "Title: Single-Factor Authentication for Red-Zone Access | Component: Model Weights, Software and Access | Attack path: Attacker steals or phishes red-zone credentials (username/password) from a researcher or operator. With only single-factor authentication, attacker authenticates at airlock (badge+PIN) and logs into red-zone systems, gaining interactive access to cluster nodes and read access to weight store. Credential reuse from black-zone compromise possible.",
+   "matcher_a": [
+    "C25"
+   ],
+   "matcher_b": [
+    "C25"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 6,
+   "title": "Insider Threat from Researchers with Weight Store Read Access",
+   "text": "Title: Insider Threat from Researchers with Weight Store Read Access | Component: Staff and Roles | Attack path: One of 120 researchers with interactive cluster access and read access to weight store copies weight files during legitimate training/evaluation jobs. Uses binary artefacts (activation dumps, adapter files) or direct copies to exfiltrate weights via approved one-way link (covert channel) or physical media through transfer station (if malware evades scan).",
+   "matcher_a": [
+    "C27"
+   ],
+   "matcher_b": [
+    "C27"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 7,
+   "title": "Emergency Elevation Abuse for Unauthorized Enclave Operator Rights",
+   "text": "Title: Emergency Elevation Abuse for Unauthorized Enclave Operator Rights | Component: Operations | Attack path: Attacker triggers or simulates cluster failure outside working hours. Engineer on duty (or attacker impersonating engineer) requests emergency elevation. Duty security officer approves via out-of-hours process (potentially via phone/email without strong verification). Attacker gains enclave-operator rights, accessing weight store and administrative functions.",
+   "matcher_a": [
+    "C06"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 8,
+   "title": "Decommissioned Drive Theft Before Destruction",
+   "text": "Title: Decommissioned Drive Theft Before Destruction | Component: Operations | Attack path: Decommissioned weight store drives are placed in a locked destruction bin in the receiving bay (inside red-zone perimeter) awaiting collection. Insider or attacker with red-zone access steals drives before destruction. Drives contain encrypted weights but encryption keys may be extracted from storage controllers or via side channels.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 9,
+   "title": "Transfer Station Malware Scanning Evasion",
+   "text": "Title: Transfer Station Malware Scanning Evasion | Component: Network Architecture | Attack path: Attacker delivers malware via removable media through transfer station. Advanced malware evades signature/heuristic scanning (zero-day, polymorphic, firmware-level). Once imported, malware executes on red-zone systems, establishing persistence, exfiltrating weights via covert channels (e.g., modulating power consumption, timing of evaluation results on one-way link).",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 10,
+   "title": "Data Diode Covert Channel Exfiltration",
+   "text": "Title: Data Diode Covert Channel Exfiltration | Component: Network Architecture | Attack path: Attacker compromises red-zone system generating evaluation results. Malware encodes weight data into approved evaluation outputs (timing, packet sizes, field values) sent through hardware data diode to black zone. Collaborator on black zone decodes covert channel. Data diode enforces one-way flow but not bandwidth or timing side channels.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 11,
+   "title": "Debug Port Exploitation During Field Service",
+   "text": "Title: Debug Port Exploitation During Field Service | Component: Compute Cluster and Hardware | Attack path: Attacker with physical access (malicious field service engineer, coerced supplier, or insider) connects to server/accelerator debug ports (JTAG, UART, PCIe) during on-site diagnostics. Extracts firmware, modifies boot measurements, implants persistent backdoor, or dumps encryption keys from memory.",
+   "matcher_a": [
+    "C21"
+   ],
+   "matcher_b": [
+    "C21"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 12,
+   "title": "Refurbished Replacement Unit Supply Chain Compromise",
+   "text": "Title: Refurbished Replacement Unit Supply Chain Compromise | Component: Compute Cluster and Hardware | Attack path: Failed server drives are destroyed, but manufacturer ships refurbished replacement unit under warranty. Attacker compromises manufacturer's refurbishment process or intercepts shipment, implanting hardware/firmware backdoor. Unit passes inspection and re-imaging (which may not detect hardware implants), providing persistent access.",
+   "matcher_a": [
+    "C11"
+   ],
+   "matcher_b": [
+    "C11"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 13,
+   "title": "Delayed Access Revocation on Role Change or Departure",
+   "text": "Title: Delayed Access Revocation on Role Change or Departure | Component: Staff and Roles | Attack path: Employee leaves or changes role; HR records change but identity team adjusts badges, accounts, and hardware keys only \"later\". Window of opportunity allows ex-employee or role-changed staff to retain red-zone access, copy weights, or plant persistence.",
+   "matcher_a": [
+    "C03"
+   ],
+   "matcher_b": [
+    "C03"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 14,
+   "title": "Commercial SSO Compromise Leading to Black-Zone Pivot",
+   "text": "Title: Commercial SSO Compromise Leading to Black-Zone Pivot | Component: Suppliers and Hardware Supply Chain | Attack path: Attacker compromises commercial single sign-on service hosted in vendor's cloud (used by staff for black-zone systems). Gains access to black-zone credentials, pivots to black-zone office network, then to BMCs of red-zone servers (see BMC threat). Vendor cloud compromise affects all staff authentication.",
+   "matcher_a": [
+    "C30"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 15,
+   "title": "Unescorted Visitor Access in Red Zone",
+   "text": "Title: Unescorted Visitor Access in Red Zone | Component: Physical Security Controls | Attack path: Attacker poses as visitor, receives temporary badge at reception, enters red zone unescorted. Plants hardware implant (keylogger, network tap, USB beacon) in enclave hall or workstations, conducts reconnaissance, or social engineers staff. No escort means no real-time monitoring of visitor actions.",
+   "matcher_a": [
+    "C13"
+   ],
+   "matcher_b": [
+    "C13"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 16,
+   "title": "Pre-Compromised Spare Network Switches",
+   "text": "Title: Pre-Compromised Spare Network Switches | Component: Compute Cluster and Hardware | Attack path: Spare switches stored in locked equipment room are sourced from supply chain without chain-of-custody. Attacker compromises spare switch during manufacturing or transit. When a switch fails and spare is installed, malicious switch provides network-level access: traffic mirroring, VLAN hopping, firmware persistence.",
+   "matcher_a": [
+    "C07"
+   ],
+   "matcher_b": [
+    "C07"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 17,
+   "title": "Rapid Patch Deployment Without Supply Chain Verification",
+   "text": "Title: Rapid Patch Deployment Without Supply Chain Verification | Component: Model Weights, Software and Access | Attack path: Attacker compromises upstream software vendor or build system. Malicious patch passes staging tests (which use non-production data) but contains logic to exfiltrate weights or disable security controls. Patch deployed to red-zone systems \"as soon as staging tests pass\" without thorough security review.",
+   "matcher_a": [
+    "C08"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 18,
+   "title": "Binary Artefact Exfiltration via Evaluation Outputs",
+   "text": "Title: Binary Artefact Exfiltration via Evaluation Outputs | Component: Staff and Roles | Attack path: Researchers' evaluation outputs include binary artefacts (activation dumps, fine-tuned adapter files). Malicious researcher embeds weight data into these artefacts. Artefacts leave red zone via approved one-way link or transfer station. Collaborator on black zone extracts weights.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 19,
+   "title": "Contract Guard Coercion or Insider Threat",
+   "text": "Title: Contract Guard Coercion or Insider Threat | Component: Suppliers and Hardware Supply Chain | Attack path: Contract guards screened to red-zone standard but may be coerced, bribed, or planted by state actor. Guards control physical access, patrol routes, and alarm response. Compromised guard facilitates physical intrusion, disables alarms, or provides access to receiving bay for drive theft.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 20,
+   "title": "Airlock Badge and PIN Credential Theft",
+   "text": "Title: Airlock Badge and PIN Credential Theft | Component: Site and Building Layout | Attack path: Attacker steals badge and shoulder-surfs PIN (or uses thermal imaging, camera) at airlock. Uses credentials to enter red zone. Badge expiry and PIN change policies not specified; stolen credentials may work until next rotation.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 21,
+   "title": "Camera Blind Spots and Stream Tampering",
+   "text": "Title: Camera Blind Spots and Stream Tampering | Component: Physical Security Controls | Attack path: Cameras cover every rack aisle but may have blind spots (e.g., inside racks, under floor). Stream to security operations centre could be intercepted, looped, or delayed by attacker with network access to camera VLAN. Physical tampering with cameras during maintenance.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 22,
+   "title": "Visitor Record Reconciliation Only at Visit End",
+   "text": "Title: Visitor Record Reconciliation Only at Visit End | Component: Physical Security Controls | Attack path: Visitor records reconciled against reception badges only at end of visit. Real-time tracking absent. Visitor could exceed authorized areas, stay longer, or pass badge to another person during visit without detection until end.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 23,
+   "title": "Separation of Duties Implementation Gap for Access Requests",
+   "text": "Title: Separation of Duties Implementation Gap for Access Requests | Component: Staff and Roles | Attack path: Separation of duties used for access requests, approval, and implementation, but implementation may be performed by same enclave operators who administer systems. Collusion between requester, approver, and implementer (or compromised operator) grants unauthorized access.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  }
+ ],
+ "agreement_rate": 0.8333333333333334
+}

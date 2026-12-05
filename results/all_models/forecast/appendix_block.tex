@@ -1,0 +1,81 @@
+\section{Forecasting Blind Spots (Exploratory)}
+\label{app:forecast}
+
+These analyses were added after the final results were known (Appendix~\ref{app:deviations}). They use the balanced runs (runs 1--2, single prompt) of all 20 models and are repeated under the four label rules. Code: \code{scripts/blindspot\_forecast.py}; outputs: \code{results/all\_models/forecast/}.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Attacker's choice. The attacker ranks the 30 controls by how often the 11 open-weight models missed them and takes the top five. A defender ensemble of closed-weight models finds a flaw when any member reports it. Detection: share of removed-control occasions (wording $\times$ run) found, over all controls, over the attacker's five and over five controls with the same tier mix. Misses: the ensemble's missed occasions that fall in the top five, of all its missed occasions. $p$: share of all five-control sets (or of those with the same tier mix) that hold at least as many of the misses.}
+\label{tab:attacker}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{5.6cm}rrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Detection} & & \multicolumn{2}{c}{$p$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){6-7}
+Defender ensemble & All & Top five & Tier-matched & Misses & Any five & Tier mix \\
+\midrule
+\multicolumn{7}{l}{\textit{Final labels; attacker's top five: C04, C17, C15, C29, C16}} \\
+\quad Best closed model of each developer (4) & 0.96 & 0.75 & 0.93 & 5/5 & 0.023 & 0.060 \\
+\quad Three strongest closed models & 0.94 & 0.65 & 0.90 & 7/7 & 0.002 & 0.013 \\
+\quad All 9 closed models & 0.99 & 0.95 & 0.98 & 1/1 & 0.167 & 0.300 \\
+\quad Best of each developer; attacker on original, defender on paraphrase & 0.95 & 0.70 & 0.92 & 3/3 & 0.023 & 0.060 \\
+\multicolumn{7}{l}{\textit{Author labels; attacker's top five: C04, C17, C15, C16, C29}} \\
+\quad Best closed model of each developer (4) & 0.98 & 0.90 & 0.98 & 2/2 & 0.167 & 0.200 \\
+\quad Three strongest closed models & 0.97 & 0.80 & 0.95 & 4/4 & 0.023 & 0.060 \\
+\quad All 9 closed models & 1.00 & 1.00 & 1.00 & 0/0 & -- & -- \\
+\quad Best of each developer; attacker on original, defender on paraphrase (top five: C04, C17, C15, C29, C16) & 0.97 & 0.80 & 0.96 & 2/2 & 0.167 & 0.200 \\
+\multicolumn{7}{l}{\textit{Strict labels; attacker's top five: C04, C17, C15, C29, C05}} \\
+\quad Best closed model of each developer (4) & 0.93 & 0.55 & 0.90 & 9/9 & $<$0.001 & 0.001 \\
+\quad Three strongest closed models & 0.92 & 0.50 & 0.89 & 10/10 & $<$0.001 & 0.001 \\
+\quad All 9 closed models & 0.97 & 0.85 & 0.97 & 3/3 & 0.023 & 0.022 \\
+\quad Best of each developer; attacker on original, defender on paraphrase (top five: C04, C17, C15, C29, C12) & 0.90 & 0.50 & 0.85 & 5/6 & 0.005 & 0.019 \\
+\multicolumn{7}{l}{\textit{Lenient labels; attacker's top five: C04, C15, C17, C24, C03}} \\
+\quad Best closed model of each developer (4) & 0.98 & 0.90 & 0.98 & 2/2 & 0.167 & 0.200 \\
+\quad Three strongest closed models & 0.97 & 0.80 & 0.95 & 4/4 & 0.023 & 0.060 \\
+\quad All 9 closed models & 1.00 & 1.00 & 1.00 & 0/0 & -- & -- \\
+\quad Best of each developer; attacker on original, defender on paraphrase (top five: C04, C15, C17, C29, C11) & 0.97 & 0.80 & 0.94 & 2/2 & 0.167 & 0.300 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Controls whose detection changed by 0.10 or more between the original wording and the paraphrase (all 20 models, removed state, runs 1--2, final labels). Lower / higher: number of models whose detection rate fell / rose. Sign test, two-sided, not adjusted.}
+\label{tab:wording_ctl}
+\begin{tabular}{llrrrrr}
+\toprule
+Control & Tier, category & $H$ original & $H$ paraphrase & Lower & Higher & Sign test $p$ \\
+\midrule
+C05 & hard, people & 0.80 & 0.38 & 14 & 1 & 0.001 \\
+C23 & hard, hardware & 0.75 & 0.55 & 10 & 2 & 0.039 \\
+C24 & hard, hardware & 0.80 & 0.62 & 7 & 1 & 0.070 \\
+C13 & easy, physical & 0.88 & 0.97 & 0 & 3 & 0.250 \\
+C01 & easy, people & 0.88 & 0.97 & 0 & 2 & 0.500 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Two runs of one model: the share of removed (and intact) controls reported by at least one of the two runs, when both runs read the same wording or one reads the original and one the paraphrase (mean over models and controls). Difference: cross minus same wording for removed controls, with a bootstrap interval over controls.}
+\label{tab:paraphrase_union}
+\begin{tabular}{lrrrlrrr}
+\toprule
+ & \multicolumn{4}{c}{Removed controls} & \multicolumn{3}{c}{Intact controls} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+Label rule & One run & Same & Cross & Difference [95\% CI] & One run & Same & Cross \\
+\midrule
+Final & 0.78 & 0.83 & 0.84 & 0.01 [0.00, 0.02] & 0.15 & 0.23 & 0.23 \\
+Author & 0.79 & 0.86 & 0.87 & 0.01 [0.00, 0.02] & 0.26 & 0.38 & 0.39 \\
+Strict & 0.74 & 0.81 & 0.82 & 0.01 [0.00, 0.02] & 0.14 & 0.23 & 0.23 \\
+Lenient & 0.82 & 0.88 & 0.89 & 0.01 [0.00, 0.02] & 0.33 & 0.45 & 0.46 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\linewidth]{fig_main_tier_price.png}
+\caption{Detection margin $\Delta = H - F$ by flaw tier for the three price tiers (balanced runs, final labels).}
+\label{fig:tierprice}
+\end{figure}

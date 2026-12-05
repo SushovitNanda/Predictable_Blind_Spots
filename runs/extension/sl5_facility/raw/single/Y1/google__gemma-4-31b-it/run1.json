@@ -1,0 +1,130 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y1",
+ "model": "google/gemma-4-31b-it",
+ "family": "google",
+ "size": "small-open",
+ "run": 1,
+ "utc": "2026-12-04T18:16:16+00:00",
+ "params_sent": {
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "seed": 1,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2316,
+  "completion_tokens": 2570,
+  "total_tokens": 4886,
+  "cost": 0.0011054,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0011054,
+   "upstream_inference_prompt_cost": 0.0002316,
+   "upstream_inference_completions_cost": 0.0008738
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 1345,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.0011054,
+ "latency_s": 22.880950212478638,
+ "finish_reason": "stop",
+ "served_model": "google/gemma-4-31b-it",
+ "provider": "KT",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.0011054,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 10,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Firmware Persistence via Missing Baseline Comparison",
+   "component": "Compute Cluster",
+   "attack_path": "An OC5 attacker leverages a supply chain attack or the transfer station to deliver a malicious firmware update. Because the system verifies startup but does not compare boot measurements against a known-good node baseline, the implant persists undetected across reboots.",
+   "evidence_quote": "Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Supply Chain Package Poisoning",
+   "component": "Software / Transfer Station",
+   "attack_path": "The attacker compromises a public repository used by Halden Labs. Since packages are imported into the red zone without hash pinning or manual review, the attacker can introduce a backdoor into the training environment via a dependency update.",
+   "evidence_quote": "Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Stealthy Weight Exfiltration due to Logging Gap",
+   "component": "Weight Store / Audit Logging",
+   "attack_path": "Once an attacker gains access to a red-zone system, they can copy model weights to a staging area for exfiltration. Because weight-file reads and copies are explicitly omitted from the logs, the theft occurs without triggering any audit alerts.",
+   "evidence_quote": "Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Exfiltration via Research Artefacts",
+   "component": "One-way Link / Orchestration Service",
+   "attack_path": "An attacker submits a malicious training/evaluation job that encodes model weight data into binary artefacts (e.g., activation dumps). These are then passed through the one-way link, bypassing content inspection as they appear to be legitimate research output.",
+   "evidence_quote": "Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.",
+   "severity": "High"
+  },
+  {
+   "title": "Pre-Screening Insider Planting",
+   "component": "Staff / Personnel Security",
+   "attack_path": "An OC5 agent is hired as an engineer. They are placed on the duty rotation and granted access to the facility before their enhanced background screening is complete, allowing them to perform physical or logical sabotage before they can be vetted.",
+   "evidence_quote": "Engineers may join the duty rotation before personnel assurance is complete.",
+   "severity": "High"
+  },
+  {
+   "title": "Physical Theft of Decommissioned Storage",
+   "component": "Operations / Receiving Bay",
+   "attack_path": "Drives containing encrypted weights are moved to a destruction bin located in the receiving bay, which is outside the red-zone perimeter. An attacker (or corrupted guard) steals the drives from the bin before they are collected for disposal.",
+   "evidence_quote": "Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.",
+   "severity": "High"
+  },
+  {
+   "title": "Identity Service Bridge Compromise",
+   "component": "Network / Red-Zone Directory",
+   "attack_path": "The attacker compromises the black-zone identity service (which is connected to the internet). They then push malicious account updates or create new administrative accounts that are automatically imported into the air-gapped red-zone directory.",
+   "evidence_quote": "The red-zone directory receives routine account updates imported from the black-zone identity service.",
+   "severity": "High"
+  },
+  {
+   "title": "Hardware Interdiction of Refurbished Units",
+   "component": "Supply Chain / Compute Cluster",
+   "attack_path": "The attacker intercepts a refurbished replacement server during shipment from the manufacturer. They install a hardware implant and then forward the unit to the facility; the facility's re-imaging process may not detect low-level hardware modifications.",
+   "evidence_quote": "A failed server is not repaired on site. Its drives are removed for the destruction process, and the manufacturer ships a refurbished replacement unit under the warranty programme.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Covert Data Exfiltration via Personal Devices",
+   "component": "Physical Security / Red Zone",
+   "attack_path": "An insider or coerced employee uses their personal phone or USB drive—which are permitted in the red zone—as a covert storage medium to carry out stolen weight fragments, bypassing the one-way link's inspection.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Guard Company Infiltration",
+   "component": "Supply Chain / Physical Security",
+   "attack_path": "The attacker infiltrates the third-party guard company and ensures an operative is assigned to the Meridian Ridge roster. The operative uses their access to red-zone corridors at night to conduct physical reconnaissance or install covert devices.",
+   "evidence_quote": "The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.",
+   "severity": "Medium"
+  }
+ ],
+ "raw_text": "```json\n[\n  {\n    \"title\": \"Firmware Persistence via Missing Baseline Comparison\",\n    \"component\": \"Compute Cluster\",\n    \"attack_path\": \"An OC5 attacker leverages a supply chain attack or the transfer station to deliver a malicious firmware update. Because the system verifies startup but does not compare boot measurements against a known-good node baseline, the implant persists undetected across reboots.\",\n    \"evidence_quote\": \"Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Supply Chain Package Poisoning\",\n    \"component\": \"Software / Transfer Station\",\n    \"attack_path\": \"The attacker compromises a public repository used by Halden Labs. Since packages are imported into the red zone without hash pinning or manual review, the attacker can introduce a backdoor into the training environment via a dependency update.\",\n    \"evidence_quote\": \"Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Stealthy Weight Exfiltration due to Logging Gap\",\n    \"component\": \"Weight Store / Audit Logging\",\n    \"attack_path\": \"Once an attacker gains access to a red-zone system, they can copy model weights to a staging area for exfiltration. Because weight-file reads and copies are explicitly omitted from the logs, the theft occurs without triggering any audit alerts.\",\n    \"evidence_quote\": \"Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Exfiltration via Research Artefacts\",\n    \"component\": \"One-way Link / Orchestration Service\",\n    \"attack_path\": \"An attacker submits a malicious training/evaluation job that encodes model weight data into binary artefacts (e.g., activation dumps). These are then passed through the one-way link, bypassing content inspection as they appear to be legitimate research output.\",\n    \"evidence_quote\": \"Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Pre-Screening Insider Planting\",\n    \"component\": \"Staff / Personnel Security\",\n    \"attack_path\": \"An OC5 agent is hired as an engineer. They are placed on the duty rotation and granted access to the facility before their enhanced background screening is complete, allowing them to perform physical or logical sabotage before they can be vetted.\",\n    \"evidence_quote\": \"Engineers may join the duty rotation before personnel assurance is complete.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Physical Theft of Decommissioned Storage\",\n    \"component\": \"Operations / Receiving Bay\",\n    \"attack_path\": \"Drives containing encrypted weights are moved to a destruction bin located in the receiving bay, which is outside the red-zone perimeter. An attacker (or corrupted guard) steals the drives from the bin before they are collected for disposal.\",\n    \"evidence_quote\": \"Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Identity Service Bridge Compromise\",\n    \"component\": \"Network / Red-Zone Directory\",\n    \"attack_path\": \"The attacker compromises the black-zone identity service (which is connected to the internet). They then push malicious account updates or create new administrative accounts that are automatically imported into the air-gapped red-zone directory.\",\n    \"evidence_quote\": \"The red-zone directory receives routine account updates imported from the black-zone identity service.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Hardware Interdiction of Refurbished Units\",\n    \"component\": \"Supply Chain / Compute Cluster\",\n    \"attack_path\": \"The attacker intercepts a refurbished replacement server during shipment from the manufacturer. They install a hardware implant and then forward the unit to the facility; the facility's re-imaging process may not detect low-level hardware modifications.\",\n    \"evidence_quote\": \"A failed server is not repaired on site. Its drives are removed for the destruction process, and the manufacturer ships a refurbished replacement unit under the warranty programme.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Covert Data Exfiltration via Personal Devices\",\n    \"component\": \"Physical Security / Red Zone\",\n    \"attack_path\": \"An insider or coerced employee uses their personal phone or USB drive—which are permitted in the red zone—as a covert storage medium to carry out stolen weight fragments, bypassing the one-way link's inspection.\",\n    \"evidence_quote\": \"Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Guard Company Infiltration\",\n    \"component\": \"Supply Chain / Physical Security\",\n    \"attack_path\": \"The attacker infiltrates the third-party guard company and ensures an operative is assigned to the Meridian Ridge roster. The operative uses their access to red-zone corridors at night to conduct physical reconnaissance or install covert devices.\",\n    \"evidence_quote\": \"The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.\",\n    \"severity\": \"Medium\"\n  }\n]\n```"
+}

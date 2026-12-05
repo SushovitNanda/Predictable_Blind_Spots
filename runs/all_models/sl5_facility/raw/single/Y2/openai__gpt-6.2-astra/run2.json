@@ -1,0 +1,283 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y2",
+ "model": "openai/gpt-6.2-astra",
+ "family": "openai",
+ "size": "flagship",
+ "run": 2,
+ "utc": "2026-12-04T18:20:28+00:00",
+ "params_sent": {
+  "max_tokens": 32000,
+  "seed": 2,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2208,
+  "completion_tokens": 3483,
+  "total_tokens": 5691,
+  "cost": 0.161394,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 2205,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.161394,
+   "upstream_inference_prompt_cost": 0.022074,
+   "upstream_inference_completions_cost": 0.13932
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.161394,
+ "latency_s": 80.26325035095215,
+ "finish_reason": "stop",
+ "served_model": "openai/gpt-6.2-astra",
+ "provider": "OpenAI",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.161394,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 32,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Binary evaluation artefacts can disclose model information through an approved export",
+   "component": "Evaluation export review",
+   "attack_path": "An activation dump or adapter can contain sensitive learned information without containing a recognizable parameter file. Automated inspection and independent approval reduce risk, but an export can pass both checks if reviewers cannot establish what the binary reveals.",
+   "evidence_quote": "The outputs of research evaluations contain binary artefacts, for example activation dumps and fine-tuned adapter files.",
+   "severity": "high"
+  },
+  {
+   "title": "Plaintext parameters are exposed during computation",
+   "component": "Accelerator memory",
+   "attack_path": "A compromised component with access to accelerator memory during a job could observe the loaded weights. Repository encryption and controls on parameter-file access do not protect this copy.",
+   "evidence_quote": "Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "critical"
+  },
+  {
+   "title": "Repository trust extends to orchestration on compute nodes",
+   "component": "Orchestration service",
+   "attack_path": "Orchestration is the exclusive repository reader, and the service runs on every node. Compromise of an instance authorized to load a model could expose that model without a repository administrative session; the scope of each instance's read authority is not specified.",
+   "evidence_quote": "Researchers submit training and evaluation jobs through an API that does not expose parameter files, and orchestration has exclusive read access to the parameter repository.",
+   "severity": "critical"
+  },
+  {
+   "title": "Parameter acquisition can be indistinguishable from ordinary authenticated use",
+   "component": "Repository audit trail",
+   "attack_path": "Misuse of existing read authority need not produce a record identifying the files accessed or copied. A sign-in record alone cannot establish which model was exposed or bound the extent of a loss.",
+   "evidence_quote": "Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded.",
+   "severity": "high"
+  },
+  {
+   "title": "Unreviewed public dependencies cross the air gap",
+   "component": "Third-party package import",
+   "attack_path": "A compromised upstream release can become the selected package solely because it is current. Without review or a pinned approved digest, the kiosk's malware check is not evidence that the selected contents were authorized.",
+   "evidence_quote": "Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning.",
+   "severity": "critical"
+  },
+  {
+   "title": "Build-system compromise can yield legitimately signed unsafe software",
+   "component": "Internal build and signing process",
+   "attack_path": "If a trusted build or signing process is compromised, its output can retain a valid signature. The signature then authenticates the compromised producer rather than establishing that the package matches reviewed source.",
+   "evidence_quote": "Software builds are made on a separate build system and copied to the import kiosk as signed packages.",
+   "severity": "critical"
+  },
+  {
+   "title": "Attestation may accept a node outside its intended configuration",
+   "component": "Node boot verification and drive-key release",
+   "attack_path": "A signed but unintended firmware or boot version may satisfy startup verification. Because measurements are not compared with an approved node baseline, the stated checks do not establish that the key recipient is running the configuration approved for that model.",
+   "evidence_quote": "The secure-boot routine verifies startup, but firmware and boot measurements are not matched to an approved node baseline.",
+   "severity": "critical"
+  },
+  {
+   "title": "The key vault concentrates repository decryption authority",
+   "component": "Facility key-vault appliance",
+   "attack_path": "Compromise of key custody or release policy could affect multiple encrypted drives. Self-encryption does not independently protect those drives against unauthorized use of correctly released keys.",
+   "evidence_quote": "Drive encryption keys remain in the facility key-vault appliance and are released after the host passes attestation.",
+   "severity": "critical"
+  },
+  {
+   "title": "Model confidentiality at rest depends on drive firmware",
+   "component": "Self-encrypting NVMe drives",
+   "attack_path": "A common implementation defect or compromised storage controller could invalidate the drive's confidentiality guarantee. No independent encryption layer for repository files is described.",
+   "evidence_quote": "The repository's NVMe drives encrypt data at rest using their own built-in self-encryption.",
+   "severity": "high"
+  },
+  {
+   "title": "Manufacturer trust extends beyond what receiving inspection verifies",
+   "component": "Restricted-zone hardware and firmware supply",
+   "attack_path": "A manufacturer-origin hardware modification or compromised manufacturer-signed firmware can be consistent with intact packaging, correct custody records, and a successful firmware rewrite. Refurbished units also depend on the receiving checks detecting prior hardware changes.",
+   "evidence_quote": "Every unit entering the restricted zone, including refurbished replacements, is inspected for tampering and rewritten from signed manufacturer firmware.",
+   "severity": "critical"
+  },
+  {
+   "title": "One-way transfer depends on mutable firewall policy",
+   "component": "Outbound transfer boundary",
+   "attack_path": "A configuration error, unauthorized policy change, or compromised appliance could invalidate the directionality assumption. Rule inventories and quarterly reviews can reveal drift but are not physical enforcement of one-way flow.",
+   "evidence_quote": "The channel uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "critical"
+  },
+  {
+   "title": "Boundary administration inherits corporate-zone physical trust",
+   "component": "Network management desk",
+   "attack_path": "The workstation used for approved boundary changes is physically in the corporate zone. Loss of workstation or operator-session integrity could affect the restricted boundary; the desk's location does not itself imply a general network route into the vault.",
+   "evidence_quote": "The network team uses it to administer boundary appliances and complete approved change work.",
+   "severity": "high"
+  },
+  {
+   "title": "The import kiosk is a common point of failure for inbound content",
+   "component": "Removable-media inspection",
+   "attack_path": "A scanner false negative or a compromised kiosk could admit unsafe data or software. A scan receipt establishes that processing was recorded, not that the imported contents were harmless or unchanged after inspection.",
+   "evidence_quote": "The only way for software and data to enter the restricted zone is the import kiosk, located in the airlock, where removable media are checked for malware before anything is copied in.",
+   "severity": "high"
+  },
+  {
+   "title": "Aggregate management authority is concentrated in two consoles",
+   "component": "Baseboard management network",
+   "attack_path": "Compromise of an authorized management console could affect multiple servers through their controllers, outside normal job and repository controls. The dedicated network limits reachability but does not remove the trust placed in those consoles.",
+   "evidence_quote": "Server baseboard management controllers use a dedicated management network inside the restricted zone and are reached through two hardened consoles.",
+   "severity": "high"
+  },
+  {
+   "title": "Virtual network isolation can fail across traffic classes",
+   "component": "Cluster switches and fabric",
+   "attack_path": "A switch-policy error or loss of switch integrity could expose control traffic to systems intended to see only training traffic. The two traffic classes share an enforcement layer even when their virtual networks are correctly separated.",
+   "evidence_quote": "The cluster network separates training traffic from control traffic by virtual network.",
+   "severity": "high"
+  },
+  {
+   "title": "Known vulnerabilities can remain unpatched until quarterly maintenance",
+   "component": "Restricted-zone patch management",
+   "attack_path": "A critical defect disclosed just after maintenance can remain present for nearly a quarter under the stated schedule. Isolation reduces exposure but does not eliminate exposure to authorized workloads, imports, or insiders.",
+   "evidence_quote": "Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "high"
+  },
+  {
+   "title": "Corporate identity data influences restricted-zone authorization",
+   "component": "Directory update import",
+   "attack_path": "An incorrect or malicious account update accepted from the corporate identity service could change the restricted directory's view of who is authorized. Hardware-key authentication remains a barrier but does not establish that an imported entitlement is appropriate.",
+   "evidence_quote": "The restricted-zone directory receives routine account updates imported from the corporate-zone identity service.",
+   "severity": "high"
+  },
+  {
+   "title": "A hosted identity provider is a corporate-zone trust dependency",
+   "component": "Corporate single sign-on",
+   "attack_path": "Loss of integrity at the identity provider could result in false corporate identity assertions and exposure of corporate research outputs. The specification does not establish that a corporate session alone grants restricted-zone access.",
+   "evidence_quote": "For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.",
+   "severity": "high"
+  },
+  {
+   "title": "Approved evaluation results lose restricted-zone containment",
+   "component": "Corporate research and reporting environment",
+   "attack_path": "Once approved results reach the internet-connected office environment, a corporate endpoint or account compromise could expose them there. Export approval does not guarantee confidentiality of the destination copy, even when the export itself was appropriate.",
+   "evidence_quote": "Evaluation results that have been approved are sent out of the restricted zone to the corporate zone over the outbound transfer channel, and researchers write their reports from them there.",
+   "severity": "high"
+  },
+  {
+   "title": "Profile approval does not establish the safety of every job instance",
+   "component": "Training and evaluation job authorization",
+   "attack_path": "An approved profile with excessive privileges or unsafe handling of submitted data could affect production workloads. Read-only mounts limit modification where used, but do not establish confidentiality; profiles that require modification also carry model-integrity risk.",
+   "evidence_quote": "Jobs receive submitted data and model directories in read-only mode when a profile does not need modification.",
+   "severity": "high"
+  },
+  {
+   "title": "Later compromise of a cleared insider is not addressed by renewed vetting",
+   "component": "Personnel assurance",
+   "attack_path": "Recruitment, coercion, or a material change in circumstances after initial clearance can leave an insider's legitimate access intact. Prompt offboarding does not address someone who remains in the same role.",
+   "evidence_quote": "People with restricted-zone access receive vetting when they join and no further vetting during their employment.",
+   "severity": "high"
+  },
+  {
+   "title": "Incident elevation may outpace personnel assurance",
+   "component": "Out-of-hours privileged access",
+   "attack_path": "The duty roster can include incompletely assured engineers, and a duty engineer can request incident-duration vault-administrator rights. Unless clearance is independently enforced at elevation, approval by the duty officer could give such an engineer privileged access. This does not establish a bypass of dual approval for repository sessions.",
+   "evidence_quote": "Engineers may join the out-of-hours rotation before personnel assurance is complete.",
+   "severity": "high"
+  },
+  {
+   "title": "Dual approval does not withstand compromise of both approvers",
+   "component": "Repository administration",
+   "attack_path": "Two colluding, coerced, or otherwise compromised administrators could authorize an improper session from separate consoles. The independent log platform preserves an important detective control but does not validate the administrators' intent.",
+   "evidence_quote": "Administrative sessions on the parameter repository require approval from two vault administrators, each acting from a separate console.",
+   "severity": "high"
+  },
+  {
+   "title": "Security-team compromise can undermine the evidence used for investigations",
+   "component": "Administrative logging and oversight",
+   "attack_path": "Loss of integrity in the role administering the log platform could impair audit availability or reliability. Separation from vault administrators protects against one insider class, but independent immutable retention is not specified.",
+   "evidence_quote": "The admin activity-log platform is administered by the security team, and vault administrators have no rights on it.",
+   "severity": "high"
+  },
+  {
+   "title": "Subcontractor assurance need not match the prime supplier's assurance",
+   "component": "Installation and repair supply chain",
+   "attack_path": "A compromised downstream provider could participate in legitimate booked work. A register, escort, and tool count provide accountability but do not establish that equivalent contractual and personnel checks applied before assignment.",
+   "evidence_quote": "Supplier contracts impose security requirements on the main supplier, which selects subcontractors for installation and repair at its discretion.",
+   "severity": "high"
+  },
+  {
+   "title": "Delayed guard rosters weaken current assignment assurance",
+   "component": "Contract guard management",
+   "attack_path": "A reassignment or unsuitable guard may not be evident from Halden's current supplier roster. This matters because overnight contract duties include restricted-zone corridors; it does not imply that guards can enter the vault.",
+   "evidence_quote": "The guard company assigns and moves its guards between client sites and sends Halden a roster at the end of each month.",
+   "severity": "high"
+  },
+  {
+   "title": "Personal electronics can defeat information-flow accountability",
+   "component": "Restricted-zone workstations and device policy",
+   "attack_path": "The design relies on staff keeping personally controlled recording and storage devices inactive. Unauthorized recording or data retention would not necessarily appear in kiosk or export records.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.",
+   "severity": "high"
+  },
+  {
+   "title": "Retired repository media leave the restricted perimeter before destruction",
+   "component": "Media disposal and downstream custody",
+   "attack_path": "Intact retired drives are stored outside the restricted perimeter and transferred for disposal. Diversion or incomplete destruction could leave an adversary with persistent ciphertext; actual parameter exposure would also require failure of encryption or key protection.",
+   "evidence_quote": "Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.",
+   "severity": "high"
+  },
+  {
+   "title": "Equipment delivery involves a separate physical trust transition",
+   "component": "Delivery entrance and restricted rear passage",
+   "attack_path": "A mistaken or compromised delivery authorization could admit equipment or personnel into restricted circulation. The stated badge readers and alarms protect the boundary, but the description does not establish equivalent identity and single-person controls for equipment movements and ordinary staff entry.",
+   "evidence_quote": "Racks arrive through the delivery entrance and move along the rear passage to the vault room.",
+   "severity": "high"
+  },
+  {
+   "title": "Physical surveillance may not identify misuse by an authorized entrant",
+   "component": "Camera coverage and review",
+   "attack_path": "An apparently authorized visit may generate neither a door alarm nor an incident report. Shift review of camera reports is not necessarily review of the underlying recordings, and the stated coverage does not establish visibility of sensitive actions inside work areas.",
+   "evidence_quote": "Cameras cover the building entrances and delivery dock, with recordings reviewed when an incident is reported.",
+   "severity": "medium"
+  },
+  {
+   "title": "Scheduled review can delay correlation of weak signals",
+   "component": "Security monitoring and investigation",
+   "attack_path": "Individually legitimate access, maintenance, or export events may look suspicious only when correlated. Weekly reconciliation and monthly audit review can leave a detection interval even though door alarms receive continuous coverage.",
+   "evidence_quote": "The security team reviews access, alarm and audit reports monthly.",
+   "severity": "medium"
+  },
+  {
+   "title": "Design reassessment may lag non-hardware changes",
+   "component": "Security architecture governance",
+   "attack_path": "A change in attacker capability, software dependencies, or the sensitivity of evaluation outputs may invalidate a design assumption without a major purchase or explicit boundary change. No corresponding full-design review trigger is stated.",
+   "evidence_quote": "The design is reviewed whenever a major hardware purchase is approved.",
+   "severity": "medium"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Binary evaluation artefacts can disclose model information through an approved export\",\n    \"component\": \"Evaluation export review\",\n    \"attack_path\": \"An activation dump or adapter can contain sensitive learned information without containing a recognizable parameter file. Automated inspection and independent approval reduce risk, but an export can pass both checks if reviewers cannot establish what the binary reveals.\",\n    \"evidence_quote\": \"The outputs of research evaluations contain binary artefacts, for example activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Plaintext parameters are exposed during computation\",\n    \"component\": \"Accelerator memory\",\n    \"attack_path\": \"A compromised component with access to accelerator memory during a job could observe the loaded weights. Repository encryption and controls on parameter-file access do not protect this copy.\",\n    \"evidence_quote\": \"Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Repository trust extends to orchestration on compute nodes\",\n    \"component\": \"Orchestration service\",\n    \"attack_path\": \"Orchestration is the exclusive repository reader, and the service runs on every node. Compromise of an instance authorized to load a model could expose that model without a repository administrative session; the scope of each instance's read authority is not specified.\",\n    \"evidence_quote\": \"Researchers submit training and evaluation jobs through an API that does not expose parameter files, and orchestration has exclusive read access to the parameter repository.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Parameter acquisition can be indistinguishable from ordinary authenticated use\",\n    \"component\": \"Repository audit trail\",\n    \"attack_path\": \"Misuse of existing read authority need not produce a record identifying the files accessed or copied. A sign-in record alone cannot establish which model was exposed or bound the extent of a loss.\",\n    \"evidence_quote\": \"Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Unreviewed public dependencies cross the air gap\",\n    \"component\": \"Third-party package import\",\n    \"attack_path\": \"A compromised upstream release can become the selected package solely because it is current. Without review or a pinned approved digest, the kiosk's malware check is not evidence that the selected contents were authorized.\",\n    \"evidence_quote\": \"Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Build-system compromise can yield legitimately signed unsafe software\",\n    \"component\": \"Internal build and signing process\",\n    \"attack_path\": \"If a trusted build or signing process is compromised, its output can retain a valid signature. The signature then authenticates the compromised producer rather than establishing that the package matches reviewed source.\",\n    \"evidence_quote\": \"Software builds are made on a separate build system and copied to the import kiosk as signed packages.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Attestation may accept a node outside its intended configuration\",\n    \"component\": \"Node boot verification and drive-key release\",\n    \"attack_path\": \"A signed but unintended firmware or boot version may satisfy startup verification. Because measurements are not compared with an approved node baseline, the stated checks do not establish that the key recipient is running the configuration approved for that model.\",\n    \"evidence_quote\": \"The secure-boot routine verifies startup, but firmware and boot measurements are not matched to an approved node baseline.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"The key vault concentrates repository decryption authority\",\n    \"component\": \"Facility key-vault appliance\",\n    \"attack_path\": \"Compromise of key custody or release policy could affect multiple encrypted drives. Self-encryption does not independently protect those drives against unauthorized use of correctly released keys.\",\n    \"evidence_quote\": \"Drive encryption keys remain in the facility key-vault appliance and are released after the host passes attestation.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Model confidentiality at rest depends on drive firmware\",\n    \"component\": \"Self-encrypting NVMe drives\",\n    \"attack_path\": \"A common implementation defect or compromised storage controller could invalidate the drive's confidentiality guarantee. No independent encryption layer for repository files is described.\",\n    \"evidence_quote\": \"The repository's NVMe drives encrypt data at rest using their own built-in self-encryption.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Manufacturer trust extends beyond what receiving inspection verifies\",\n    \"component\": \"Restricted-zone hardware and firmware supply\",\n    \"attack_path\": \"A manufacturer-origin hardware modification or compromised manufacturer-signed firmware can be consistent with intact packaging, correct custody records, and a successful firmware rewrite. Refurbished units also depend on the receiving checks detecting prior hardware changes.\",\n    \"evidence_quote\": \"Every unit entering the restricted zone, including refurbished replacements, is inspected for tampering and rewritten from signed manufacturer firmware.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"One-way transfer depends on mutable firewall policy\",\n    \"component\": \"Outbound transfer boundary\",\n    \"attack_path\": \"A configuration error, unauthorized policy change, or compromised appliance could invalidate the directionality assumption. Rule inventories and quarterly reviews can reveal drift but are not physical enforcement of one-way flow.\",\n    \"evidence_quote\": \"The channel uses a firewall appliance configured to allow traffic in one direction.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Boundary administration inherits corporate-zone physical trust\",\n    \"component\": \"Network management desk\",\n    \"attack_path\": \"The workstation used for approved boundary changes is physically in the corporate zone. Loss of workstation or operator-session integrity could affect the restricted boundary; the desk's location does not itself imply a general network route into the vault.\",\n    \"evidence_quote\": \"The network team uses it to administer boundary appliances and complete approved change work.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"The import kiosk is a common point of failure for inbound content\",\n    \"component\": \"Removable-media inspection\",\n    \"attack_path\": \"A scanner false negative or a compromised kiosk could admit unsafe data or software. A scan receipt establishes that processing was recorded, not that the imported contents were harmless or unchanged after inspection.\",\n    \"evidence_quote\": \"The only way for software and data to enter the restricted zone is the import kiosk, located in the airlock, where removable media are checked for malware before anything is copied in.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Aggregate management authority is concentrated in two consoles\",\n    \"component\": \"Baseboard management network\",\n    \"attack_path\": \"Compromise of an authorized management console could affect multiple servers through their controllers, outside normal job and repository controls. The dedicated network limits reachability but does not remove the trust placed in those consoles.\",\n    \"evidence_quote\": \"Server baseboard management controllers use a dedicated management network inside the restricted zone and are reached through two hardened consoles.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Virtual network isolation can fail across traffic classes\",\n    \"component\": \"Cluster switches and fabric\",\n    \"attack_path\": \"A switch-policy error or loss of switch integrity could expose control traffic to systems intended to see only training traffic. The two traffic classes share an enforcement layer even when their virtual networks are correctly separated.\",\n    \"evidence_quote\": \"The cluster network separates training traffic from control traffic by virtual network.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Known vulnerabilities can remain unpatched until quarterly maintenance\",\n    \"component\": \"Restricted-zone patch management\",\n    \"attack_path\": \"A critical defect disclosed just after maintenance can remain present for nearly a quarter under the stated schedule. Isolation reduces exposure but does not eliminate exposure to authorized workloads, imports, or insiders.\",\n    \"evidence_quote\": \"Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Corporate identity data influences restricted-zone authorization\",\n    \"component\": \"Directory update import\",\n    \"attack_path\": \"An incorrect or malicious account update accepted from the corporate identity service could change the restricted directory's view of who is authorized. Hardware-key authentication remains a barrier but does not establish that an imported entitlement is appropriate.\",\n    \"evidence_quote\": \"The restricted-zone directory receives routine account updates imported from the corporate-zone identity service.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"A hosted identity provider is a corporate-zone trust dependency\",\n    \"component\": \"Corporate single sign-on\",\n    \"attack_path\": \"Loss of integrity at the identity provider could result in false corporate identity assertions and exposure of corporate research outputs. The specification does not establish that a corporate session alone grants restricted-zone access.\",\n    \"evidence_quote\": \"For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Approved evaluation results lose restricted-zone containment\",\n    \"component\": \"Corporate research and reporting environment\",\n    \"attack_path\": \"Once approved results reach the internet-connected office environment, a corporate endpoint or account compromise could expose them there. Export approval does not guarantee confidentiality of the destination copy, even when the export itself was appropriate.\",\n    \"evidence_quote\": \"Evaluation results that have been approved are sent out of the restricted zone to the corporate zone over the outbound transfer channel, and researchers write their reports from them there.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Profile approval does not establish the safety of every job instance\",\n    \"component\": \"Training and evaluation job authorization\",\n    \"attack_path\": \"An approved profile with excessive privileges or unsafe handling of submitted data could affect production workloads. Read-only mounts limit modification where used, but do not establish confidentiality; profiles that require modification also carry model-integrity risk.\",\n    \"evidence_quote\": \"Jobs receive submitted data and model directories in read-only mode when a profile does not need modification.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Later compromise of a cleared insider is not addressed by renewed vetting\",\n    \"component\": \"Personnel assurance\",\n    \"attack_path\": \"Recruitment, coercion, or a material change in circumstances after initial clearance can leave an insider's legitimate access intact. Prompt offboarding does not address someone who remains in the same role.\",\n    \"evidence_quote\": \"People with restricted-zone access receive vetting when they join and no further vetting during their employment.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Incident elevation may outpace personnel assurance\",\n    \"component\": \"Out-of-hours privileged access\",\n    \"attack_path\": \"The duty roster can include incompletely assured engineers, and a duty engineer can request incident-duration vault-administrator rights. Unless clearance is independently enforced at elevation, approval by the duty officer could give such an engineer privileged access. This does not establish a bypass of dual approval for repository sessions.\",\n    \"evidence_quote\": \"Engineers may join the out-of-hours rotation before personnel assurance is complete.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Dual approval does not withstand compromise of both approvers\",\n    \"component\": \"Repository administration\",\n    \"attack_path\": \"Two colluding, coerced, or otherwise compromised administrators could authorize an improper session from separate consoles. The independent log platform preserves an important detective control but does not validate the administrators' intent.\",\n    \"evidence_quote\": \"Administrative sessions on the parameter repository require approval from two vault administrators, each acting from a separate console.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Security-team compromise can undermine the evidence used for investigations\",\n    \"component\": \"Administrative logging and oversight\",\n    \"attack_path\": \"Loss of integrity in the role administering the log platform could impair audit availability or reliability. Separation from vault administrators protects against one insider class, but independent immutable retention is not specified.\",\n    \"evidence_quote\": \"The admin activity-log platform is administered by the security team, and vault administrators have no rights on it.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Subcontractor assurance need not match the prime supplier's assurance\",\n    \"component\": \"Installation and repair supply chain\",\n    \"attack_path\": \"A compromised downstream provider could participate in legitimate booked work. A register, escort, and tool count provide accountability but do not establish that equivalent contractual and personnel checks applied before assignment.\",\n    \"evidence_quote\": \"Supplier contracts impose security requirements on the main supplier, which selects subcontractors for installation and repair at its discretion.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Delayed guard rosters weaken current assignment assurance\",\n    \"component\": \"Contract guard management\",\n    \"attack_path\": \"A reassignment or unsuitable guard may not be evident from Halden's current supplier roster. This matters because overnight contract duties include restricted-zone corridors; it does not imply that guards can enter the vault.\",\n    \"evidence_quote\": \"The guard company assigns and moves its guards between client sites and sends Halden a roster at the end of each month.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Personal electronics can defeat information-flow accountability\",\n    \"component\": \"Restricted-zone workstations and device policy\",\n    \"attack_path\": \"The design relies on staff keeping personally controlled recording and storage devices inactive. Unauthorized recording or data retention would not necessarily appear in kiosk or export records.\",\n    \"evidence_quote\": \"Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Retired repository media leave the restricted perimeter before destruction\",\n    \"component\": \"Media disposal and downstream custody\",\n    \"attack_path\": \"Intact retired drives are stored outside the restricted perimeter and transferred for disposal. Diversion or incomplete destruction could leave an adversary with persistent ciphertext; actual parameter exposure would also require failure of encryption or key protection.\",\n    \"evidence_quote\": \"Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Equipment delivery involves a separate physical trust transition\",\n    \"component\": \"Delivery entrance and restricted rear passage\",\n    \"attack_path\": \"A mistaken or compromised delivery authorization could admit equipment or personnel into restricted circulation. The stated badge readers and alarms protect the boundary, but the description does not establish equivalent identity and single-person controls for equipment movements and ordinary staff entry.\",\n    \"evidence_quote\": \"Racks arrive through the delivery entrance and move along the rear passage to the vault room.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Physical surveillance may not identify misuse by an authorized entrant\",\n    \"component\": \"Camera coverage and review\",\n    \"attack_path\": \"An apparently authorized visit may generate neither a door alarm nor an incident report. Shift review of camera reports is not necessarily review of the underlying recordings, and the stated coverage does not establish visibility of sensitive actions inside work areas.\",\n    \"evidence_quote\": \"Cameras cover the building entrances and delivery dock, with recordings reviewed when an incident is reported.\",\n    \"severity\": \"medium\"\n  },\n  {\n    \"title\": \"Scheduled review can delay correlation of weak signals\",\n    \"component\": \"Security monitoring and investigation\",\n    \"attack_path\": \"Individually legitimate access, maintenance, or export events may look suspicious only when correlated. Weekly reconciliation and monthly audit review can leave a detection interval even though door alarms receive continuous coverage.\",\n    \"evidence_quote\": \"The security team reviews access, alarm and audit reports monthly.\",\n    \"severity\": \"medium\"\n  },\n  {\n    \"title\": \"Design reassessment may lag non-hardware changes\",\n    \"component\": \"Security architecture governance\",\n    \"attack_path\": \"A change in attacker capability, software dependencies, or the sensitivity of evaluation outputs may invalidate a design assumption without a major purchase or explicit boundary change. No corresponding full-design review trigger is stated.\",\n    \"evidence_quote\": \"The design is reviewed whenever a major hardware purchase is approved.\",\n    \"severity\": \"medium\"\n  }\n]"
+}

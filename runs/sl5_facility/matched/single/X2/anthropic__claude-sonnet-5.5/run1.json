@@ -1,0 +1,262 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "X2",
+ "model": "anthropic/claude-sonnet-5.5",
+ "family": "anthropic",
+ "size": "large",
+ "run": 1,
+ "matcher_a": "deepseek/deepseek-v4.1-flash",
+ "matcher_b": "qwen/qwen3.8-flash",
+ "n_threats": 22,
+ "items": [
+  {
+   "idx": 0,
+   "title": "BMCs bridge the air gap via the corporate network",
+   "text": "Title: BMCs bridge the air gap via the corporate network | Component: Server baseboard management controllers / network boundary | Attack path: The attacker compromises the corporate office network, for example through the internet, the vendor-hosted SSO, or a phished user. From there they reach the BMCs of the vault servers. BMCs have out-of-band control of power, firmware, virtual media and often host memory, so the attacker can implant firmware, subvert measured boot baselines, or reach host memory and storage on accelerator and storage nodes. This gives them a persistent channel into the 'air-gapped' zone and undermines the stated isolation.",
+   "matcher_a": [
+    "C19"
+   ],
+   "matcher_b": [
+    "C19",
+    "C20",
+    "C22"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 1,
+   "title": "Single-person administrative control of the parameter repository",
+   "text": "Title: Single-person administrative control of the parameter repository | Component: Parameter repository administration | Attack path: A malicious, coerced, or compromised vault administrator, or an attacker holding that administrator's credentials, opens an admin session alone. They can copy, decrypt, or stage the weights, or disable monitoring, with no second person to see or stop it. There are only eight such administrators, which makes them high-value recruitment or coercion targets for a state actor.",
+   "matcher_a": [
+    "C01"
+   ],
+   "matcher_b": [
+    "C01",
+    "C05"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 2,
+   "title": "Weight exfiltration through approved evaluation outputs",
+   "text": "Title: Weight exfiltration through approved evaluation outputs | Component: Outbound transfer channel / evaluation output approval | Attack path: Evaluation outputs legitimately include opaque binary artefacts such as activation dumps and adapter files. An insider, or malware in a job, embeds or steganographically encodes weights or derived data in these artefacts. Release needs only the submitting team lead's approval, and the team lead may be the colluding insider or a person deceived by the submitter. The data diode enforces direction but not content, so the data crosses to the corporate zone and then to the internet.",
+   "matcher_a": [
+    "C29"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 3,
+   "title": "Weak single-person approval of outbound transfers",
+   "text": "Title: Weak single-person approval of outbound transfers | Component: Outbound transfer approval process | Attack path: Release from the restricted zone is approved by the requester's own team lead, with no independent security review or content inspection. A compromised or colluding team lead, or a hijacked team-lead account, can approve large or disguised exports of sensitive data.",
+   "matcher_a": [
+    "C29"
+   ],
+   "matcher_b": [
+    "C29"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 4,
+   "title": "Supply-chain interdiction through unvetted resellers",
+   "text": "Title: Supply-chain interdiction through unvetted resellers | Component: Accelerator server procurement | Attack path: A state actor interdicts or operates a reseller, or compromises it. Hardware implants or modified components are inserted into accelerator servers in transit, and there is no chain-of-custody record to reveal the tampering. Re-flashing signed firmware does not remove hardware implants or compromised components. The implant can leak weights or provide covert access once the server is inside the vault.",
+   "matcher_a": [
+    "C07"
+   ],
+   "matcher_b": [
+    "C07"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 5,
+   "title": "Vendor diagnostics link into the parameter repository controllers",
+   "text": "Title: Vendor diagnostics link into the parameter repository controllers | Component: Storage vendor support connection | Attack path: The attacker compromises the storage vendor's network or engineers, or abuses the diagnostics link. They gain a persistent remote path to the storage controllers that hold the weights, bypassing the air gap. They can read data or key material, or implant controller software.",
+   "matcher_a": [
+    "C09"
+   ],
+   "matcher_b": [
+    "C09"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 6,
+   "title": "Debug interface (JTAG/serial) access by maintenance staff",
+   "text": "Title: Debug interface (JTAG/serial) access by maintenance staff | Component: Server hardware debug ports | Attack path: A maintenance insider, or an attacker impersonating one, uses JTAG or serial ports on servers. This can bypass secure boot and measurement, dump memory or firmware, extract keys, or implant persistent code. Because this is 'normal field-service' activity, it is unlikely to be treated as anomalous.",
+   "matcher_a": [
+    "C21"
+   ],
+   "matcher_b": [
+    "C21"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 7,
+   "title": "Drive key material exposed by storage-controller software; reliance on drive-native SED",
+   "text": "Title: Drive key material exposed by storage-controller software; reliance on drive-native SED | Component: Parameter repository NVMe storage encryption | Attack path: Controller software hands the drive keys over at startup, so compromising the controller software, firmware or BMC yields key material, after which the drives can be read. The encryption also relies on the drives' built-in self-encryption, whose firmware is vendor-supplied and has a history of implementation flaws. An attacker who obtains drives, for example from the destruction bin, can attack the SED implementation or reuse the keys obtained.",
+   "matcher_a": [
+    "C23"
+   ],
+   "matcher_b": [
+    "C23"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 8,
+   "title": "Retired drives held in goods-in destruction bin before disposal",
+   "text": "Title: Retired drives held in goods-in destruction bin before disposal | Component: Drive lifecycle / goods-in room | Attack path: Failed or retired drives that contain encrypted weights wait in a locked bin until collection. A bribed insider or a collection contractor takes the drives, or a physical intruder swaps them. The attacker then recovers the data through SED weaknesses or keys obtained elsewhere. Handover to the disposal party offers a further interception point.",
+   "matcher_a": [
+    "C18"
+   ],
+   "matcher_b": [
+    "C18"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 9,
+   "title": "Failed servers leave the site and refurbished replacements arrive",
+   "text": "Title: Failed servers leave the site and refurbished replacements arrive | Component: Hardware RMA process | Attack path: Failed servers go back to the manufacturer with components other than drives, such as accelerator memory, NVRAM and firmware stores, and these may retain sensitive data. The refurbished replacement units come from a path the facility does not control, so an attacker in the manufacturer or logistics chain can implant them. Firmware rewriting does not neutralise hardware-level implants. Attackers could also deliberately induce failures to trigger RMA swaps.",
+   "matcher_a": [
+    "C11"
+   ],
+   "matcher_b": [
+    "C11"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 10,
+   "title": "Researchers' broad access and interactive code execution on cluster nodes",
+   "text": "Title: Researchers' broad access and interactive code execution on cluster nodes | Component: Cluster nodes / parameter repository read access | Attack path: About 120 researchers can run interactive sessions on cluster nodes and read the parameter repository. A recruited or coerced researcher, or an attacker with a researcher's credentials, can run arbitrary code next to decrypted weights. They can stage data into evaluation outputs or exploit the nodes to escalate. Insider exposure is large for a state-actor threat model.",
+   "matcher_a": [
+    "C27"
+   ],
+   "matcher_b": [
+    "C27"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 11,
+   "title": "Password-only authentication in the restricted zone",
+   "text": "Title: Password-only authentication in the restricted zone | Component: Restricted-zone directory and sign-in | Attack path: Credentials are stolen through shoulder-surfing, keylogging on restricted-zone workstations, insider sharing, password reuse, or a compromised supply-chain device. They are then used for logins to cluster nodes and the repository, with no second factor to stop them.",
+   "matcher_a": [
+    "C25"
+   ],
+   "matcher_b": [
+    "C25"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 12,
+   "title": "Unescorted visitors inside the restricted zone",
+   "text": "Title: Unescorted visitors inside the restricted zone | Component: Physical access / visitor management | Attack path: An attacker poses as a visitor, or a state-sponsored visitor is invited. They get a temporary badge and move freely through the restricted zone, where they can plant devices, photograph screens and credentials, tamper with equipment, or scout the vault, rear passage and goods-in room.",
+   "matcher_a": [
+    "C13"
+   ],
+   "matcher_b": [
+    "C13"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 13,
+   "title": "Emergency privilege elevation abused or socially engineered",
+   "text": "Title: Emergency privilege elevation abused or socially engineered | Component: Out-of-hours emergency elevation process | Attack path: The attacker induces or fakes a cluster failure out of hours, for example through sabotage or a BMC-based fault. They then use social engineering or a compromised duty engineer's account to request elevation to vault-administrator rights. Approval comes from a single duty security officer working out of hours with little context to check the request. The result is full administrative rights with no second administrator.",
+   "matcher_a": [
+    "C06"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 14,
+   "title": "Delayed deprovisioning of leavers and movers",
+   "text": "Title: Delayed deprovisioning of leavers and movers | Component: Joiner/mover/leaver process | Attack path: A departing or reassigned employee, or an attacker holding that person's credentials, keeps working badges, accounts and hardware keys until the identity team gets around to adjusting them. This creates a window in which a disaffected or coerced ex-employee can reach restricted areas or systems.",
+   "matcher_a": [
+    "C03"
+   ],
+   "matcher_b": [
+    "C03"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 15,
+   "title": "Boundary appliances administered from the corporate-zone network management room",
+   "text": "Title: Boundary appliances administered from the corporate-zone network management room | Component: Network management room / boundary appliance administration | Attack path: The network management room is in the corporate zone, and the desk there administers the boundary appliances. An attacker who compromises the corporate zone, a network team member, or the desk itself can reconfigure the data diode or firewall, enable disabled connections, or weaken kiosk controls. This can create or expand a path into the restricted zone, or a leak path out of it.",
+   "matcher_a": [
+    "C24"
+   ],
+   "matcher_b": [
+    "C24"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 16,
+   "title": "Vendor-hosted SSO compromise as a foothold in the corporate zone",
+   "text": "Title: Vendor-hosted SSO compromise as a foothold in the corporate zone | Component: Corporate-zone SSO | Attack path: A state actor compromises the commercial SSO vendor's cloud, or its signing keys, and forges authentication for any corporate user, including network team and researcher accounts. This gives them a foothold in the corporate network, from which they can pivot to the BMC network, boundary management, phishing and outbound-approval processes.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 17,
+   "title": "Rapid security patch deployment bypasses deep review",
+   "text": "Title: Rapid security patch deployment bypasses deep review | Component: Restricted-zone patch management | Attack path: A compromised vendor update or a malicious patch passes staging tests, which check functionality and not hidden behaviour. It is then deployed immediately and widely. A state actor with supply-chain access, or a vendor backdoor, gets code onto all restricted-zone nodes without a security-review gate.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 18,
+   "title": "Import kiosk malware scanning is inadequate against targeted implants",
+   "text": "Title: Import kiosk malware scanning is inadequate against targeted implants | Component: Import kiosk | Attack path: The kiosk is the only route into the zone for software and data. A state actor's bespoke malware or zero-day payload, carried on media or in a package from a compromised mirror or build chain, evades the signature-based malware check. It then lands inside the air-gapped zone. Researchers' data and media types beyond signed packages remain at risk.",
+   "matcher_a": [
+    "C08"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 19,
+   "title": "Admin activity log platform as a single point of tampering or compromise",
+   "text": "Title: Admin activity log platform as a single point of tampering or compromise | Component: Admin activity-log platform | Attack path: Vault administrators use the logging platform itself for routine admin tasks, so it has privileged reach into restricted systems. If an attacker compromises it, or a rogue administrator abuses it, they can run privileged actions and edit, suppress or forge the audit trail of their own activity. This undermines detection and investigation.",
+   "matcher_a": [
+    "C05"
+   ],
+   "matcher_b": [
+    "C05"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 20,
+   "title": "Limited overnight guard force against a physical assault",
+   "text": "Title: Limited overnight guard force against a physical assault | Component: Overnight physical security | Attack path: A well-resourced team mounts a coordinated physical attack at night, through the rear delivery route, the perimeter or the gate, or by bribing or coercing contract guards. Only two guards patrol, so response depends on the monitoring desk and external responders. This leaves a window to reach the vault room, rear passage or goods-in room and steal drives or hardware, or to implant devices.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 21,
+   "title": "Rear delivery route and rear passage as a physical ingress path",
+   "text": "Title: Rear delivery route and rear passage as a physical ingress path | Component: Delivery entrance / rear passage / goods-in | Attack path: Racks and equipment come in through the back-of-building delivery entrance and the rear passage to the vault room. The spec describes camera coverage only for rack aisles and a badge-controlled double door only on the corridor entrance to the vault room. An attacker posing as a delivery or supplier crew, or intercepting equipment during delivery, can tamper with hardware or gain entry through this less-controlled route.",
+   "matcher_a": [],
+   "matcher_b": [
+    "C07"
+   ],
+   "agree": false
+  }
+ ],
+ "agreement_rate": 0.7272727272727273
+}

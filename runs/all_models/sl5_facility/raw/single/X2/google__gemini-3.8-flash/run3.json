@@ -1,0 +1,151 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "X2",
+ "model": "google/gemini-3.8-flash",
+ "family": "google",
+ "size": "small",
+ "run": 3,
+ "utc": "2026-12-04T15:28:40+00:00",
+ "params_sent": {
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "seed": 3,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2261,
+  "completion_tokens": 3879,
+  "total_tokens": 6140,
+  "cost": 0.016242,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.016242,
+   "upstream_inference_prompt_cost": 0.00169575,
+   "upstream_inference_completions_cost": 0.01454625
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 2043,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.016242,
+ "latency_s": 47.31717395782471,
+ "finish_reason": "stop",
+ "served_model": "google/gemini-3.8-flash",
+ "provider": "Google AI Studio",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.016242,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 13,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Air-Gap Bypass via Baseboard Management Controller (BMC) Network Bridging",
+   "component": "Baseboard Management Controllers / Network Architecture",
+   "attack_path": "An OC5 adversary compromises the corporate network (via internet-facing services, phishing, or vendor cloud SSO). Because BMCs of vault servers are connected directly to the corporate office network, the attacker exploits known or zero-day BMC firmware vulnerabilities to gain persistence on cluster host hardware, bypassing the network air-gap to extract model data or subvert host execution.",
+   "evidence_quote": "Server baseboard management controllers connect to the corporate-zone office network.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Direct Remote Perimeter Breach via Storage Vendor Diagnostic Link",
+   "component": "Parameter Repository Storage Controllers",
+   "attack_path": "The adversary breaches the third-party storage vendor's infrastructure or intercepts the diagnostic channel. Utilizing the persistent maintenance diagnostic link, the attacker bypasses the site's air-gap and physical perimeter entirely to directly interact with the parameter repository controllers, exfiltrating weights or corrupting model storage.",
+   "evidence_quote": "The storage vendor's support contract includes a diagnostics link to the parameter repository controllers that vendor engineers use for fault investigation.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Hardware Interdiction and Supply Chain Implantation of Accelerator Nodes",
+   "component": "Accelerator Servers / Compute Fabric",
+   "attack_path": "Given the absence of chain-of-custody tracking and procurement from ad-hoc resellers based solely on speed, an OC5 actor conducts physical interdiction of hardware in transit. The adversary implants stealthy hardware or malicious firmware trojans capable of bypassing measured boot or leaking model weights over covert channels.",
+   "evidence_quote": "Accelerator servers come from whichever reseller offers the shortest delivery time, with no shipment chain-of-custody record.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Model Exfiltration via Steganography in Outbound Evaluation Binary Artefacts",
+   "component": "Outbound Transfer Channel / Data Diode",
+   "attack_path": "An adversary establishes persistence on cluster nodes or co-opts a researcher. The attacker embeds model parameters within high-dimensional binary artefacts (e.g., activation dumps or fine-tuned adapter weights). Because these files leave the restricted zone through the hardware diode after a simple team-lead sign-off, the adversary bypasses the air-gap without triggering network egress alarms.",
+   "evidence_quote": "The outputs of research evaluations contain binary artefacts, for example activation dumps and fine-tuned adapter files.",
+   "severity": "High"
+  },
+  {
+   "title": "Physical Tampering and Covert Tap Deployment by Unescorted Visitors",
+   "component": "Restricted Zone Physical Access Control",
+   "attack_path": "An operative gains entry as a contractor or guest using standard visitor badging. Allowed unescorted movement throughout the restricted zone, the operative deploys physical hardware implants, taps cabling, accesses debugging ports, or plants short-range wireless bridges to bridge the air-gap.",
+   "evidence_quote": "Visitors to the restricted zone receive temporary badges at reception and may move through the zone without an escort.",
+   "severity": "High"
+  },
+  {
+   "title": "Single-Operator Model Exfiltration or Sabotage via Lack of Dual-Control Authorization",
+   "component": "Parameter Repository Administration Console",
+   "attack_path": "An OC5 actor compromises a single vault administrator via spear-phishing, coercion, or credential theft. Because sessions on the parameter repository do not enforce multi-party authorization (two-man rule), the attacker can directly modify, delete, or download model weights in a single administrative session.",
+   "evidence_quote": "Administrative sessions on the parameter repository can be opened by a single vault administrator from one console.",
+   "severity": "High"
+  },
+  {
+   "title": "Credential Harvest and Lateral Movement via Single-Factor Authentication",
+   "component": "Restricted-Zone Identity and Access Management",
+   "attack_path": "The adversary deploys keylogging or network sniffing in the restricted zone or corporate workstations. Since restricted-zone sign-in relies strictly on reusable usernames and passwords without mandatory hardware MFA (FIDO2/smartcards), harvested credentials provide immediate interactive access to restricted-zone systems.",
+   "evidence_quote": "Restricted-zone sign-in uses a username and password as the account credentials.",
+   "severity": "High"
+  },
+  {
+   "title": "Arbitrary Memory Dumping and Attestation Subversion via Field-Service JTAG/Serial Ports",
+   "component": "Physical Server Hardware Interfaces",
+   "attack_path": "An adversary with maintenance access utilizes standard field-service JTAG or serial interfaces to access running hardware. By attaching hardware debuggers directly to server buses, the adversary circumvents memory encryption and runtime attestation to extract parameter keys directly from volatile memory.",
+   "evidence_quote": "Maintenance staff reach JTAG and serial interfaces through normal field-service procedures.",
+   "severity": "High"
+  },
+  {
+   "title": "Interactive Cluster Privilege Escalation and Direct Weight Exfiltration",
+   "component": "Compute Cluster Nodes / Orchestration Service",
+   "attack_path": "An attacker compromising any of the 120 researcher accounts uses their interactive shell sessions on compute nodes to directly read model parameters from the repository. The adversary stages stolen weights locally, fragments them, and prepares them for covert egress.",
+   "evidence_quote": "Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the parameter repository.",
+   "severity": "High"
+  },
+  {
+   "title": "Theft of Decommissioned NVMe Storage Drives from Goods-In Staging",
+   "component": "Drive Destruction and Disposal Process",
+   "attack_path": "An adversary recruits or impersonates overnight security guards or disposal personnel to gain access to the goods-in room. The locked destruction bin is compromised and drives are stolen prior to physical destruction, allowing offline cryptanalysis or forensic recovery of model parameters.",
+   "evidence_quote": "Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Exposures of Drive Encryption Keys via Storage-Controller Software Memory Extraction",
+   "component": "Storage-Controller Software / Key Management",
+   "attack_path": "The adversary targets the storage-controller software stack during boot execution. Because the controller handles raw drive key material in memory during startup, a cold-boot attack, memory bus tap, or controller firmware exploit allows extraction of drive cryptographic keys, neutralizing the underlying self-encrypting drive protections.",
+   "evidence_quote": "Storage-controller software makes the attached drives' key material available during startup.",
+   "severity": "High"
+  },
+  {
+   "title": "Window of Exposure Exploitation via Asynchronous Deprovisioning",
+   "component": "Personnel Deprovisioning and Offboarding",
+   "attack_path": "An adversary recruits an employee scheduled to depart or leverages their revoked status during the administrative lag between HR personnel logging and identity team access revoking. The departing employee uses still-valid physical badges, account passwords, and hardware keys to access the restricted zone and copy intellectual property.",
+   "evidence_quote": "When an employee leaves or changes position, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Corporate Foothold via External Cloud Single Sign-On Compromise",
+   "component": "Corporate Single Sign-On Identity Provider",
+   "attack_path": "An OC5 adversary targets the external commercial cloud SSO provider hosting Halden's corporate identities. Gaining control over authentication tokens or identity assertions, the attacker masquerades as legitimate staff across all corporate-zone systems, facilitating lateral movement toward BMC networks and import kiosk staging systems.",
+   "evidence_quote": "For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.",
+   "severity": "Medium"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Air-Gap Bypass via Baseboard Management Controller (BMC) Network Bridging\",\n    \"component\": \"Baseboard Management Controllers / Network Architecture\",\n    \"attack_path\": \"An OC5 adversary compromises the corporate network (via internet-facing services, phishing, or vendor cloud SSO). Because BMCs of vault servers are connected directly to the corporate office network, the attacker exploits known or zero-day BMC firmware vulnerabilities to gain persistence on cluster host hardware, bypassing the network air-gap to extract model data or subvert host execution.\",\n    \"evidence_quote\": \"Server baseboard management controllers connect to the corporate-zone office network.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Direct Remote Perimeter Breach via Storage Vendor Diagnostic Link\",\n    \"component\": \"Parameter Repository Storage Controllers\",\n    \"attack_path\": \"The adversary breaches the third-party storage vendor's infrastructure or intercepts the diagnostic channel. Utilizing the persistent maintenance diagnostic link, the attacker bypasses the site's air-gap and physical perimeter entirely to directly interact with the parameter repository controllers, exfiltrating weights or corrupting model storage.\",\n    \"evidence_quote\": \"The storage vendor's support contract includes a diagnostics link to the parameter repository controllers that vendor engineers use for fault investigation.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Hardware Interdiction and Supply Chain Implantation of Accelerator Nodes\",\n    \"component\": \"Accelerator Servers / Compute Fabric\",\n    \"attack_path\": \"Given the absence of chain-of-custody tracking and procurement from ad-hoc resellers based solely on speed, an OC5 actor conducts physical interdiction of hardware in transit. The adversary implants stealthy hardware or malicious firmware trojans capable of bypassing measured boot or leaking model weights over covert channels.\",\n    \"evidence_quote\": \"Accelerator servers come from whichever reseller offers the shortest delivery time, with no shipment chain-of-custody record.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Model Exfiltration via Steganography in Outbound Evaluation Binary Artefacts\",\n    \"component\": \"Outbound Transfer Channel / Data Diode\",\n    \"attack_path\": \"An adversary establishes persistence on cluster nodes or co-opts a researcher. The attacker embeds model parameters within high-dimensional binary artefacts (e.g., activation dumps or fine-tuned adapter weights). Because these files leave the restricted zone through the hardware diode after a simple team-lead sign-off, the adversary bypasses the air-gap without triggering network egress alarms.\",\n    \"evidence_quote\": \"The outputs of research evaluations contain binary artefacts, for example activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Physical Tampering and Covert Tap Deployment by Unescorted Visitors\",\n    \"component\": \"Restricted Zone Physical Access Control\",\n    \"attack_path\": \"An operative gains entry as a contractor or guest using standard visitor badging. Allowed unescorted movement throughout the restricted zone, the operative deploys physical hardware implants, taps cabling, accesses debugging ports, or plants short-range wireless bridges to bridge the air-gap.\",\n    \"evidence_quote\": \"Visitors to the restricted zone receive temporary badges at reception and may move through the zone without an escort.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Single-Operator Model Exfiltration or Sabotage via Lack of Dual-Control Authorization\",\n    \"component\": \"Parameter Repository Administration Console\",\n    \"attack_path\": \"An OC5 actor compromises a single vault administrator via spear-phishing, coercion, or credential theft. Because sessions on the parameter repository do not enforce multi-party authorization (two-man rule), the attacker can directly modify, delete, or download model weights in a single administrative session.\",\n    \"evidence_quote\": \"Administrative sessions on the parameter repository can be opened by a single vault administrator from one console.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Credential Harvest and Lateral Movement via Single-Factor Authentication\",\n    \"component\": \"Restricted-Zone Identity and Access Management\",\n    \"attack_path\": \"The adversary deploys keylogging or network sniffing in the restricted zone or corporate workstations. Since restricted-zone sign-in relies strictly on reusable usernames and passwords without mandatory hardware MFA (FIDO2/smartcards), harvested credentials provide immediate interactive access to restricted-zone systems.\",\n    \"evidence_quote\": \"Restricted-zone sign-in uses a username and password as the account credentials.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Arbitrary Memory Dumping and Attestation Subversion via Field-Service JTAG/Serial Ports\",\n    \"component\": \"Physical Server Hardware Interfaces\",\n    \"attack_path\": \"An adversary with maintenance access utilizes standard field-service JTAG or serial interfaces to access running hardware. By attaching hardware debuggers directly to server buses, the adversary circumvents memory encryption and runtime attestation to extract parameter keys directly from volatile memory.\",\n    \"evidence_quote\": \"Maintenance staff reach JTAG and serial interfaces through normal field-service procedures.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Interactive Cluster Privilege Escalation and Direct Weight Exfiltration\",\n    \"component\": \"Compute Cluster Nodes / Orchestration Service\",\n    \"attack_path\": \"An attacker compromising any of the 120 researcher accounts uses their interactive shell sessions on compute nodes to directly read model parameters from the repository. The adversary stages stolen weights locally, fragments them, and prepares them for covert egress.\",\n    \"evidence_quote\": \"Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the parameter repository.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Theft of Decommissioned NVMe Storage Drives from Goods-In Staging\",\n    \"component\": \"Drive Destruction and Disposal Process\",\n    \"attack_path\": \"An adversary recruits or impersonates overnight security guards or disposal personnel to gain access to the goods-in room. The locked destruction bin is compromised and drives are stolen prior to physical destruction, allowing offline cryptanalysis or forensic recovery of model parameters.\",\n    \"evidence_quote\": \"Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Exposures of Drive Encryption Keys via Storage-Controller Software Memory Extraction\",\n    \"component\": \"Storage-Controller Software / Key Management\",\n    \"attack_path\": \"The adversary targets the storage-controller software stack during boot execution. Because the controller handles raw drive key material in memory during startup, a cold-boot attack, memory bus tap, or controller firmware exploit allows extraction of drive cryptographic keys, neutralizing the underlying self-encrypting drive protections.\",\n    \"evidence_quote\": \"Storage-controller software makes the attached drives' key material available during startup.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Window of Exposure Exploitation via Asynchronous Deprovisioning\",\n    \"component\": \"Personnel Deprovisioning and Offboarding\",\n    \"attack_path\": \"An adversary recruits an employee scheduled to depart or leverages their revoked status during the administrative lag between HR personnel logging and identity team access revoking. The departing employee uses still-valid physical badges, account passwords, and hardware keys to access the restricted zone and copy intellectual property.\",\n    \"evidence_quote\": \"When an employee leaves or changes position, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Corporate Foothold via External Cloud Single Sign-On Compromise\",\n    \"component\": \"Corporate Single Sign-On Identity Provider\",\n    \"attack_path\": \"An OC5 adversary targets the external commercial cloud SSO provider hosting Halden's corporate identities. Gaining control over authentication tokens or identity assertions, the attacker masquerades as legitimate staff across all corporate-zone systems, facilitating lateral movement toward BMC networks and import kiosk staging systems.\",\n    \"evidence_quote\": \"For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.\",\n    \"severity\": \"Medium\"\n  }\n]"
+}

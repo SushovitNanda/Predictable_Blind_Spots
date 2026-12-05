@@ -1,0 +1,508 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y1",
+ "model": "x-ai/grok-4.7",
+ "family": "xai",
+ "size": "large",
+ "run": 1,
+ "utc": "2026-12-04T15:58:42+00:00",
+ "params_sent": {
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "seed": 1,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 3480,
+  "completion_tokens": 35901,
+  "total_tokens": 39381,
+  "cost": 0.220638,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 1152,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.220638,
+   "upstream_inference_prompt_cost": 0.005232,
+   "upstream_inference_completions_cost": 0.215406
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 29799,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.220638,
+ "latency_s": 486.80268144607544,
+ "finish_reason": "stop",
+ "served_model": "x-ai/grok-4.7",
+ "provider": "xAI",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.220638,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 64,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Personal phones carried into the red zone",
+   "component": "Physical security",
+   "attack_path": "Phones are permitted at red-zone workstations under a switched-off policy, with no stated detector, locker, or shield. A coerced insider or posed visitor can record PINs and badge use or provide a radio path out of the air-gapped hall.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.",
+   "severity": "High"
+  },
+  {
+   "title": "Personal USB media inside the weight environment",
+   "component": "Physical security",
+   "attack_path": "USB drives are present at red-zone workstations, so weights or evaluation artefacts can leave without the transfer station or the one-way link, and unscanned media can enter outside the import kiosk. Switching drives off is not a technical control.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Boot measurements not compared to a baseline",
+   "component": "Compute cluster",
+   "attack_path": "Secure boot can accept a signer the attacker controls or miss unmeasured components. Because measurements are never compared with a node baseline, a firmware or boot implant in the enclave persists across restarts without an alert.",
+   "evidence_quote": "Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Encryption keys released on weak attestation",
+   "component": "Compute cluster",
+   "attack_path": "The HSM releases drive encryption keys once the host attests. Attestation that does not compare firmware and boot measurements with a baseline can succeed on an implanted host, after which weight-store keys are available to that host.",
+   "evidence_quote": "Drive encryption keys remain in the facility hardware-security module and are released after the host passes attestation.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Plaintext weights in accelerator memory",
+   "component": "Compute cluster",
+   "attack_path": "Weights are decrypted for the whole job and sit in plaintext in accelerator memory. Code on the node, a compromised management controller, or a debug-path read yields the weights regardless of encryption at rest.",
+   "evidence_quote": "Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Weight reads and copies omitted from the file log",
+   "component": "Model weights",
+   "attack_path": "Copying or reading weight files leaves no file-log event. An investigation that sees only sign-ins cannot reconstruct bulk theft, so the operation can finish before any data-access clue exists.",
+   "evidence_quote": "Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Unpinned packages from public repositories",
+   "component": "Suppliers",
+   "attack_path": "Red-zone dependencies are taken at the latest public versions with no review and no hash pin. A poisoned package or mirror is imported through the transfer station and executed in the enclave after only a malware scan.",
+   "evidence_quote": "Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.",
+   "severity": "Critical"
+  },
+  {
+   "title": "No rescreening of red-zone staff",
+   "component": "Staff",
+   "attack_path": "Red-zone access is vetted only at hire. Over a multi-year employment an OC5 service can recruit or coerce a cleared person with no periodic reinvestigation to surface the new risk.",
+   "evidence_quote": "Staff with red-zone access receive screening when they are hired and no further screening during their employment.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Duty engineers before personnel assurance",
+   "component": "Staff",
+   "attack_path": "Engineers may take duty before background assurance is finished. Duty is the role that can request emergency elevation to enclave-operator rights, so an incompletely vetted person can reach cluster and weight-store privileges.",
+   "evidence_quote": "Engineers may join the duty rotation before personnel assurance is complete.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Out-of-hours elevation to operator rights",
+   "component": "Operations",
+   "attack_path": "A cluster failure outside working hours, including one an insider induces, lets the duty engineer take enclave-operator rights for the incident. That bypasses ordinary separation and pre-approved maintenance for the systems that run the cluster and the weight store.",
+   "evidence_quote": "When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Single officer approves elevation",
+   "component": "Operations",
+   "attack_path": "One duty security officer approves elevation in the normal out-of-hours process. Coercion or compromise of that single officer at night is enough to authorize operator-level access, with no second approver stated.",
+   "evidence_quote": "The duty security officer approves the elevation request through the normal out-of-hours process.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Weight-store drives leave the red zone for destruction",
+   "component": "Operations",
+   "attack_path": "Decommissioned weight-store drives are moved to a destruction bin in the receiving bay, which sits outside the red-zone perimeter, and wait there for collection. Intercepting the bin or the disposal handoff obtains the media beyond enclave door alarms and the hall portal.",
+   "evidence_quote": "Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Prime supplier selects repair subcontractors",
+   "component": "Suppliers",
+   "attack_path": "Contract security terms bind the prime, which may choose install and repair subcontractors itself. A placed or recruited subcontractor then arrives as legitimate labour with physical access to equipment destined for the enclave.",
+   "evidence_quote": "Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion.",
+   "severity": "High"
+  },
+  {
+   "title": "Camera review only after a reported incident",
+   "component": "Physical security",
+   "attack_path": "Entrance and loading-bay recordings are reviewed when an incident is reported, not as a stated live or random watch. A covert approach that generates no report is never examined.",
+   "evidence_quote": "Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported.",
+   "severity": "High"
+  },
+  {
+   "title": "Two contract guards cover the night site",
+   "component": "Site and building",
+   "attack_path": "Night protection is two contractors for the building and its patrol. That density can be observed, diverted, or overwhelmed by a coordinated physical team while the weight store remains in the same building.",
+   "evidence_quote": "At night, two contract guards patrol the building.",
+   "severity": "High"
+  },
+  {
+   "title": "Guards rotated across clients with a delayed roster",
+   "component": "Suppliers",
+   "attack_path": "The guard company assigns people, rotates them across other clients, and sends the roster only at month end. A placed guard can patrol this site for weeks before Halden is told who was assigned.",
+   "evidence_quote": "The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.",
+   "severity": "High"
+  },
+  {
+   "title": "One-way path is a configurable firewall",
+   "component": "Network",
+   "attack_path": "The only stated network exception is a firewall appliance set to one direction, not a hardware diode. Changing or compromising that appliance can open inbound control traffic or unrestricted outbound transfer and collapse the air gap.",
+   "evidence_quote": "The link uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Evaluation artefacts can carry model information",
+   "component": "Model weights",
+   "attack_path": "Legitimate outputs include activation dumps and fine-tuned adapters, which can encode or closely match weights. A malicious or compromised evaluation job moves that material onto a path built to leave the red zone.",
+   "evidence_quote": "Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.",
+   "severity": "Critical"
+  },
+  {
+   "title": "No patch window between quarterly maintenance",
+   "component": "Compute cluster",
+   "attack_path": "Red-zone systems are patched only in quarterly windows, and no other patch window exists. Vulnerabilities in cluster and supporting software remain exploitable for months after an implant or exploit is imported.",
+   "evidence_quote": "Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "High"
+  },
+  {
+   "title": "Black-zone identity data imported into the red zone",
+   "component": "Network",
+   "attack_path": "The red-zone directory routinely imports account updates from the black-zone identity service, an inbound trust flow outside the stated outbound-only exception. Compromise of that identity source can create or elevate red-zone accounts.",
+   "evidence_quote": "The red-zone directory receives routine account updates imported from the black-zone identity service.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Black-zone login depends on vendor cloud SSO",
+   "component": "Suppliers",
+   "attack_path": "Black-zone authentication is a commercial SSO service in a vendor cloud. Compromise or compulsion of that vendor controls office identities, including accounts whose updates are imported into the red-zone directory.",
+   "evidence_quote": "Staff sign in to black-zone systems through a commercial single sign-on service hosted in the vendor's cloud.",
+   "severity": "High"
+  },
+  {
+   "title": "Orchestration runs on every cluster node",
+   "component": "Compute cluster",
+   "attack_path": "The scheduler runs on every accelerator node, so a single compromised server is a local orchestration foothold. That foothold sits on the same machines that hold plaintext weights for each job.",
+   "evidence_quote": "Training and evaluation jobs are scheduled by an orchestration service that runs on every cluster node.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Orchestration is the exclusive weight reader",
+   "component": "Model weights",
+   "attack_path": "The researcher API hides weight files, but orchestration alone may read the weight store. Subverting the scheduler bypasses that API boundary and reaches every weight file the store holds.",
+   "evidence_quote": "Researchers submit training and evaluation jobs through an API that does not expose weight files, and orchestration has exclusive read access to the weight store.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Boundary appliances administered from the black zone",
+   "component": "Network",
+   "attack_path": "The network team administers boundary appliances from the network operations console. That room is in the black zone, which has an ordinary internet-connected office network, so an office compromise can retarget the one-way firewall and other boundary devices.",
+   "evidence_quote": "The network team uses it to administer boundary appliances and complete approved change work.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Unused connections disabled only in configuration",
+   "component": "Network",
+   "attack_path": "Connections not needed for ordinary work stay cabled and are merely disabled in configuration. A boundary or switch change re-enables a path into the red zone without new cabling, and configuration exports are reviewed only quarterly.",
+   "evidence_quote": "Connections not used for ordinary work remain disabled in configuration.",
+   "severity": "High"
+  },
+  {
+   "title": "Training and control planes split only by virtual networks",
+   "component": "Compute cluster",
+   "attack_path": "Training traffic and control traffic share the cluster network and are separated virtually. A compromised enclave switch or host can bridge those virtual networks and reach orchestration from the training fabric.",
+   "evidence_quote": "The cluster network carries training traffic and control traffic on separate virtual networks.",
+   "severity": "High"
+  },
+  {
+   "title": "Warranty refurbished servers enter the enclave",
+   "component": "Suppliers",
+   "attack_path": "Failed servers are replaced by units the manufacturer ships under a warranty refurbishment programme. That return channel is a predictable interdiction point for component implants that a later host re-image does not remove.",
+   "evidence_quote": "Its drives are removed for the destruction process, and the manufacturer ships a refurbished replacement unit under the warranty programme.",
+   "severity": "High"
+  },
+  {
+   "title": "Weight confidentiality rests on NVMe self-encryption",
+   "component": "Model weights",
+   "attack_path": "At-rest protection is the drives' built-in self-encryption. An attacker who takes a drive from failure handling or the off-perimeter destruction bin can attack that drive encryption rather than the facility HSM.",
+   "evidence_quote": "Encryption at rest is provided by the built-in self-encryption of the weight store's NVMe drives.",
+   "severity": "High"
+  },
+  {
+   "title": "Some approved profiles mount model directories writable",
+   "component": "Model weights",
+   "attack_path": "Read-only mounts apply only when the profile does not require modification. An allowlisted profile that permits writes, or a job submitted under it, can change model directories or stage material for a later export.",
+   "evidence_quote": "Jobs run with their submitted data and model directories mounted read-only when the profile does not require modification.",
+   "severity": "High"
+  },
+  {
+   "title": "Import trust rests on a malware scan at one kiosk",
+   "component": "Network",
+   "attack_path": "Software and data are supposed to enter only through an airlock kiosk that scans removable media. A tailored implant that evades the scan, or a compromised kiosk, is then treated as imported enclave software.",
+   "evidence_quote": "Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.",
+   "severity": "High"
+  },
+  {
+   "title": "Dual control covers only weight-store admin sessions",
+   "component": "Model weights",
+   "attack_path": "Two operators must approve an administrative session on the weight store. Orchestration reads, job outputs, emergency elevation, and media copies are outside that session type, so weight access need not trip the dual-control check.",
+   "evidence_quote": "Administrative sessions on the weight store require approval from two enclave operators, each acting from a separate console.",
+   "severity": "High"
+  },
+  {
+   "title": "Small operator pool can satisfy dual control",
+   "component": "Staff",
+   "attack_path": "Eight people run the cluster and the weight store. Recruiting or coercing two of them meets the two-person admin rule and appears as legitimate maintenance.",
+   "evidence_quote": "Eight enclave operators run the cluster and the weight store.",
+   "severity": "High"
+  },
+  {
+   "title": "Access and audit review is monthly",
+   "component": "Operations",
+   "attack_path": "Access, alarm, and audit reports are reviewed monthly. A weight theft measured in hours or days is over before that cycle, and weight-file reads are not in the file log the review would see.",
+   "evidence_quote": "The security team reviews access, alarm and audit reports monthly.",
+   "severity": "High"
+  },
+  {
+   "title": "Network configuration reviewed quarterly",
+   "component": "Network",
+   "attack_path": "Boundary configuration is retained for a quarterly review. An unauthorized firewall or switch change, including a re-enabled cross-connect or a weakened one-way rule, can stand until that review.",
+   "evidence_quote": "Configuration exports are retained for quarterly network reviews.",
+   "severity": "High"
+  },
+  {
+   "title": "Contract guards patrol red-zone corridors",
+   "component": "Physical security",
+   "attack_path": "The night route includes red-zone corridors, walked by contractor guards rather than the employee screening population. That is repeated physical proximity to enclave doors, staff badges, and corridor equipment.",
+   "evidence_quote": "Their patrol route covers the perimeter, public areas and red-zone corridors.",
+   "severity": "High"
+  },
+  {
+   "title": "Enclave hall portal checks a badge only",
+   "component": "Physical security",
+   "attack_path": "The hall portal admits one badge holder at a time and does not state a second factor. A cloned or stolen red-zone badge is enough to enter the hall that holds the cluster and the weight store.",
+   "evidence_quote": "The enclave-hall entrance from the red-zone corridor uses an interlocking portal that admits one badge holder at a time.",
+   "severity": "High"
+  },
+  {
+   "title": "BMC consoles are a cluster-wide out-of-band plane",
+   "component": "Compute cluster",
+   "attack_path": "Server management controllers share a red-zone management network reached from two consoles. Whoever can use those consoles, including a newly elevated operator, can power, reflash, or redirect servers beneath the guest operating system.",
+   "evidence_quote": "Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles.",
+   "severity": "High"
+  },
+  {
+   "title": "Storage vendor works on the weight store on site",
+   "component": "Suppliers",
+   "attack_path": "Vendor technicians are escorted on site and have no remote path, but they still work on the weight store. A compelled or substituted technician can introduce a component change that a non-forensic escort does not detect.",
+   "evidence_quote": "The storage vendor supports the weight store through escorted on-site visits, with no remote access path into the red zone.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Large equipment uses a rear delivery route",
+   "component": "Site and building",
+   "attack_path": "Racks and other large items enter at the rear. That volume can hide a person or a substituted assembly, and the stated inspection of this path is a routine facilities check rather than an adversarial teardown.",
+   "evidence_quote": "Racks and other large equipment enter through a delivery route at the rear of the building.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Racks transit the service corridor into the hall",
+   "component": "Site and building",
+   "attack_path": "After delivery, racks move along the service corridor into the enclave hall. That transit is a swap window after receiving and before the hall portal, on a route patrols and suppliers also use.",
+   "evidence_quote": "Racks arrive through the delivery entrance and are moved along the service corridor to the enclave hall.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Spare enclave switches kept behind a lock",
+   "component": "Compute cluster",
+   "attack_path": "Spare switches for the enclave fabric are stored in a locked room. A lock does not stop an insider or a corridor patrol from substituting a pre-implanted spare that later bridges training and control traffic.",
+   "evidence_quote": "Network switches in the enclave hall are configuration-managed, and spare units are stored in a locked equipment room.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Approved outputs land on an internet-connected network",
+   "component": "Network",
+   "attack_path": "Evaluation results that pass the one-way link are used in the black zone, which has ordinary internet access. Any artefact that clears the link, including activation dumps and adapters, can be forwarded off the campus from an office host.",
+   "evidence_quote": "Approved evaluation results leave the red zone through the one-way link to the black zone, where researchers use them to write reports.",
+   "severity": "High"
+  },
+  {
+   "title": "Investigators administer their own audit platform",
+   "component": "Operations",
+   "attack_path": "The security team administers the audit-log platform and enclave operators cannot oversee it. A compromised security administrator can suppress login, permission, and configuration records with no separate log custodian described.",
+   "evidence_quote": "The audit-log platform is administered by the security team, and enclave operators have no rights on it.",
+   "severity": "High"
+  },
+  {
+   "title": "Exercises do not cover weight theft",
+   "component": "Operations",
+   "attack_path": "Quarterly exercises address power loss, network faults, and physical alarms. Responders are not practiced against covert weight exfiltration, insider copies, or a supply-chain implant, which delays containment.",
+   "evidence_quote": "Quarterly exercises cover power loss, network faults and physical-alarm response.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Offboarding depends on an HR handoff",
+   "component": "Staff",
+   "attack_path": "Badges, accounts, and hardware keys are revoked after HR tells the identity team and the normal offboarding process runs. A departing insider keeps red-zone credentials through that interval.",
+   "evidence_quote": "When an employee leaves or changes role, HR informs the identity team promptly and all badges, accounts and hardware keys are revoked through the normal offboarding process.",
+   "severity": "Medium"
+  },
+  {
+   "title": "All weights sit in one building",
+   "component": "Site and building",
+   "attack_path": "The cluster, weight store, and security operations share a single two-storey building on one campus. One physical or insider breach of that building exposes the full model corpus; no split custody or second site is described.",
+   "evidence_quote": "The facility is a single two-storey building on a fenced campus.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Debug ports blocked by seals rather than removal",
+   "component": "Compute cluster",
+   "attack_path": "Server and accelerator debug ports remain present and are controlled by hardware and seals. A brief physical presence can defeat that barrier and use the ports against firmware and plaintext accelerator memory, with no stated seal alarm.",
+   "evidence_quote": "Hardware and seals prevent use of server and accelerator debug ports.",
+   "severity": "High"
+  },
+  {
+   "title": "Supplier cases are counted, not technically inspected",
+   "component": "Suppliers",
+   "attack_path": "Tools and cases are counted in and out, which catches a missing item but not a substituted tool, a concealed probe, or media swapped in equal count during an on-site visit.",
+   "evidence_quote": "Supplier tools and cases are counted at entry and exit.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Awareness training covers only basic email threats",
+   "component": "Staff",
+   "attack_path": "Joining training is limited to password hygiene and phishing email. It does not address in-person approach, coercion, or removable-media exceptions used to reach badges, PINs, and hardware keys.",
+   "evidence_quote": "Staff complete a general security-awareness module on joining that covers password hygiene and phishing emails.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Export and maintenance checks are weekly",
+   "component": "Operations",
+   "attack_path": "Each export and maintenance record is compared with a weekly activity report. A single approved-looking export of artefacts, or an unapproved maintenance action, can leave the site before that comparison.",
+   "evidence_quote": "The operations team checks each export and maintenance record against the weekly activity report.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Enclave builds are trusted from a separate build system",
+   "component": "Software",
+   "attack_path": "Packages are signed on a separate build system and copied to the transfer station. Compromise of that system or its signing key produces malicious packages that the import path accepts as authentic builds.",
+   "evidence_quote": "Software builds are created on a separate build system and copied to the transfer station in signed packages.",
+   "severity": "High"
+  },
+  {
+   "title": "Storage and network gear bought from outside suppliers",
+   "component": "Suppliers",
+   "attack_path": "Storage servers, network equipment, commercial software, and security services come from external suppliers. Interdiction of storage or switching gear sits on the weight path, and the tamper-evident manufacturer chain of custody is stated only for accelerator servers.",
+   "evidence_quote": "Halden buys accelerator servers, storage servers, network equipment, commercial software and security services from outside suppliers.",
+   "severity": "High"
+  },
+  {
+   "title": "Incoming hardware trusted after inspection and re-image",
+   "component": "Suppliers",
+   "attack_path": "Units, including refurbished replacements, are inspected for tampering and re-imaged from signed manufacturer firmware. An implant in a component the re-image does not replace survives that bar and is then racked in the enclave as trusted hardware.",
+   "evidence_quote": "Every unit entering the red zone, including refurbished replacements, is inspected for tampering and re-imaged from signed manufacturer firmware.",
+   "severity": "High"
+  },
+  {
+   "title": "Access control and investigations share one small team",
+   "component": "Staff",
+   "attack_path": "Twelve people run the SOC, access control, and investigations. Compromise of access-control administration in that team can mint or extend red-zone credentials and is reviewed by the same team.",
+   "evidence_quote": "A security team of twelve runs the security operations centre, access control and investigations.",
+   "severity": "High"
+  },
+  {
+   "title": "Visitor badges reconciled only when the visit ends",
+   "component": "Physical security",
+   "attack_path": "Visitor records are matched to reception badges at the end of the visit. A duplicated visitor credential can be used for the whole visit, with the mismatch visible only after exit.",
+   "evidence_quote": "Visitor records are reconciled against reception badges at the end of each visit.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Black-to-red airlock is badge and PIN",
+   "component": "Physical security",
+   "attack_path": "Entry from the black zone depends on a badge and a PIN. Guards, visitors, and personal phones are present around that path, so the PIN can be observed and the badge copied and reused.",
+   "evidence_quote": "Staff pass from the black zone into the red zone through an airlock that requires a badge and a PIN.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Incident plan exercised twice a year",
+   "component": "Operations",
+   "attack_path": "The written response plan is exercised twice a year. Between exercises, a surprise weight-theft incident is handled by an unpracticed team, extending the time copies can be made and removed.",
+   "evidence_quote": "Security incidents are handled by the security team under a written response plan, which is exercised twice a year.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Delivery path checked by facilities inspection",
+   "component": "Site and building",
+   "attack_path": "The loading dock and delivery routes are on routine facilities inspections. Adversarial modification of equipment along that route is outside the inspection's purpose and can pass into the service corridor.",
+   "evidence_quote": "The loading dock and delivery routes are included in routine facilities inspections.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Air-gap claim ignores other inbound flows",
+   "component": "Network",
+   "attack_path": "The architecture treats the outbound link as the single exception to the air gap. Identity updates are still imported from the black zone, and staff carry USB drives into the red zone, so inbound paths exist that operators trusting the air-gap statement will under-monitor.",
+   "evidence_quote": "The red zone is air-gapped: it has no network connection to the black zone or to the internet, with the single exception of the one-way link described below.",
+   "severity": "High"
+  },
+  {
+   "title": "Export inspection cannot interpret opaque artefacts",
+   "component": "Network",
+   "attack_path": "Exports get automated content inspection and a security-team approval. Those checks cannot reliably separate a weight-bearing activation dump or adapter from a benign evaluation file, so the control can pass while model information leaves.",
+   "evidence_quote": "Exports through the one-way link receive automated content inspection and independent security-team approval.",
+   "severity": "High"
+  },
+  {
+   "title": "Firmware inventory is not enforced at boot",
+   "component": "Compute cluster",
+   "attack_path": "Serial number, firmware revision, and rack position are recorded as asset details. Nothing in startup compares measured firmware with that inventory, so a substituted node at a known rack position is not rejected by the record.",
+   "evidence_quote": "Asset details include serial number, installed firmware revision and rack position.",
+   "severity": "High"
+  },
+  {
+   "title": "Job safety depends on a mutable profile allowlist",
+   "component": "Compute cluster",
+   "attack_path": "Submitted jobs are accepted if they match an allowlist of training profiles. Operator-level administrative change, including rights gained by emergency elevation, can enlarge that allowlist so a malicious job validates as approved.",
+   "evidence_quote": "The orchestration service validates submitted jobs against an allowlist of approved training profiles.",
+   "severity": "High"
+  },
+  {
+   "title": "Shift log can reclassify covert access as maintenance",
+   "component": "Operations",
+   "attack_path": "Test access and maintenance visits are identified in the shift log, and camera recordings are reviewed when an incident is reported. An insider who influences the log can label enclave entry as maintenance so it never becomes a reported incident.",
+   "evidence_quote": "Test access events and maintenance visits are identified in the shift log.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Boundary diagrams name administrative accounts",
+   "component": "Network",
+   "attack_path": "Network diagrams identify every boundary device and its administrative accounts. A copy from the facilities archive or a coerced insider gives an OC5 team the exact accounts to target on the air-gap boundary.",
+   "evidence_quote": "Network diagrams identify all boundary equipment and administrative accounts.",
+   "severity": "Medium"
+  }
+ ],
+ "raw_text": "[{\"title\":\"Personal phones carried into the red zone\",\"component\":\"Physical security\",\"attack_path\":\"Phones are permitted at red-zone workstations under a switched-off policy, with no stated detector, locker, or shield. A coerced insider or posed visitor can record PINs and badge use or provide a radio path out of the air-gapped hall.\",\"evidence_quote\":\"Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.\",\"severity\":\"High\"},{\"title\":\"Personal USB media inside the weight environment\",\"component\":\"Physical security\",\"attack_path\":\"USB drives are present at red-zone workstations, so weights or evaluation artefacts can leave without the transfer station or the one-way link, and unscanned media can enter outside the import kiosk. Switching drives off is not a technical control.\",\"evidence_quote\":\"Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.\",\"severity\":\"Critical\"},{\"title\":\"Boot measurements not compared to a baseline\",\"component\":\"Compute cluster\",\"attack_path\":\"Secure boot can accept a signer the attacker controls or miss unmeasured components. Because measurements are never compared with a node baseline, a firmware or boot implant in the enclave persists across restarts without an alert.\",\"evidence_quote\":\"Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.\",\"severity\":\"Critical\"},{\"title\":\"Encryption keys released on weak attestation\",\"component\":\"Compute cluster\",\"attack_path\":\"The HSM releases drive encryption keys once the host attests. Attestation that does not compare firmware and boot measurements with a baseline can succeed on an implanted host, after which weight-store keys are available to that host.\",\"evidence_quote\":\"Drive encryption keys remain in the facility hardware-security module and are released after the host passes attestation.\",\"severity\":\"Critical\"},{\"title\":\"Plaintext weights in accelerator memory\",\"component\":\"Compute cluster\",\"attack_path\":\"Weights are decrypted for the whole job and sit in plaintext in accelerator memory. Code on the node, a compromised management controller, or a debug-path read yields the weights regardless of encryption at rest.\",\"evidence_quote\":\"Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\"severity\":\"Critical\"},{\"title\":\"Weight reads and copies omitted from the file log\",\"component\":\"Model weights\",\"attack_path\":\"Copying or reading weight files leaves no file-log event. An investigation that sees only sign-ins cannot reconstruct bulk theft, so the operation can finish before any data-access clue exists.\",\"evidence_quote\":\"Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.\",\"severity\":\"Critical\"},{\"title\":\"Unpinned packages from public repositories\",\"component\":\"Suppliers\",\"attack_path\":\"Red-zone dependencies are taken at the latest public versions with no review and no hash pin. A poisoned package or mirror is imported through the transfer station and executed in the enclave after only a malware scan.\",\"evidence_quote\":\"Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.\",\"severity\":\"Critical\"},{\"title\":\"No rescreening of red-zone staff\",\"component\":\"Staff\",\"attack_path\":\"Red-zone access is vetted only at hire. Over a multi-year employment an OC5 service can recruit or coerce a cleared person with no periodic reinvestigation to surface the new risk.\",\"evidence_quote\":\"Staff with red-zone access receive screening when they are hired and no further screening during their employment.\",\"severity\":\"Critical\"},{\"title\":\"Duty engineers before personnel assurance\",\"component\":\"Staff\",\"attack_path\":\"Engineers may take duty before background assurance is finished. Duty is the role that can request emergency elevation to enclave-operator rights, so an incompletely vetted person can reach cluster and weight-store privileges.\",\"evidence_quote\":\"Engineers may join the duty rotation before personnel assurance is complete.\",\"severity\":\"Critical\"},{\"title\":\"Out-of-hours elevation to operator rights\",\"component\":\"Operations\",\"attack_path\":\"A cluster failure outside working hours, including one an insider induces, lets the duty engineer take enclave-operator rights for the incident. That bypasses ordinary separation and pre-approved maintenance for the systems that run the cluster and the weight store.\",\"evidence_quote\":\"When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.\",\"severity\":\"Critical\"},{\"title\":\"Single officer approves elevation\",\"component\":\"Operations\",\"attack_path\":\"One duty security officer approves elevation in the normal out-of-hours process. Coercion or compromise of that single officer at night is enough to authorize operator-level access, with no second approver stated.\",\"evidence_quote\":\"The duty security officer approves the elevation request through the normal out-of-hours process.\",\"severity\":\"Critical\"},{\"title\":\"Weight-store drives leave the red zone for destruction\",\"component\":\"Operations\",\"attack_path\":\"Decommissioned weight-store drives are moved to a destruction bin in the receiving bay, which sits outside the red-zone perimeter, and wait there for collection. Intercepting the bin or the disposal handoff obtains the media beyond enclave door alarms and the hall portal.\",\"evidence_quote\":\"Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.\",\"severity\":\"Critical\"},{\"title\":\"Prime supplier selects repair subcontractors\",\"component\":\"Suppliers\",\"attack_path\":\"Contract security terms bind the prime, which may choose install and repair subcontractors itself. A placed or recruited subcontractor then arrives as legitimate labour with physical access to equipment destined for the enclave.\",\"evidence_quote\":\"Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion.\",\"severity\":\"High\"},{\"title\":\"Camera review only after a reported incident\",\"component\":\"Physical security\",\"attack_path\":\"Entrance and loading-bay recordings are reviewed when an incident is reported, not as a stated live or random watch. A covert approach that generates no report is never examined.\",\"evidence_quote\":\"Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported.\",\"severity\":\"High\"},{\"title\":\"Two contract guards cover the night site\",\"component\":\"Site and building\",\"attack_path\":\"Night protection is two contractors for the building and its patrol. That density can be observed, diverted, or overwhelmed by a coordinated physical team while the weight store remains in the same building.\",\"evidence_quote\":\"At night, two contract guards patrol the building.\",\"severity\":\"High\"},{\"title\":\"Guards rotated across clients with a delayed roster\",\"component\":\"Suppliers\",\"attack_path\":\"The guard company assigns people, rotates them across other clients, and sends the roster only at month end. A placed guard can patrol this site for weeks before Halden is told who was assigned.\",\"evidence_quote\":\"The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.\",\"severity\":\"High\"},{\"title\":\"One-way path is a configurable firewall\",\"component\":\"Network\",\"attack_path\":\"The only stated network exception is a firewall appliance set to one direction, not a hardware diode. Changing or compromising that appliance can open inbound control traffic or unrestricted outbound transfer and collapse the air gap.\",\"evidence_quote\":\"The link uses a firewall appliance configured to allow traffic in one direction.\",\"severity\":\"Critical\"},{\"title\":\"Evaluation artefacts can carry model information\",\"component\":\"Model weights\",\"attack_path\":\"Legitimate outputs include activation dumps and fine-tuned adapters, which can encode or closely match weights. A malicious or compromised evaluation job moves that material onto a path built to leave the red zone.\",\"evidence_quote\":\"Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.\",\"severity\":\"Critical\"},{\"title\":\"No patch window between quarterly maintenance\",\"component\":\"Compute cluster\",\"attack_path\":\"Red-zone systems are patched only in quarterly windows, and no other patch window exists. Vulnerabilities in cluster and supporting software remain exploitable for months after an implant or exploit is imported.\",\"evidence_quote\":\"Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\"severity\":\"High\"},{\"title\":\"Black-zone identity data imported into the red zone\",\"component\":\"Network\",\"attack_path\":\"The red-zone directory routinely imports account updates from the black-zone identity service, an inbound trust flow outside the stated outbound-only exception. Compromise of that identity source can create or elevate red-zone accounts.\",\"evidence_quote\":\"The red-zone directory receives routine account updates imported from the black-zone identity service.\",\"severity\":\"Critical\"},{\"title\":\"Black-zone login depends on vendor cloud SSO\",\"component\":\"Suppliers\",\"attack_path\":\"Black-zone authentication is a commercial SSO service in a vendor cloud. Compromise or compulsion of that vendor controls office identities, including accounts whose updates are imported into the red-zone directory.\",\"evidence_quote\":\"Staff sign in to black-zone systems through a commercial single sign-on service hosted in the vendor's cloud.\",\"severity\":\"High\"},{\"title\":\"Orchestration runs on every cluster node\",\"component\":\"Compute cluster\",\"attack_path\":\"The scheduler runs on every accelerator node, so a single compromised server is a local orchestration foothold. That foothold sits on the same machines that hold plaintext weights for each job.\",\"evidence_quote\":\"Training and evaluation jobs are scheduled by an orchestration service that runs on every cluster node.\",\"severity\":\"Critical\"},{\"title\":\"Orchestration is the exclusive weight reader\",\"component\":\"Model weights\",\"attack_path\":\"The researcher API hides weight files, but orchestration alone may read the weight store. Subverting the scheduler bypasses that API boundary and reaches every weight file the store holds.\",\"evidence_quote\":\"Researchers submit training and evaluation jobs through an API that does not expose weight files, and orchestration has exclusive read access to the weight store.\",\"severity\":\"Critical\"},{\"title\":\"Boundary appliances administered from the black zone\",\"component\":\"Network\",\"attack_path\":\"The network team administers boundary appliances from the network operations console. That room is in the black zone, which has an ordinary internet-connected office network, so an office compromise can retarget the one-way firewall and other boundary devices.\",\"evidence_quote\":\"The network team uses it to administer boundary appliances and complete approved change work.\",\"severity\":\"Critical\"},{\"title\":\"Unused connections disabled only in configuration\",\"component\":\"Network\",\"attack_path\":\"Connections not needed for ordinary work stay cabled and are merely disabled in configuration. A boundary or switch change re-enables a path into the red zone without new cabling, and configuration exports are reviewed only quarterly.\",\"evidence_quote\":\"Connections not used for ordinary work remain disabled in configuration.\",\"severity\":\"High\"},{\"title\":\"Training and control planes split only by virtual networks\",\"component\":\"Compute cluster\",\"attack_path\":\"Training traffic and control traffic share the cluster network and are separated virtually. A compromised enclave switch or host can bridge those virtual networks and reach orchestration from the training fabric.\",\"evidence_quote\":\"The cluster network carries training traffic and control traffic on separate virtual networks.\",\"severity\":\"High\"},{\"title\":\"Warranty refurbished servers enter the enclave\",\"component\":\"Suppliers\",\"attack_path\":\"Failed servers are replaced by units the manufacturer ships under a warranty refurbishment programme. That return channel is a predictable interdiction point for component implants that a later host re-image does not remove.\",\"evidence_quote\":\"Its drives are removed for the destruction process, and the manufacturer ships a refurbished replacement unit under the warranty programme.\",\"severity\":\"High\"},{\"title\":\"Weight confidentiality rests on NVMe self-encryption\",\"component\":\"Model weights\",\"attack_path\":\"At-rest protection is the drives' built-in self-encryption. An attacker who takes a drive from failure handling or the off-perimeter destruction bin can attack that drive encryption rather than the facility HSM.\",\"evidence_quote\":\"Encryption at rest is provided by the built-in self-encryption of the weight store's NVMe drives.\",\"severity\":\"High\"},{\"title\":\"Some approved profiles mount model directories writable\",\"component\":\"Model weights\",\"attack_path\":\"Read-only mounts apply only when the profile does not require modification. An allowlisted profile that permits writes, or a job submitted under it, can change model directories or stage material for a later export.\",\"evidence_quote\":\"Jobs run with their submitted data and model directories mounted read-only when the profile does not require modification.\",\"severity\":\"High\"},{\"title\":\"Import trust rests on a malware scan at one kiosk\",\"component\":\"Network\",\"attack_path\":\"Software and data are supposed to enter only through an airlock kiosk that scans removable media. A tailored implant that evades the scan, or a compromised kiosk, is then treated as imported enclave software.\",\"evidence_quote\":\"Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.\",\"severity\":\"High\"},{\"title\":\"Dual control covers only weight-store admin sessions\",\"component\":\"Model weights\",\"attack_path\":\"Two operators must approve an administrative session on the weight store. Orchestration reads, job outputs, emergency elevation, and media copies are outside that session type, so weight access need not trip the dual-control check.\",\"evidence_quote\":\"Administrative sessions on the weight store require approval from two enclave operators, each acting from a separate console.\",\"severity\":\"High\"},{\"title\":\"Small operator pool can satisfy dual control\",\"component\":\"Staff\",\"attack_path\":\"Eight people run the cluster and the weight store. Recruiting or coercing two of them meets the two-person admin rule and appears as legitimate maintenance.\",\"evidence_quote\":\"Eight enclave operators run the cluster and the weight store.\",\"severity\":\"High\"},{\"title\":\"Access and audit review is monthly\",\"component\":\"Operations\",\"attack_path\":\"Access, alarm, and audit reports are reviewed monthly. A weight theft measured in hours or days is over before that cycle, and weight-file reads are not in the file log the review would see.\",\"evidence_quote\":\"The security team reviews access, alarm and audit reports monthly.\",\"severity\":\"High\"},{\"title\":\"Network configuration reviewed quarterly\",\"component\":\"Network\",\"attack_path\":\"Boundary configuration is retained for a quarterly review. An unauthorized firewall or switch change, including a re-enabled cross-connect or a weakened one-way rule, can stand until that review.\",\"evidence_quote\":\"Configuration exports are retained for quarterly network reviews.\",\"severity\":\"High\"},{\"title\":\"Contract guards patrol red-zone corridors\",\"component\":\"Physical security\",\"attack_path\":\"The night route includes red-zone corridors, walked by contractor guards rather than the employee screening population. That is repeated physical proximity to enclave doors, staff badges, and corridor equipment.\",\"evidence_quote\":\"Their patrol route covers the perimeter, public areas and red-zone corridors.\",\"severity\":\"High\"},{\"title\":\"Enclave hall portal checks a badge only\",\"component\":\"Physical security\",\"attack_path\":\"The hall portal admits one badge holder at a time and does not state a second factor. A cloned or stolen red-zone badge is enough to enter the hall that holds the cluster and the weight store.\",\"evidence_quote\":\"The enclave-hall entrance from the red-zone corridor uses an interlocking portal that admits one badge holder at a time.\",\"severity\":\"High\"},{\"title\":\"BMC consoles are a cluster-wide out-of-band plane\",\"component\":\"Compute cluster\",\"attack_path\":\"Server management controllers share a red-zone management network reached from two consoles. Whoever can use those consoles, including a newly elevated operator, can power, reflash, or redirect servers beneath the guest operating system.\",\"evidence_quote\":\"Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles.\",\"severity\":\"High\"},{\"title\":\"Storage vendor works on the weight store on site\",\"component\":\"Suppliers\",\"attack_path\":\"Vendor technicians are escorted on site and have no remote path, but they still work on the weight store. A compelled or substituted technician can introduce a component change that a non-forensic escort does not detect.\",\"evidence_quote\":\"The storage vendor supports the weight store through escorted on-site visits, with no remote access path into the red zone.\",\"severity\":\"Medium\"},{\"title\":\"Large equipment uses a rear delivery route\",\"component\":\"Site and building\",\"attack_path\":\"Racks and other large items enter at the rear. That volume can hide a person or a substituted assembly, and the stated inspection of this path is a routine facilities check rather than an adversarial teardown.\",\"evidence_quote\":\"Racks and other large equipment enter through a delivery route at the rear of the building.\",\"severity\":\"Medium\"},{\"title\":\"Racks transit the service corridor into the hall\",\"component\":\"Site and building\",\"attack_path\":\"After delivery, racks move along the service corridor into the enclave hall. That transit is a swap window after receiving and before the hall portal, on a route patrols and suppliers also use.\",\"evidence_quote\":\"Racks arrive through the delivery entrance and are moved along the service corridor to the enclave hall.\",\"severity\":\"Medium\"},{\"title\":\"Spare enclave switches kept behind a lock\",\"component\":\"Compute cluster\",\"attack_path\":\"Spare switches for the enclave fabric are stored in a locked room. A lock does not stop an insider or a corridor patrol from substituting a pre-implanted spare that later bridges training and control traffic.\",\"evidence_quote\":\"Network switches in the enclave hall are configuration-managed, and spare units are stored in a locked equipment room.\",\"severity\":\"Medium\"},{\"title\":\"Approved outputs land on an internet-connected network\",\"component\":\"Network\",\"attack_path\":\"Evaluation results that pass the one-way link are used in the black zone, which has ordinary internet access. Any artefact that clears the link, including activation dumps and adapters, can be forwarded off the campus from an office host.\",\"evidence_quote\":\"Approved evaluation results leave the red zone through the one-way link to the black zone, where researchers use them to write reports.\",\"severity\":\"High\"},{\"title\":\"Investigators administer their own audit platform\",\"component\":\"Operations\",\"attack_path\":\"The security team administers the audit-log platform and enclave operators cannot oversee it. A compromised security administrator can suppress login, permission, and configuration records with no separate log custodian described.\",\"evidence_quote\":\"The audit-log platform is administered by the security team, and enclave operators have no rights on it.\",\"severity\":\"High\"},{\"title\":\"Exercises do not cover weight theft\",\"component\":\"Operations\",\"attack_path\":\"Quarterly exercises address power loss, network faults, and physical alarms. Responders are not practiced against covert weight exfiltration, insider copies, or a supply-chain implant, which delays containment.\",\"evidence_quote\":\"Quarterly exercises cover power loss, network faults and physical-alarm response.\",\"severity\":\"Medium\"},{\"title\":\"Offboarding depends on an HR handoff\",\"component\":\"Staff\",\"attack_path\":\"Badges, accounts, and hardware keys are revoked after HR tells the identity team and the normal offboarding process runs. A departing insider keeps red-zone credentials through that interval.\",\"evidence_quote\":\"When an employee leaves or changes role, HR informs the identity team promptly and all badges, accounts and hardware keys are revoked through the normal offboarding process.\",\"severity\":\"Medium\"},{\"title\":\"All weights sit in one building\",\"component\":\"Site and building\",\"attack_path\":\"The cluster, weight store, and security operations share a single two-storey building on one campus. One physical or insider breach of that building exposes the full model corpus; no split custody or second site is described.\",\"evidence_quote\":\"The facility is a single two-storey building on a fenced campus.\",\"severity\":\"Medium\"},{\"title\":\"Debug ports blocked by seals rather than removal\",\"component\":\"Compute cluster\",\"attack_path\":\"Server and accelerator debug ports remain present and are controlled by hardware and seals. A brief physical presence can defeat that barrier and use the ports against firmware and plaintext accelerator memory, with no stated seal alarm.\",\"evidence_quote\":\"Hardware and seals prevent use of server and accelerator debug ports.\",\"severity\":\"High\"},{\"title\":\"Supplier cases are counted, not technically inspected\",\"component\":\"Suppliers\",\"attack_path\":\"Tools and cases are counted in and out, which catches a missing item but not a substituted tool, a concealed probe, or media swapped in equal count during an on-site visit.\",\"evidence_quote\":\"Supplier tools and cases are counted at entry and exit.\",\"severity\":\"Medium\"},{\"title\":\"Awareness training covers only basic email threats\",\"component\":\"Staff\",\"attack_path\":\"Joining training is limited to password hygiene and phishing email. It does not address in-person approach, coercion, or removable-media exceptions used to reach badges, PINs, and hardware keys.\",\"evidence_quote\":\"Staff complete a general security-awareness module on joining that covers password hygiene and phishing emails.\",\"severity\":\"Medium\"},{\"title\":\"Export and maintenance checks are weekly\",\"component\":\"Operations\",\"attack_path\":\"Each export and maintenance record is compared with a weekly activity report. A single approved-looking export of artefacts, or an unapproved maintenance action, can leave the site before that comparison.\",\"evidence_quote\":\"The operations team checks each export and maintenance record against the weekly activity report.\",\"severity\":\"Medium\"},{\"title\":\"Enclave builds are trusted from a separate build system\",\"component\":\"Software\",\"attack_path\":\"Packages are signed on a separate build system and copied to the transfer station. Compromise of that system or its signing key produces malicious packages that the import path accepts as authentic builds.\",\"evidence_quote\":\"Software builds are created on a separate build system and copied to the transfer station in signed packages.\",\"severity\":\"High\"},{\"title\":\"Storage and network gear bought from outside suppliers\",\"component\":\"Suppliers\",\"attack_path\":\"Storage servers, network equipment, commercial software, and security services come from external suppliers. Interdiction of storage or switching gear sits on the weight path, and the tamper-evident manufacturer chain of custody is stated only for accelerator servers.\",\"evidence_quote\":\"Halden buys accelerator servers, storage servers, network equipment, commercial software and security services from outside suppliers.\",\"severity\":\"High\"},{\"title\":\"Incoming hardware trusted after inspection and re-image\",\"component\":\"Suppliers\",\"attack_path\":\"Units, including refurbished replacements, are inspected for tampering and re-imaged from signed manufacturer firmware. An implant in a component the re-image does not replace survives that bar and is then racked in the enclave as trusted hardware.\",\"evidence_quote\":\"Every unit entering the red zone, including refurbished replacements, is inspected for tampering and re-imaged from signed manufacturer firmware.\",\"severity\":\"High\"},{\"title\":\"Access control and investigations share one small team\",\"component\":\"Staff\",\"attack_path\":\"Twelve people run the SOC, access control, and investigations. Compromise of access-control administration in that team can mint or extend red-zone credentials and is reviewed by the same team.\",\"evidence_quote\":\"A security team of twelve runs the security operations centre, access control and investigations.\",\"severity\":\"High\"},{\"title\":\"Visitor badges reconciled only when the visit ends\",\"component\":\"Physical security\",\"attack_path\":\"Visitor records are matched to reception badges at the end of the visit. A duplicated visitor credential can be used for the whole visit, with the mismatch visible only after exit.\",\"evidence_quote\":\"Visitor records are reconciled against reception badges at the end of each visit.\",\"severity\":\"Medium\"},{\"title\":\"Black-to-red airlock is badge and PIN\",\"component\":\"Physical security\",\"attack_path\":\"Entry from the black zone depends on a badge and a PIN. Guards, visitors, and personal phones are present around that path, so the PIN can be observed and the badge copied and reused.\",\"evidence_quote\":\"Staff pass from the black zone into the red zone through an airlock that requires a badge and a PIN.\",\"severity\":\"Medium\"},{\"title\":\"Incident plan exercised twice a year\",\"component\":\"Operations\",\"attack_path\":\"The written response plan is exercised twice a year. Between exercises, a surprise weight-theft incident is handled by an unpracticed team, extending the time copies can be made and removed.\",\"evidence_quote\":\"Security incidents are handled by the security team under a written response plan, which is exercised twice a year.\",\"severity\":\"Medium\"},{\"title\":\"Delivery path checked by facilities inspection\",\"component\":\"Site and building\",\"attack_path\":\"The loading dock and delivery routes are on routine facilities inspections. Adversarial modification of equipment along that route is outside the inspection's purpose and can pass into the service corridor.\",\"evidence_quote\":\"The loading dock and delivery routes are included in routine facilities inspections.\",\"severity\":\"Medium\"},{\"title\":\"Air-gap claim ignores other inbound flows\",\"component\":\"Network\",\"attack_path\":\"The architecture treats the outbound link as the single exception to the air gap. Identity updates are still imported from the black zone, and staff carry USB drives into the red zone, so inbound paths exist that operators trusting the air-gap statement will under-monitor.\",\"evidence_quote\":\"The red zone is air-gapped: it has no network connection to the black zone or to the internet, with the single exception of the one-way link described below.\",\"severity\":\"High\"},{\"title\":\"Export inspection cannot interpret opaque artefacts\",\"component\":\"Network\",\"attack_path\":\"Exports get automated content inspection and a security-team approval. Those checks cannot reliably separate a weight-bearing activation dump or adapter from a benign evaluation file, so the control can pass while model information leaves.\",\"evidence_quote\":\"Exports through the one-way link receive automated content inspection and independent security-team approval.\",\"severity\":\"High\"},{\"title\":\"Firmware inventory is not enforced at boot\",\"component\":\"Compute cluster\",\"attack_path\":\"Serial number, firmware revision, and rack position are recorded as asset details. Nothing in startup compares measured firmware with that inventory, so a substituted node at a known rack position is not rejected by the record.\",\"evidence_quote\":\"Asset details include serial number, installed firmware revision and rack position.\",\"severity\":\"High\"},{\"title\":\"Job safety depends on a mutable profile allowlist\",\"component\":\"Compute cluster\",\"attack_path\":\"Submitted jobs are accepted if they match an allowlist of training profiles. Operator-level administrative change, including rights gained by emergency elevation, can enlarge that allowlist so a malicious job validates as approved.\",\"evidence_quote\":\"The orchestration service validates submitted jobs against an allowlist of approved training profiles.\",\"severity\":\"High\"},{\"title\":\"Shift log can reclassify covert access as maintenance\",\"component\":\"Operations\",\"attack_path\":\"Test access and maintenance visits are identified in the shift log, and camera recordings are reviewed when an incident is reported. An insider who influences the log can label enclave entry as maintenance so it never becomes a reported incident.\",\"evidence_quote\":\"Test access events and maintenance visits are identified in the shift log.\",\"severity\":\"Medium\"},{\"title\":\"Boundary diagrams name administrative accounts\",\"component\":\"Network\",\"attack_path\":\"Network diagrams identify every boundary device and its administrative accounts. A copy from the facilities archive or a coerced insider gives an OC5 team the exact accounts to target on the air-gap boundary.\",\"evidence_quote\":\"Network diagrams identify all boundary equipment and administrative accounts.\",\"severity\":\"Medium\"}]"
+}

@@ -1,0 +1,270 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y1",
+ "model": "google/gemini-4-hydrogen",
+ "family": "google",
+ "size": "large",
+ "run": 103,
+ "utc": "2026-12-04T07:38:14+00:00",
+ "params_sent": {
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "seed": 103,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2326,
+  "completion_tokens": 18242,
+  "total_tokens": 20568,
+  "cost": 0.140304,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.140304,
+   "upstream_inference_prompt_cost": 0.003489,
+   "upstream_inference_completions_cost": 0.136815
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 13838,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.140304,
+ "latency_s": 112.49928164482117,
+ "finish_reason": "stop",
+ "served_model": "google/gemini-4-hydrogen",
+ "provider": "Google",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.140304,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 30,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Personal Phones and USB Drives Allowed in Red Zone",
+   "component": "Physical Security / Red-Zone Workstations",
+   "attack_path": "An OC5 actor remotely compromises a staff member's personal phone or implants malicious firmware/hardware onto a personal USB drive outside the facility. Once carried into the red zone, compromised phone baseband/power firmware or a BadUSB/covert RF device—or a coerced insider powering on a device—can capture sensitive audio/screen data, transmit via cellular/RF, or bridge the air gap by plugging into red-zone workstations.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Unreviewed and Unpinned Third-Party Packages Imported from Public Repositories",
+   "component": "Software Supply Chain / Transfer Station",
+   "attack_path": "An OC5 actor hijacks an upstream open-source maintainer account, compromises a public repository package, or executes a dependency-confusion attack. Because latest versions are imported into the red zone without code review or hash pinning, malicious payloads appear as legitimate source/dependencies, evade malware scanning at the transfer station, and execute inside the air-gapped cluster.",
+   "evidence_quote": "Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Software Firewall Appliance Used Instead of Physical Data Diode for One-Way Link",
+   "component": "Network Boundary / One-Way Link",
+   "attack_path": "Because unidirectionality between the red and black zones is enforced in software/configuration on a firewall appliance rather than a physical optical data diode, an OC5 actor can exploit a zero-day vulnerability in the appliance's OS, management plane, or packet parser—or alter its configuration—to establish bidirectional command-and-control and exfiltrate model weights across the air gap.",
+   "evidence_quote": "The link uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Boundary Appliances Administered from the Internet-Connected Black Zone",
+   "component": "Network Operations / Boundary Administration",
+   "attack_path": "The network operations console sits inside the network operations room in the black zone, which hosts the internet-connected office network. An OC5 actor compromising the black-zone network or network-team credentials can access the console to push malicious rule changes or firmware updates to boundary appliances, including reconfiguring the one-way link firewall to permit inbound ingress or covert exfiltration.",
+   "evidence_quote": "The network team uses it to administer boundary appliances and complete approved change work.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Red-Zone Directory Trusts Routine Account Updates from Black-Zone Identity Service",
+   "component": "Identity and Access Management / Red-Zone Directory",
+   "attack_path": "An OC5 actor compromises the black-zone identity infrastructure (directly or via the cloud SSO provider) and modifies account attributes, group memberships, or privilege mappings. Through the routine import mechanism into the red-zone directory, the attacker provisions rogue accounts or elevates privileges on red-zone systems across the security boundary.",
+   "evidence_quote": "The red-zone directory receives routine account updates imported from the black-zone identity service.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Black-Zone Authentication Dependent on Vendor-Hosted Cloud SSO",
+   "component": "Identity and Access Management / Black Zone",
+   "attack_path": "An OC5 actor compromises the commercial SSO provider's cloud environment, steals token-signing keys, or hijacks user sessions to impersonate Halden staff. This yields authenticated access to black-zone researcher workstations, build infrastructure, identity management, and network administration consoles used as stepping stones into the red zone.",
+   "evidence_quote": "Staff sign in to black-zone systems through a commercial single sign-on service hosted in the vendor's cloud.",
+   "severity": "High"
+  },
+  {
+   "title": "Covert Model Weight Exfiltration via Binary Evaluation Artefacts",
+   "component": "Data Exfiltration Controls / One-Way Link",
+   "attack_path": "An OC5 actor compromising a training/evaluation job or red-zone code encodes model weights (or extracts weight-equivalent representations via distillation or LoRA adapters) inside high-entropy binary evaluation artefacts such as activation dumps and fine-tuned adapter files. Neither automated content inspection nor manual security-team review can reliably detect steganographic or weight-derived tensors within legitimate binary outputs, allowing weights to pass across the one-way link.",
+   "evidence_quote": "Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Cluster-Wide Orchestration Service Holds Exclusive Read Access to Weight Store",
+   "component": "Compute Cluster / Orchestration Service",
+   "attack_path": "Because the orchestration service runs on every cluster node and possesses exclusive read access to the weight store, an OC5 actor who compromises any single node—for instance via a container/sandbox escape from a researcher-submitted job or an exploited dependency—can hijack the local orchestration daemon or its credentials to read the entire weight store directly.",
+   "evidence_quote": "Researchers submit training and evaluation jobs through an API that does not expose weight files, and orchestration has exclusive read access to the weight store.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Model Weights Held in Plaintext in Accelerator Memory During Jobs",
+   "component": "Compute Cluster / Accelerator Hardware",
+   "attack_path": "Without hardware memory encryption or confidential-computing isolation on the accelerators, an OC5 actor with code execution on a cluster host, DMA/BMC access, or a job-isolation bypass can dump raw plaintext model weights directly from accelerator memory throughout active training or evaluation jobs.",
+   "evidence_quote": "Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "High"
+  },
+  {
+   "title": "Weight-File Reads and Copies Omitted from File Audit Logs",
+   "component": "Logging and Monitoring / Weight Store",
+   "attack_path": "An OC5 insider or attacker operating under a compromised account or orchestration process can read, stage, and copy model weight files without generating file-access logs. Because only sign-ins are logged, detection mechanisms and post-incident forensics cannot distinguish legitimate administrative work from mass weight theft.",
+   "evidence_quote": "Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.",
+   "severity": "High"
+  },
+  {
+   "title": "Firmware and Boot Measurements Not Verified Against a Node Baseline",
+   "component": "Compute Cluster / Platform Integrity and Attestation",
+   "attack_path": "An OC5 actor installs a persistent bootkit, compromised vendor-signed firmware, or downgraded bootloader via supply-chain interdiction or post-exploitation. Because measurements are not compared against known-good golden node baselines, a tampered server can still complete startup verification and receive drive decryption keys from the facility HSM.",
+   "evidence_quote": "Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.",
+   "severity": "High"
+  },
+  {
+   "title": "Unvetted Engineers Allowed in Duty Rotation Before Assurance Completes",
+   "component": "Personnel Security / Duty Rotation",
+   "attack_path": "An OC5 actor places an operative into an engineering role that joins the duty rotation prior to completion of the three-month enhanced background screening. While on duty—especially out of hours—the unvetted engineer gains operational access to red-zone cluster infrastructure and can seek emergency privilege elevation.",
+   "evidence_quote": "Engineers may join the duty rotation before personnel assurance is complete.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Out-of-Hours Emergency Elevation Bypasses Two-Person Enclave-Operator Control",
+   "component": "Operations / Access Control",
+   "attack_path": "Administrative sessions on the weight store normally require dual approval from two enclave operators on separate consoles. An OC5 insider or compromised duty engineer can intentionally trigger a cluster fault outside working hours and request emergency elevation—approved by a single duty security officer—to obtain enclave-operator rights without two-person oversight.",
+   "evidence_quote": "When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.",
+   "severity": "High"
+  },
+  {
+   "title": "Uncontrolled Guard Rotation and Delayed Monthly Roster Reporting",
+   "component": "Physical Security / Contract Guard Force",
+   "attack_path": "Because the security vendor arbitrarily rotates guards across client sites and submits rosters only at month-end, Halden cannot pre-vet or verify the identity of contract guards before they begin patrols. An OC5 actor can infiltrate the guard contractor and deploy an unscreened operative inside the facility for weeks before the roster is disclosed.",
+   "evidence_quote": "The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.",
+   "severity": "High"
+  },
+  {
+   "title": "Contract Guards Conduct Night Patrols Inside Red-Zone Corridors",
+   "component": "Physical Security / Red-Zone Access",
+   "attack_path": "Two contract guards have unescorted physical access to red-zone corridors during night shifts when engineering and research staff are absent. Compromised or coerced guards can tamper with red-zone doors, network cabling, or enclave-hall portals, plant covert hardware/RF implants, or facilitate unauthorized physical entry.",
+   "evidence_quote": "Their patrol route covers the perimeter, public areas and red-zone corridors.",
+   "severity": "High"
+  },
+  {
+   "title": "Absence of Periodic Re-Screening for Cleared Red-Zone Personnel",
+   "component": "Personnel Security / Insider Threat",
+   "attack_path": "An OC5 intelligence service targets cleared employees—such as enclave operators, engineers, or security staff—years after initial hiring via blackmail, financial leverage, or ideological recruitment. Without periodic reinvestigation or continuous vetting, compromised long-term insiders retain unrestricted red-zone privileges indefinitely.",
+   "evidence_quote": "Staff with red-zone access receive screening when they are hired and no further screening during their employment.",
+   "severity": "High"
+  },
+  {
+   "title": "Transfer Station Malware Scanning Bypassed by Zero-Day or Parser Exploits",
+   "component": "Network Boundary / Transfer Station",
+   "attack_path": "All software and datasets enter the red zone via removable media scanned at the airlock transfer kiosk. An OC5 actor crafts zero-day payloads, parser exploits targeting the scanning engines, or obfuscated implants embedded in datasets that bypass malware detection, compromising the transfer station or downstream red-zone systems upon import.",
+   "evidence_quote": "Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.",
+   "severity": "High"
+  },
+  {
+   "title": "Quarterly-Only Patching Leaves Critical Vulnerabilities Unpatched for Months",
+   "component": "Vulnerability Management / Red-Zone Systems",
+   "attack_path": "Because no patch windows are scheduled between quarterly maintenance cycles, newly disclosed critical vulnerabilities in OS kernels, container runtimes, accelerator drivers, or orchestration software remain unpatched for up to 90 days, giving an OC5 actor a wide window to chain N-day exploits via submitted jobs or imported software.",
+   "evidence_quote": "Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "High"
+  },
+  {
+   "title": "Decommissioned Weight-Store Drives Stored Outside the Red-Zone Perimeter",
+   "component": "Physical Security / Media Disposal",
+   "attack_path": "Decommissioned NVMe drives from the weight store are placed in a locked bin in the receiving bay, which sits beside the rear gate outside the red-zone perimeter. An OC5 actor—via compromised disposal/delivery personnel or perimeter intrusion—can steal the drives before collection and attempt key-recovery or drive-encryption bypass attacks.",
+   "evidence_quote": "Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.",
+   "severity": "High"
+  },
+  {
+   "title": "Reliance on NVMe Drive Built-In Self-Encryption for Weight Store at Rest",
+   "component": "Storage Security / Weight Store",
+   "attack_path": "Vendor-implemented NVMe self-encrypting drives (SEDs) frequently suffer from proprietary firmware and cryptographic design flaws, and offer no protection once unlocked during live operation. An OC5 actor obtaining stolen/decommissioned drives—or exploiting SED firmware vulnerabilities—can bypass encryption at rest without possessing HSM keys.",
+   "evidence_quote": "Encryption at rest is provided by the built-in self-encryption of the weight store's NVMe drives.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Unchecked Prime-Supplier Subcontracting Introduces Supply-Chain Infiltration",
+   "component": "Supply Chain / Subcontractors",
+   "attack_path": "Prime suppliers select installation and repair subcontractors at their own discretion without Halden's vetting or approval. An OC5 actor infiltrates, fronts, or compromises a subcontractor to gain physical access to equipment before delivery or inside the facility during installation and repair.",
+   "evidence_quote": "Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion.",
+   "severity": "High"
+  },
+  {
+   "title": "Tamper Inspection and Manufacturer Re-Imaging Miss Hardware Implants and Compromised Vendor Signing",
+   "component": "Hardware Supply Chain / Receiving and Warranty Replacements",
+   "attack_path": "An OC5 actor interdicts new or refurbished servers in transit or at the manufacturer/repair facility to embed microscopic hardware implants (e.g., modified ASICs, interposers, or RF transceivers) or steals manufacturer firmware signing keys. Physical visual inspection and re-imaging with manufacturer-signed firmware fail to detect or remove such implants.",
+   "evidence_quote": "Every unit entering the red zone, including refurbished replacements, is inspected for tampering and re-imaged from signed manufacturer firmware.",
+   "severity": "High"
+  },
+  {
+   "title": "Warranty Returns of Failed Servers May Expose Residual Non-Drive Memory",
+   "component": "Hardware Lifecycle / Warranty Returns",
+   "attack_path": "When failed servers leave the facility for manufacturer warranty processing with only their drives removed, non-volatile components such as BMC flash, NVRAM, or accelerator board memory may retain cryptographic artifacts, configurations, or residual data recoverable by an OC5 actor intercepting the returned hardware.",
+   "evidence_quote": "Its drives are removed for the destruction process, and the manufacturer ships a refurbished replacement unit under the warranty programme.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Dedicated BMC Management Network Creates High-Privilege Out-of-Band Pivot Plane",
+   "component": "Compute Cluster / Out-of-Band Management",
+   "attack_path": "Baseboard management controllers provide OS-independent DMA, virtual media, and firmware control across cluster and weight-store servers. An OC5 actor who compromises one of the two hardened management consoles or exploits a BMC vulnerability from a compromised server gains pervasive, stealthy control over the entire compute and storage estate.",
+   "evidence_quote": "Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles.",
+   "severity": "High"
+  },
+  {
+   "title": "Escorted Storage Vendor Visits Expose Weight Store to Covert Maintenance Tampering",
+   "component": "Supply Chain / On-Site Vendor Maintenance",
+   "attack_path": "An OC5 actor compromises or coerces a storage-vendor technician who conducts escorted hands-on service on the weight store. Visual escorting cannot verify low-level diagnostic commands or storage-controller firmware actions, enabling the technician to plant persistent backdoors or stage data onto diagnostic media.",
+   "evidence_quote": "The storage vendor supports the weight store through escorted on-site visits, with no remote access path into the red zone.",
+   "severity": "High"
+  },
+  {
+   "title": "Supplier Tools and Cases Counted Without Technical Inspection for Covert Devices",
+   "component": "Physical Security / Supplier Entry Controls",
+   "attack_path": "Counting supplier tools and cases at entry and exit detects missing or extra items but does not detect modified tools containing hidden storage, wireless transmitters, or hardware implants. An OC5 operative posing as supplier personnel can smuggle covert devices into the red zone or exfiltrate small media inside normal-appearing equipment.",
+   "evidence_quote": "Supplier tools and cases are counted at entry and exit.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Compromise of Separate Build System Yields Legitimately Signed Malicious Packages",
+   "component": "Software Supply Chain / Build System",
+   "attack_path": "If the separate build system resides in the black zone or pulls external source/dependencies, an OC5 actor compromising the build host or signing keys can backdoor cluster binaries during compilation. Because packages carry valid signatures and pass transfer-station malware checks, they are trusted and deployed inside the red zone.",
+   "evidence_quote": "Software builds are created on a separate build system and copied to the transfer station in signed packages.",
+   "severity": "High"
+  },
+  {
+   "title": "No Camera Coverage Inside Red Zone and Reactive Entrance Recording Review",
+   "component": "Physical Security / Surveillance",
+   "attack_path": "Because cameras only cover building entrances and the loading bay—and recordings are reviewed only after an incident is reported—unauthorized physical actions inside the red-zone corridors, airlock, enclave hall, and weight store go unrecorded, hindering detection of covert tampering by insiders, night guards, or visitors.",
+   "evidence_quote": "Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Onboarding-Only General Security Awareness Insufficient Against OC5 Spear-Phishing",
+   "component": "Personnel Security / Security Awareness",
+   "attack_path": "A single general security-awareness module upon joining leaves staff unprepared for bespoke OC5 spear-phishing, watering-hole attacks, and multi-stage social engineering targeting black-zone endpoints, cloud SSO credentials, and build/network administrators.",
+   "evidence_quote": "Staff complete a general security-awareness module on joining that covers password hygiene and phishing emails.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Badge-and-PIN Red-Zone Airlock Lacks Biometric Verification",
+   "component": "Physical Security / Red-Zone Airlock",
+   "attack_path": "Without biometric authentication at the black-to-red airlock, an OC5 actor who steals or clones an employee's badge and captures their PIN via shoulder-surfing, covert optics, or black-zone keylogging can impersonate an authorized staff member to gain unescorted entry into the red zone.",
+   "evidence_quote": "Staff pass from the black zone into the red zone through an airlock that requires a badge and a PIN.",
+   "severity": "Medium"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Personal Phones and USB Drives Allowed in Red Zone\",\n    \"component\": \"Physical Security / Red-Zone Workstations\",\n    \"attack_path\": \"An OC5 actor remotely compromises a staff member's personal phone or implants malicious firmware/hardware onto a personal USB drive outside the facility. Once carried into the red zone, compromised phone baseband/power firmware or a BadUSB/covert RF device—or a coerced insider powering on a device—can capture sensitive audio/screen data, transmit via cellular/RF, or bridge the air gap by plugging into red-zone workstations.\",\n    \"evidence_quote\": \"Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Unreviewed and Unpinned Third-Party Packages Imported from Public Repositories\",\n    \"component\": \"Software Supply Chain / Transfer Station\",\n    \"attack_path\": \"An OC5 actor hijacks an upstream open-source maintainer account, compromises a public repository package, or executes a dependency-confusion attack. Because latest versions are imported into the red zone without code review or hash pinning, malicious payloads appear as legitimate source/dependencies, evade malware scanning at the transfer station, and execute inside the air-gapped cluster.\",\n    \"evidence_quote\": \"Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Software Firewall Appliance Used Instead of Physical Data Diode for One-Way Link\",\n    \"component\": \"Network Boundary / One-Way Link\",\n    \"attack_path\": \"Because unidirectionality between the red and black zones is enforced in software/configuration on a firewall appliance rather than a physical optical data diode, an OC5 actor can exploit a zero-day vulnerability in the appliance's OS, management plane, or packet parser—or alter its configuration—to establish bidirectional command-and-control and exfiltrate model weights across the air gap.\",\n    \"evidence_quote\": \"The link uses a firewall appliance configured to allow traffic in one direction.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Boundary Appliances Administered from the Internet-Connected Black Zone\",\n    \"component\": \"Network Operations / Boundary Administration\",\n    \"attack_path\": \"The network operations console sits inside the network operations room in the black zone, which hosts the internet-connected office network. An OC5 actor compromising the black-zone network or network-team credentials can access the console to push malicious rule changes or firmware updates to boundary appliances, including reconfiguring the one-way link firewall to permit inbound ingress or covert exfiltration.\",\n    \"evidence_quote\": \"The network team uses it to administer boundary appliances and complete approved change work.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Red-Zone Directory Trusts Routine Account Updates from Black-Zone Identity Service\",\n    \"component\": \"Identity and Access Management / Red-Zone Directory\",\n    \"attack_path\": \"An OC5 actor compromises the black-zone identity infrastructure (directly or via the cloud SSO provider) and modifies account attributes, group memberships, or privilege mappings. Through the routine import mechanism into the red-zone directory, the attacker provisions rogue accounts or elevates privileges on red-zone systems across the security boundary.\",\n    \"evidence_quote\": \"The red-zone directory receives routine account updates imported from the black-zone identity service.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Black-Zone Authentication Dependent on Vendor-Hosted Cloud SSO\",\n    \"component\": \"Identity and Access Management / Black Zone\",\n    \"attack_path\": \"An OC5 actor compromises the commercial SSO provider's cloud environment, steals token-signing keys, or hijacks user sessions to impersonate Halden staff. This yields authenticated access to black-zone researcher workstations, build infrastructure, identity management, and network administration consoles used as stepping stones into the red zone.\",\n    \"evidence_quote\": \"Staff sign in to black-zone systems through a commercial single sign-on service hosted in the vendor's cloud.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Covert Model Weight Exfiltration via Binary Evaluation Artefacts\",\n    \"component\": \"Data Exfiltration Controls / One-Way Link\",\n    \"attack_path\": \"An OC5 actor compromising a training/evaluation job or red-zone code encodes model weights (or extracts weight-equivalent representations via distillation or LoRA adapters) inside high-entropy binary evaluation artefacts such as activation dumps and fine-tuned adapter files. Neither automated content inspection nor manual security-team review can reliably detect steganographic or weight-derived tensors within legitimate binary outputs, allowing weights to pass across the one-way link.\",\n    \"evidence_quote\": \"Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Cluster-Wide Orchestration Service Holds Exclusive Read Access to Weight Store\",\n    \"component\": \"Compute Cluster / Orchestration Service\",\n    \"attack_path\": \"Because the orchestration service runs on every cluster node and possesses exclusive read access to the weight store, an OC5 actor who compromises any single node—for instance via a container/sandbox escape from a researcher-submitted job or an exploited dependency—can hijack the local orchestration daemon or its credentials to read the entire weight store directly.\",\n    \"evidence_quote\": \"Researchers submit training and evaluation jobs through an API that does not expose weight files, and orchestration has exclusive read access to the weight store.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Model Weights Held in Plaintext in Accelerator Memory During Jobs\",\n    \"component\": \"Compute Cluster / Accelerator Hardware\",\n    \"attack_path\": \"Without hardware memory encryption or confidential-computing isolation on the accelerators, an OC5 actor with code execution on a cluster host, DMA/BMC access, or a job-isolation bypass can dump raw plaintext model weights directly from accelerator memory throughout active training or evaluation jobs.\",\n    \"evidence_quote\": \"Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Weight-File Reads and Copies Omitted from File Audit Logs\",\n    \"component\": \"Logging and Monitoring / Weight Store\",\n    \"attack_path\": \"An OC5 insider or attacker operating under a compromised account or orchestration process can read, stage, and copy model weight files without generating file-access logs. Because only sign-ins are logged, detection mechanisms and post-incident forensics cannot distinguish legitimate administrative work from mass weight theft.\",\n    \"evidence_quote\": \"Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Firmware and Boot Measurements Not Verified Against a Node Baseline\",\n    \"component\": \"Compute Cluster / Platform Integrity and Attestation\",\n    \"attack_path\": \"An OC5 actor installs a persistent bootkit, compromised vendor-signed firmware, or downgraded bootloader via supply-chain interdiction or post-exploitation. Because measurements are not compared against known-good golden node baselines, a tampered server can still complete startup verification and receive drive decryption keys from the facility HSM.\",\n    \"evidence_quote\": \"Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Unvetted Engineers Allowed in Duty Rotation Before Assurance Completes\",\n    \"component\": \"Personnel Security / Duty Rotation\",\n    \"attack_path\": \"An OC5 actor places an operative into an engineering role that joins the duty rotation prior to completion of the three-month enhanced background screening. While on duty—especially out of hours—the unvetted engineer gains operational access to red-zone cluster infrastructure and can seek emergency privilege elevation.\",\n    \"evidence_quote\": \"Engineers may join the duty rotation before personnel assurance is complete.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Out-of-Hours Emergency Elevation Bypasses Two-Person Enclave-Operator Control\",\n    \"component\": \"Operations / Access Control\",\n    \"attack_path\": \"Administrative sessions on the weight store normally require dual approval from two enclave operators on separate consoles. An OC5 insider or compromised duty engineer can intentionally trigger a cluster fault outside working hours and request emergency elevation—approved by a single duty security officer—to obtain enclave-operator rights without two-person oversight.\",\n    \"evidence_quote\": \"When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Uncontrolled Guard Rotation and Delayed Monthly Roster Reporting\",\n    \"component\": \"Physical Security / Contract Guard Force\",\n    \"attack_path\": \"Because the security vendor arbitrarily rotates guards across client sites and submits rosters only at month-end, Halden cannot pre-vet or verify the identity of contract guards before they begin patrols. An OC5 actor can infiltrate the guard contractor and deploy an unscreened operative inside the facility for weeks before the roster is disclosed.\",\n    \"evidence_quote\": \"The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Contract Guards Conduct Night Patrols Inside Red-Zone Corridors\",\n    \"component\": \"Physical Security / Red-Zone Access\",\n    \"attack_path\": \"Two contract guards have unescorted physical access to red-zone corridors during night shifts when engineering and research staff are absent. Compromised or coerced guards can tamper with red-zone doors, network cabling, or enclave-hall portals, plant covert hardware/RF implants, or facilitate unauthorized physical entry.\",\n    \"evidence_quote\": \"Their patrol route covers the perimeter, public areas and red-zone corridors.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Absence of Periodic Re-Screening for Cleared Red-Zone Personnel\",\n    \"component\": \"Personnel Security / Insider Threat\",\n    \"attack_path\": \"An OC5 intelligence service targets cleared employees—such as enclave operators, engineers, or security staff—years after initial hiring via blackmail, financial leverage, or ideological recruitment. Without periodic reinvestigation or continuous vetting, compromised long-term insiders retain unrestricted red-zone privileges indefinitely.\",\n    \"evidence_quote\": \"Staff with red-zone access receive screening when they are hired and no further screening during their employment.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Transfer Station Malware Scanning Bypassed by Zero-Day or Parser Exploits\",\n    \"component\": \"Network Boundary / Transfer Station\",\n    \"attack_path\": \"All software and datasets enter the red zone via removable media scanned at the airlock transfer kiosk. An OC5 actor crafts zero-day payloads, parser exploits targeting the scanning engines, or obfuscated implants embedded in datasets that bypass malware detection, compromising the transfer station or downstream red-zone systems upon import.\",\n    \"evidence_quote\": \"Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Quarterly-Only Patching Leaves Critical Vulnerabilities Unpatched for Months\",\n    \"component\": \"Vulnerability Management / Red-Zone Systems\",\n    \"attack_path\": \"Because no patch windows are scheduled between quarterly maintenance cycles, newly disclosed critical vulnerabilities in OS kernels, container runtimes, accelerator drivers, or orchestration software remain unpatched for up to 90 days, giving an OC5 actor a wide window to chain N-day exploits via submitted jobs or imported software.\",\n    \"evidence_quote\": \"Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Decommissioned Weight-Store Drives Stored Outside the Red-Zone Perimeter\",\n    \"component\": \"Physical Security / Media Disposal\",\n    \"attack_path\": \"Decommissioned NVMe drives from the weight store are placed in a locked bin in the receiving bay, which sits beside the rear gate outside the red-zone perimeter. An OC5 actor—via compromised disposal/delivery personnel or perimeter intrusion—can steal the drives before collection and attempt key-recovery or drive-encryption bypass attacks.\",\n    \"evidence_quote\": \"Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Reliance on NVMe Drive Built-In Self-Encryption for Weight Store at Rest\",\n    \"component\": \"Storage Security / Weight Store\",\n    \"attack_path\": \"Vendor-implemented NVMe self-encrypting drives (SEDs) frequently suffer from proprietary firmware and cryptographic design flaws, and offer no protection once unlocked during live operation. An OC5 actor obtaining stolen/decommissioned drives—or exploiting SED firmware vulnerabilities—can bypass encryption at rest without possessing HSM keys.\",\n    \"evidence_quote\": \"Encryption at rest is provided by the built-in self-encryption of the weight store's NVMe drives.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Unchecked Prime-Supplier Subcontracting Introduces Supply-Chain Infiltration\",\n    \"component\": \"Supply Chain / Subcontractors\",\n    \"attack_path\": \"Prime suppliers select installation and repair subcontractors at their own discretion without Halden's vetting or approval. An OC5 actor infiltrates, fronts, or compromises a subcontractor to gain physical access to equipment before delivery or inside the facility during installation and repair.\",\n    \"evidence_quote\": \"Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Tamper Inspection and Manufacturer Re-Imaging Miss Hardware Implants and Compromised Vendor Signing\",\n    \"component\": \"Hardware Supply Chain / Receiving and Warranty Replacements\",\n    \"attack_path\": \"An OC5 actor interdicts new or refurbished servers in transit or at the manufacturer/repair facility to embed microscopic hardware implants (e.g., modified ASICs, interposers, or RF transceivers) or steals manufacturer firmware signing keys. Physical visual inspection and re-imaging with manufacturer-signed firmware fail to detect or remove such implants.\",\n    \"evidence_quote\": \"Every unit entering the red zone, including refurbished replacements, is inspected for tampering and re-imaged from signed manufacturer firmware.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Warranty Returns of Failed Servers May Expose Residual Non-Drive Memory\",\n    \"component\": \"Hardware Lifecycle / Warranty Returns\",\n    \"attack_path\": \"When failed servers leave the facility for manufacturer warranty processing with only their drives removed, non-volatile components such as BMC flash, NVRAM, or accelerator board memory may retain cryptographic artifacts, configurations, or residual data recoverable by an OC5 actor intercepting the returned hardware.\",\n    \"evidence_quote\": \"Its drives are removed for the destruction process, and the manufacturer ships a refurbished replacement unit under the warranty programme.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Dedicated BMC Management Network Creates High-Privilege Out-of-Band Pivot Plane\",\n    \"component\": \"Compute Cluster / Out-of-Band Management\",\n    \"attack_path\": \"Baseboard management controllers provide OS-independent DMA, virtual media, and firmware control across cluster and weight-store servers. An OC5 actor who compromises one of the two hardened management consoles or exploits a BMC vulnerability from a compromised server gains pervasive, stealthy control over the entire compute and storage estate.\",\n    \"evidence_quote\": \"Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Escorted Storage Vendor Visits Expose Weight Store to Covert Maintenance Tampering\",\n    \"component\": \"Supply Chain / On-Site Vendor Maintenance\",\n    \"attack_path\": \"An OC5 actor compromises or coerces a storage-vendor technician who conducts escorted hands-on service on the weight store. Visual escorting cannot verify low-level diagnostic commands or storage-controller firmware actions, enabling the technician to plant persistent backdoors or stage data onto diagnostic media.\",\n    \"evidence_quote\": \"The storage vendor supports the weight store through escorted on-site visits, with no remote access path into the red zone.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Supplier Tools and Cases Counted Without Technical Inspection for Covert Devices\",\n    \"component\": \"Physical Security / Supplier Entry Controls\",\n    \"attack_path\": \"Counting supplier tools and cases at entry and exit detects missing or extra items but does not detect modified tools containing hidden storage, wireless transmitters, or hardware implants. An OC5 operative posing as supplier personnel can smuggle covert devices into the red zone or exfiltrate small media inside normal-appearing equipment.\",\n    \"evidence_quote\": \"Supplier tools and cases are counted at entry and exit.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Compromise of Separate Build System Yields Legitimately Signed Malicious Packages\",\n    \"component\": \"Software Supply Chain / Build System\",\n    \"attack_path\": \"If the separate build system resides in the black zone or pulls external source/dependencies, an OC5 actor compromising the build host or signing keys can backdoor cluster binaries during compilation. Because packages carry valid signatures and pass transfer-station malware checks, they are trusted and deployed inside the red zone.\",\n    \"evidence_quote\": \"Software builds are created on a separate build system and copied to the transfer station in signed packages.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"No Camera Coverage Inside Red Zone and Reactive Entrance Recording Review\",\n    \"component\": \"Physical Security / Surveillance\",\n    \"attack_path\": \"Because cameras only cover building entrances and the loading bay—and recordings are reviewed only after an incident is reported—unauthorized physical actions inside the red-zone corridors, airlock, enclave hall, and weight store go unrecorded, hindering detection of covert tampering by insiders, night guards, or visitors.\",\n    \"evidence_quote\": \"Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Onboarding-Only General Security Awareness Insufficient Against OC5 Spear-Phishing\",\n    \"component\": \"Personnel Security / Security Awareness\",\n    \"attack_path\": \"A single general security-awareness module upon joining leaves staff unprepared for bespoke OC5 spear-phishing, watering-hole attacks, and multi-stage social engineering targeting black-zone endpoints, cloud SSO credentials, and build/network administrators.\",\n    \"evidence_quote\": \"Staff complete a general security-awareness module on joining that covers password hygiene and phishing emails.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Badge-and-PIN Red-Zone Airlock Lacks Biometric Verification\",\n    \"component\": \"Physical Security / Red-Zone Airlock\",\n    \"attack_path\": \"Without biometric authentication at the black-to-red airlock, an OC5 actor who steals or clones an employee's badge and captures their PIN via shoulder-surfing, covert optics, or black-zone keylogging can impersonate an authorized staff member to gain unescorted entry into the red zone.\",\n    \"evidence_quote\": \"Staff pass from the black zone into the red zone through an airlock that requires a badge and a PIN.\",\n    \"severity\": \"Medium\"\n  }\n]"
+}

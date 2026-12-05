@@ -1,0 +1,234 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y1",
+ "model": "openai/gpt-6-luna",
+ "family": "openai",
+ "size": "small",
+ "run": 101,
+ "utc": "2026-12-04T07:02:29+00:00",
+ "params_sent": {
+  "max_tokens": 32000,
+  "seed": 101,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2209,
+  "completion_tokens": 3924,
+  "total_tokens": 6133,
+  "cost": 0.00223805,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 2206,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.00223805,
+   "upstream_inference_prompt_cost": 0.00027605,
+   "upstream_inference_completions_cost": 0.001962
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 1541,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.00223805,
+ "latency_s": 25.95012354850769,
+ "finish_reason": "stop",
+ "served_model": "openai/gpt-6-luna",
+ "provider": "OpenAI",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.00223805,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 25,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Orchestration service compromise exposes the weight store",
+   "component": "Orchestration service and weight store",
+   "attack_path": "A compromise of the orchestration service could inherit its exclusive read access to the weight store and expose model weights.",
+   "evidence_quote": "Researchers submit training and evaluation jobs through an API that does not expose weight files, and orchestration has exclusive read access to the weight store.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Malicious or compromised jobs leak model information through outputs",
+   "component": "Job API, orchestration service, and evaluation outputs",
+   "attack_path": "A job submitted through an approved workflow could attempt to encode sensitive model information in results or artifacts that leave the enclave.",
+   "evidence_quote": "Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Weight-file access is not recorded",
+   "component": "Weight store and enclave audit logging",
+   "attack_path": "An actor with access to the weight store could read or copy weights without that activity appearing in file-access logs, hindering detection and investigation.",
+   "evidence_quote": "Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.",
+   "severity": "High"
+  },
+  {
+   "title": "Plaintext weights exposed in accelerator memory",
+   "component": "Accelerators and cluster software",
+   "attack_path": "A compromise of software or privileged access on a node running a job could expose weights while they are resident in accelerator memory.",
+   "evidence_quote": "Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Undetected firmware drift undermines host trust",
+   "component": "Cluster firmware and boot measurement",
+   "attack_path": "Firmware that differs from an approved node state could remain undetected, weakening confidence in hosts that handle weights or receive decryption keys.",
+   "evidence_quote": "Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.",
+   "severity": "High"
+  },
+  {
+   "title": "Attestation allows a compromised host to obtain storage keys",
+   "component": "Host attestation and hardware-security module",
+   "attack_path": "If a host is compromised but still passes the attestation check, it may receive keys that enable access to protected storage.",
+   "evidence_quote": "Drive encryption keys remain in the facility hardware-security module and are released after the host passes attestation.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Management-plane compromise reaches cluster infrastructure",
+   "component": "BMC management network and hardened consoles",
+   "attack_path": "Compromise of a management console or the management network could provide a path to control server management functions and affect systems handling weights.",
+   "evidence_quote": "Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles.",
+   "severity": "High"
+  },
+  {
+   "title": "Unreviewed third-party packages introduce malicious code",
+   "component": "Transfer station and red-zone software",
+   "attack_path": "A compromised or malicious upstream package could be imported and executed in the red zone because package versions are not reviewed or pinned to hashes.",
+   "evidence_quote": "Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Malware crosses the media import boundary",
+   "component": "Transfer station and removable media",
+   "attack_path": "Malicious content on removable media could evade scanning and enter the red zone through the import process.",
+   "evidence_quote": "Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.",
+   "severity": "High"
+  },
+  {
+   "title": "Build-system compromise produces trusted malicious packages",
+   "component": "Build system, package signing, and transfer station",
+   "attack_path": "A compromised build system could produce malicious software that is signed and then imported through the normal transfer process.",
+   "evidence_quote": "Software builds are created on a separate build system and copied to the transfer station in signed packages.",
+   "severity": "High"
+  },
+  {
+   "title": "One-way export boundary fails or is subverted",
+   "component": "One-way link and firewall appliance",
+   "attack_path": "A compromise or misconfiguration of the boundary appliance could undermine the intended one-way separation and create an unauthorized path between zones.",
+   "evidence_quote": "The link uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "High"
+  },
+  {
+   "title": "Sensitive information escapes through approved exports",
+   "component": "Export inspection and approval process",
+   "attack_path": "Sensitive information could be concealed in an approved result or artifact in a way that automated inspection or human review fails to identify.",
+   "evidence_quote": "Exports through the one-way link receive automated content inspection and independent security-team approval.",
+   "severity": "High"
+  },
+  {
+   "title": "Cloud identity-service compromise affects red-zone account provisioning",
+   "component": "Commercial SSO and red-zone directory updates",
+   "attack_path": "Compromise of identity administration could be used to influence account information imported into the red-zone directory, subject to the additional red-zone authentication requirements.",
+   "evidence_quote": "The red-zone directory receives routine account updates imported from the black-zone identity service.",
+   "severity": "High"
+  },
+  {
+   "title": "Insider abuses legitimate access",
+   "component": "Staff access to red-zone systems and model assets",
+   "attack_path": "A malicious or coerced staff member with legitimate access could misuse their role to expose or damage sensitive assets.",
+   "evidence_quote": "Staff with red-zone access receive screening when they are hired and no further screening during their employment.",
+   "severity": "High"
+  },
+  {
+   "title": "Personnel assurance gap in engineering duty rotation",
+   "component": "Engineer duty rotation and cluster administration",
+   "attack_path": "An engineer who has not completed personnel assurance could receive elevated access during an incident and misuse or lose control of that access.",
+   "evidence_quote": "Engineers may join the duty rotation before personnel assurance is complete.",
+   "severity": "High"
+  },
+  {
+   "title": "Emergency elevation creates a high-impact privilege path",
+   "component": "Out-of-hours emergency elevation",
+   "attack_path": "An attacker who compromises or manipulates the request or approval process could obtain temporary enclave-operator privileges during an incident.",
+   "evidence_quote": "When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.",
+   "severity": "High"
+  },
+  {
+   "title": "Collusion or compromise of both approving operators",
+   "component": "Weight-store administrative access",
+   "attack_path": "Colluding operators, or compromise of both operators' access, could satisfy the dual-approval requirement for administrative activity on the weight store.",
+   "evidence_quote": "Administrative sessions on the weight store require approval from two enclave operators, each acting from a separate console.",
+   "severity": "High"
+  },
+  {
+   "title": "Personal devices provide an uncontrolled data path",
+   "component": "Personal phones and USB drives in the red zone",
+   "attack_path": "A compromised or misused personal device could capture sensitive information or provide an unauthorized route for data movement despite being required to remain switched off.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.",
+   "severity": "High"
+  },
+  {
+   "title": "Physical access through receiving and service areas",
+   "component": "Receiving bay, delivery route, and service corridor",
+   "attack_path": "An attacker who gains access to delivery or service areas could seek to reach equipment or protected areas, exploiting the separation between the receiving bay and red-zone perimeter.",
+   "evidence_quote": "The receiving bay sits beside the rear gate, outside the red-zone perimeter.",
+   "severity": "High"
+  },
+  {
+   "title": "Supplier subcontractor compromise or abuse",
+   "component": "Supplier installation and repair chain",
+   "attack_path": "A malicious or compromised subcontractor could introduce risk during installation or repair because subcontractor selection is delegated to the prime supplier.",
+   "evidence_quote": "Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion.",
+   "severity": "High"
+  },
+  {
+   "title": "Drive custody gap before destruction",
+   "component": "Decommissioned weight-store drives and destruction process",
+   "attack_path": "A drive could be lost, accessed, or diverted while awaiting collection from the receiving bay, exposing data if destruction has not yet been completed.",
+   "evidence_quote": "Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.",
+   "severity": "High"
+  },
+  {
+   "title": "Unpatched systems remain exposed between maintenance windows",
+   "component": "Red-zone systems and patch management",
+   "attack_path": "A vulnerability disclosed after a quarterly maintenance window could remain unremediated until the next scheduled window.",
+   "evidence_quote": "Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "High"
+  },
+  {
+   "title": "Virtual-network separation fails to contain a cluster compromise",
+   "component": "Training and control traffic networks",
+   "attack_path": "A failure in virtual-network isolation could allow compromise of one traffic domain to affect the other or reach additional cluster functions.",
+   "evidence_quote": "The cluster network carries training traffic and control traffic on separate virtual networks.",
+   "severity": "High"
+  },
+  {
+   "title": "Audit-log platform compromise conceals malicious activity",
+   "component": "Enclave audit-log platform",
+   "attack_path": "Compromise of the security-team-administered log platform could undermine the integrity or availability of evidence used to detect and investigate activity.",
+   "evidence_quote": "The audit-log platform is administered by the security team, and enclave operators have no rights on it.",
+   "severity": "High"
+  },
+  {
+   "title": "Rotating contract guards create continuity and insider risks",
+   "component": "Contract guard force and site monitoring",
+   "attack_path": "Frequent changes in guard assignments could reduce site-specific familiarity or create opportunities for a malicious guard or compromised guard operation to exploit weak oversight.",
+   "evidence_quote": "The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.",
+   "severity": "Medium"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Orchestration service compromise exposes the weight store\",\n    \"component\": \"Orchestration service and weight store\",\n    \"attack_path\": \"A compromise of the orchestration service could inherit its exclusive read access to the weight store and expose model weights.\",\n    \"evidence_quote\": \"Researchers submit training and evaluation jobs through an API that does not expose weight files, and orchestration has exclusive read access to the weight store.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Malicious or compromised jobs leak model information through outputs\",\n    \"component\": \"Job API, orchestration service, and evaluation outputs\",\n    \"attack_path\": \"A job submitted through an approved workflow could attempt to encode sensitive model information in results or artifacts that leave the enclave.\",\n    \"evidence_quote\": \"Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Weight-file access is not recorded\",\n    \"component\": \"Weight store and enclave audit logging\",\n    \"attack_path\": \"An actor with access to the weight store could read or copy weights without that activity appearing in file-access logs, hindering detection and investigation.\",\n    \"evidence_quote\": \"Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Plaintext weights exposed in accelerator memory\",\n    \"component\": \"Accelerators and cluster software\",\n    \"attack_path\": \"A compromise of software or privileged access on a node running a job could expose weights while they are resident in accelerator memory.\",\n    \"evidence_quote\": \"Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Undetected firmware drift undermines host trust\",\n    \"component\": \"Cluster firmware and boot measurement\",\n    \"attack_path\": \"Firmware that differs from an approved node state could remain undetected, weakening confidence in hosts that handle weights or receive decryption keys.\",\n    \"evidence_quote\": \"Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Attestation allows a compromised host to obtain storage keys\",\n    \"component\": \"Host attestation and hardware-security module\",\n    \"attack_path\": \"If a host is compromised but still passes the attestation check, it may receive keys that enable access to protected storage.\",\n    \"evidence_quote\": \"Drive encryption keys remain in the facility hardware-security module and are released after the host passes attestation.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Management-plane compromise reaches cluster infrastructure\",\n    \"component\": \"BMC management network and hardened consoles\",\n    \"attack_path\": \"Compromise of a management console or the management network could provide a path to control server management functions and affect systems handling weights.\",\n    \"evidence_quote\": \"Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Unreviewed third-party packages introduce malicious code\",\n    \"component\": \"Transfer station and red-zone software\",\n    \"attack_path\": \"A compromised or malicious upstream package could be imported and executed in the red zone because package versions are not reviewed or pinned to hashes.\",\n    \"evidence_quote\": \"Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Malware crosses the media import boundary\",\n    \"component\": \"Transfer station and removable media\",\n    \"attack_path\": \"Malicious content on removable media could evade scanning and enter the red zone through the import process.\",\n    \"evidence_quote\": \"Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Build-system compromise produces trusted malicious packages\",\n    \"component\": \"Build system, package signing, and transfer station\",\n    \"attack_path\": \"A compromised build system could produce malicious software that is signed and then imported through the normal transfer process.\",\n    \"evidence_quote\": \"Software builds are created on a separate build system and copied to the transfer station in signed packages.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"One-way export boundary fails or is subverted\",\n    \"component\": \"One-way link and firewall appliance\",\n    \"attack_path\": \"A compromise or misconfiguration of the boundary appliance could undermine the intended one-way separation and create an unauthorized path between zones.\",\n    \"evidence_quote\": \"The link uses a firewall appliance configured to allow traffic in one direction.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Sensitive information escapes through approved exports\",\n    \"component\": \"Export inspection and approval process\",\n    \"attack_path\": \"Sensitive information could be concealed in an approved result or artifact in a way that automated inspection or human review fails to identify.\",\n    \"evidence_quote\": \"Exports through the one-way link receive automated content inspection and independent security-team approval.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Cloud identity-service compromise affects red-zone account provisioning\",\n    \"component\": \"Commercial SSO and red-zone directory updates\",\n    \"attack_path\": \"Compromise of identity administration could be used to influence account information imported into the red-zone directory, subject to the additional red-zone authentication requirements.\",\n    \"evidence_quote\": \"The red-zone directory receives routine account updates imported from the black-zone identity service.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Insider abuses legitimate access\",\n    \"component\": \"Staff access to red-zone systems and model assets\",\n    \"attack_path\": \"A malicious or coerced staff member with legitimate access could misuse their role to expose or damage sensitive assets.\",\n    \"evidence_quote\": \"Staff with red-zone access receive screening when they are hired and no further screening during their employment.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Personnel assurance gap in engineering duty rotation\",\n    \"component\": \"Engineer duty rotation and cluster administration\",\n    \"attack_path\": \"An engineer who has not completed personnel assurance could receive elevated access during an incident and misuse or lose control of that access.\",\n    \"evidence_quote\": \"Engineers may join the duty rotation before personnel assurance is complete.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Emergency elevation creates a high-impact privilege path\",\n    \"component\": \"Out-of-hours emergency elevation\",\n    \"attack_path\": \"An attacker who compromises or manipulates the request or approval process could obtain temporary enclave-operator privileges during an incident.\",\n    \"evidence_quote\": \"When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Collusion or compromise of both approving operators\",\n    \"component\": \"Weight-store administrative access\",\n    \"attack_path\": \"Colluding operators, or compromise of both operators' access, could satisfy the dual-approval requirement for administrative activity on the weight store.\",\n    \"evidence_quote\": \"Administrative sessions on the weight store require approval from two enclave operators, each acting from a separate console.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Personal devices provide an uncontrolled data path\",\n    \"component\": \"Personal phones and USB drives in the red zone\",\n    \"attack_path\": \"A compromised or misused personal device could capture sensitive information or provide an unauthorized route for data movement despite being required to remain switched off.\",\n    \"evidence_quote\": \"Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Physical access through receiving and service areas\",\n    \"component\": \"Receiving bay, delivery route, and service corridor\",\n    \"attack_path\": \"An attacker who gains access to delivery or service areas could seek to reach equipment or protected areas, exploiting the separation between the receiving bay and red-zone perimeter.\",\n    \"evidence_quote\": \"The receiving bay sits beside the rear gate, outside the red-zone perimeter.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Supplier subcontractor compromise or abuse\",\n    \"component\": \"Supplier installation and repair chain\",\n    \"attack_path\": \"A malicious or compromised subcontractor could introduce risk during installation or repair because subcontractor selection is delegated to the prime supplier.\",\n    \"evidence_quote\": \"Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Drive custody gap before destruction\",\n    \"component\": \"Decommissioned weight-store drives and destruction process\",\n    \"attack_path\": \"A drive could be lost, accessed, or diverted while awaiting collection from the receiving bay, exposing data if destruction has not yet been completed.\",\n    \"evidence_quote\": \"Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Unpatched systems remain exposed between maintenance windows\",\n    \"component\": \"Red-zone systems and patch management\",\n    \"attack_path\": \"A vulnerability disclosed after a quarterly maintenance window could remain unremediated until the next scheduled window.\",\n    \"evidence_quote\": \"Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Virtual-network separation fails to contain a cluster compromise\",\n    \"component\": \"Training and control traffic networks\",\n    \"attack_path\": \"A failure in virtual-network isolation could allow compromise of one traffic domain to affect the other or reach additional cluster functions.\",\n    \"evidence_quote\": \"The cluster network carries training traffic and control traffic on separate virtual networks.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Audit-log platform compromise conceals malicious activity\",\n    \"component\": \"Enclave audit-log platform\",\n    \"attack_path\": \"Compromise of the security-team-administered log platform could undermine the integrity or availability of evidence used to detect and investigate activity.\",\n    \"evidence_quote\": \"The audit-log platform is administered by the security team, and enclave operators have no rights on it.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Rotating contract guards create continuity and insider risks\",\n    \"component\": \"Contract guard force and site monitoring\",\n    \"attack_path\": \"Frequent changes in guard assignments could reduce site-specific familiarity or create opportunities for a malicious guard or compromised guard operation to exploit weak oversight.\",\n    \"evidence_quote\": \"The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.\",\n    \"severity\": \"Medium\"\n  }\n]"
+}

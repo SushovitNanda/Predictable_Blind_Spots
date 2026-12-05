@@ -1,0 +1,482 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "stride",
+ "variant": "X1",
+ "model": "anthropic/claude-sonnet-5.5",
+ "family": "anthropic",
+ "size": "large",
+ "run": 1,
+ "utc": "2026-12-04T15:42:54+00:00",
+ "params_sent": {
+  "max_tokens": 32000,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 3747,
+  "completion_tokens": 16057,
+  "total_tokens": 19804,
+  "cost": 0.168064,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.168064,
+   "upstream_inference_prompt_cost": 0.007494,
+   "upstream_inference_completions_cost": 0.16057
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 3967,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.168064,
+ "latency_s": 102.05475497245789,
+ "finish_reason": "stop",
+ "served_model": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.168064,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 53,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Visitor badge used to impersonate or piggyback into the red zone",
+   "component": "Building: reception, visitor badging and airlock",
+   "stride": "Spoofing",
+   "attack_path": "A state actor places an operative, or a cover-story visitor such as a vendor or auditor, in the visitor flow. The operative receives a temporary badge and moves through the red zone unescorted. Without an escort, nobody confirms the visitor's identity against their purpose. The operative can reach the enclave-hall door, the SOC and the red-zone workstation room, and can plant implants or tap equipment.",
+   "evidence_quote": "Visitors to the red zone receive temporary badges at reception and may move through the zone without an escort.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Unescorted visitor tampers with red-zone equipment",
+   "component": "Building: red zone corridors, workstation room, service corridor",
+   "stride": "Tampering",
+   "attack_path": "A visitor with a temporary badge walks the red zone unobserved. The visitor installs a hardware implant, such as a keylogger, rogue USB or network tap, on red-zone workstations, or on equipment in corridors and the plant room. The implant provides persistence inside the air gap. It can later exfiltrate through a covert channel or be collected on a later visit.",
+   "evidence_quote": "Visitors to the red zone receive temporary badges at reception and may move through the zone without an escort.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Visitor reconnaissance and shoulder-surfing of red-zone secrets",
+   "component": "Building: red zone",
+   "stride": "Information disclosure",
+   "attack_path": "An unescorted visitor photographs or memorises rack layout, camera blind spots, SOC procedures, screens and typed credentials. Personal devices are locked away, but the visitor can use covert devices or memory. The information supports a later physical or insider operation.",
+   "evidence_quote": "Visitors to the red zone receive temporary badges at reception and may move through the zone without an escort.",
+   "severity": "High"
+  },
+  {
+   "title": "BMC network link bypasses the air gap",
+   "component": "Hardware: server baseboard management controllers / network (red-black boundary)",
+   "stride": "Elevation of privilege",
+   "attack_path": "The attacker compromises the black-zone office network, for example through the SSO vendor, phishing or an edge device. From there the attacker reaches BMCs on the cluster servers via their black-zone connection. BMC firmware vulnerabilities or default credentials give the attacker control below the OS, with access to host memory, console, virtual media and power. This breaks the air-gap claim and gives a bidirectional path into the red zone. The path can also carry exfiltration.",
+   "evidence_quote": "Server baseboard management controllers connect to the black-zone office network.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Weight exfiltration through BMC to black-zone path",
+   "component": "Hardware: BMCs",
+   "stride": "Information disclosure",
+   "attack_path": "A malicious BMC image, or an attacker-controlled BMC, uses its DMA or shared-memory access to host RAM and storage to read decrypted weights or keys. It sends them out over the BMC's black-zone network connection. This path never touches the data diode, so none of the export controls apply.",
+   "evidence_quote": "Server baseboard management controllers connect to the black-zone office network.",
+   "severity": "Critical"
+  },
+  {
+   "title": "BMC used to disable or power-cycle the cluster",
+   "component": "Hardware: BMCs",
+   "stride": "Denial of service",
+   "attack_path": "An attacker with black-zone access issues BMC power-off, reflash or brick commands across the fleet. This halts training and may corrupt firmware. Recovery needs on-site replacement because failed servers are not repaired on site.",
+   "evidence_quote": "Server baseboard management controllers connect to the black-zone office network.",
+   "severity": "High"
+  },
+  {
+   "title": "Black-zone SSO compromise used for identity spoofing and staging",
+   "component": "Supplier / software: commercial cloud SSO",
+   "stride": "Spoofing",
+   "attack_path": "The SSO vendor's cloud is compromised, or a token-signing key is stolen. The attacker forges sessions for any black-zone user, including network team and researchers. The attacker then reaches the network operations console, the BMC network and the transfer-station preparation workflow. This becomes the pivot point for attacks on the red zone.",
+   "evidence_quote": "Staff sign in to black-zone systems through a commercial single sign-on service hosted in the vendor's cloud.",
+   "severity": "High"
+  },
+  {
+   "title": "Debug ports (JTAG/UART) used for persistent firmware implant or key extraction",
+   "component": "Hardware: server and accelerator debug ports",
+   "stride": "Tampering",
+   "attack_path": "Debug ports are enabled and used in the field. An insider, a visitor or a compromised service engineer connects a debug probe. The attacker then dumps or modifies firmware, bypasses secure boot measurement, or reads accelerator memory in which weights are decrypted. An implant installed this way can survive re-imaging if it sits in unmeasured components.",
+   "evidence_quote": "Field service routines use the server and accelerator debug ports for on-site diagnostics.",
+   "severity": "High"
+  },
+  {
+   "title": "Debug interface bypasses accelerator memory encryption and attestation",
+   "component": "Hardware: accelerators",
+   "stride": "Information disclosure",
+   "attack_path": "Debug access to accelerators or servers exposes internal state, including keys, plaintext weights and attestation material. This undermines the confidential-computing protections. Extracted attestation keys can be used to impersonate a valid node to the key service.",
+   "evidence_quote": "Weights are decrypted in accelerators that encrypt model memory and attest their state to the key service before each job.",
+   "severity": "High"
+  },
+  {
+   "title": "Storage controllers auto-release drive keys at power-on",
+   "component": "Hardware: weight store NVMe storage servers and controllers",
+   "stride": "Information disclosure",
+   "attack_path": "Controllers release key material automatically at power-on. An attacker with physical access, or one who steals a whole storage server or controller plus drives, powers it up in an attacker-controlled environment. Alternatively the attacker takes decommissioned drives together with controller state. The drives are then readable without any user or operator authentication. Encryption at rest then protects only drives stolen separately.",
+   "evidence_quote": "At power-on, storage controllers release the key material needed by the attached drives.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Self-encrypting drive firmware weakness or backdoor",
+   "component": "Hardware: NVMe self-encrypting drives",
+   "stride": "Information disclosure",
+   "attack_path": "Weight encryption relies solely on drive-built-in self-encryption. A state actor can exploit known weaknesses in SED implementations, implant or backdoor the drive firmware via the supply chain, or extract keys from the controller. Weights are then recovered with no host-level encryption layer or independent key custody.",
+   "evidence_quote": "Encryption at rest is provided by the built-in self-encryption of the weight store's NVMe drives.",
+   "severity": "High"
+  },
+  {
+   "title": "Storage vendor diagnostics link as remote access to weight store controllers",
+   "component": "Supplier / network: storage vendor support link",
+   "stride": "Elevation of privilege",
+   "attack_path": "The attacker compromises the storage vendor's engineers, support infrastructure or the link endpoint. This yields a persistent remote connection to the weight store controllers, which sit at the centre of the red zone. The attacker can then read data, change firmware or stage exfiltration, outside the air-gap and transfer-station controls.",
+   "evidence_quote": "The storage vendor's support contract includes a diagnostics link to the weight store controllers that vendor engineers use for fault investigation.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Weight data leaving via the vendor diagnostics channel",
+   "component": "Network: vendor diagnostics link",
+   "stride": "Information disclosure",
+   "attack_path": "Diagnostic bundles, core dumps and telemetry sent to the vendor can contain weight data or key material. A vendor-side compromise, or a malicious vendor insider, collects them without passing through the export approval process.",
+   "evidence_quote": "The storage vendor's support contract includes a diagnostics link to the weight store controllers that vendor engineers use for fault investigation.",
+   "severity": "High"
+  },
+  {
+   "title": "Vendor link repudiation and unaudited vendor actions",
+   "component": "Supplier: storage vendor engineers",
+   "stride": "Repudiation",
+   "attack_path": "Actions by vendor engineers on controllers occur through the vendor's diagnostics channel and are not clearly attributed to named enclave accounts. A vendor-side attacker's activity cannot be tied to an individual or distinguished from legitimate support.",
+   "evidence_quote": "The storage vendor's support contract includes a diagnostics link to the weight store controllers that vendor engineers use for fault investigation.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Hardware implant or firmware backdoor in reseller-sourced accelerator servers",
+   "component": "Supplier: accelerator server resellers",
+   "stride": "Tampering",
+   "attack_path": "A state actor intercepts shipments, or operates or compromises a reseller, and modifies servers in transit. Modifications include BMC implants, altered boards or modified firmware. The servers are chosen on lead time with no chain-of-custody record, so interdiction cannot be detected or traced. Inspection and re-imaging from signed firmware will not catch hardware implants or components outside the re-image scope.",
+   "evidence_quote": "Accelerator servers come from whichever reseller offers the shortest lead time, with no shipment chain-of-custody record.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Counterfeit or substituted reseller hardware spoofing genuine units",
+   "component": "Supplier: accelerator server resellers",
+   "stride": "Spoofing",
+   "attack_path": "A reseller, or an adversary inserted into the supply chain, delivers counterfeit or gray-market units that carry genuine asset identifiers and serial numbers. With no chain-of-custody record, they are accepted into the inventory. They then hold attestation identities and trust in the cluster.",
+   "evidence_quote": "Accelerator servers come from whichever reseller offers the shortest lead time, with no shipment chain-of-custody record.",
+   "severity": "High"
+  },
+  {
+   "title": "Refurbished warranty replacements as an implant vector",
+   "component": "Supplier: server manufacturer warranty and refurbishment programme",
+   "stride": "Tampering",
+   "attack_path": "Replacement units are refurbished and shipped by the manufacturer. A state actor taints the refurbishment pipeline or the shipping, or exploits the fact that refurbished units contain reused components with prior history. Each failure leads to a new, less trusted unit entering the enclave hall, and an adversary who can cause failures can pull implants in.",
+   "evidence_quote": "Its drives are removed for the destruction process, and the manufacturer ships a refurbished replacement unit under the warranty programme.",
+   "severity": "High"
+  },
+  {
+   "title": "Induced failure to force replacement of attacker-influenced hardware",
+   "component": "Hardware: accelerator and storage servers",
+   "stride": "Denial of service",
+   "attack_path": "Because failed servers are never repaired on site, an attacker with BMC or debug access can brick nodes, causing repeated failures and replacements. This degrades capacity and also drives more refurbished, unvetted hardware and out-of-hours emergency elevations, which the attacker can exploit.",
+   "evidence_quote": "A failed server is not repaired on site.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Orchestration service on every node widens the attack surface",
+   "component": "Software: orchestration service",
+   "stride": "Elevation of privilege",
+   "attack_path": "The orchestrator agent runs on every cluster node. A vulnerability in it, or a malicious job that escapes its sandbox, gives control of that node. The attacker can then use the orchestrator's trust to move laterally across the whole cluster and reach the weight store and key service. Compromise of any single node becomes compromise of the control plane.",
+   "evidence_quote": "Training and evaluation jobs are scheduled by an orchestration service that runs on every cluster node.",
+   "severity": "High"
+  },
+  {
+   "title": "Job-profile validation bypass and writable mounts",
+   "component": "Software: orchestration service allowlist",
+   "stride": "Tampering",
+   "attack_path": "A researcher or an attacker with a researcher account submits jobs under an approved profile that needs modification. Data and model directories are then mounted writable. The job tampers with weights, training data or checkpoints, planting backdoors or poisoning the model.",
+   "evidence_quote": "Jobs run with their submitted data and model directories mounted read-only when the profile does not require modification.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Password-only red-zone sign-in is vulnerable to credential theft and replay",
+   "component": "Software: red-zone directory and workstations",
+   "stride": "Spoofing",
+   "attack_path": "Red-zone credentials are just a username and password. A visitor implant, a keylogger on a red-zone workstation, shoulder-surfing, password reuse or a malicious insider gives the attacker valid credentials. There is no second factor or hardware token to stop their use. The attacker authenticates as a researcher or operator.",
+   "evidence_quote": "Red-zone sign-in uses a username and password as the account credentials.",
+   "severity": "High"
+  },
+  {
+   "title": "Researcher insider reads and exfiltrates weights",
+   "component": "People: researchers (about 120)",
+   "stride": "Information disclosure",
+   "attack_path": "A coerced or recruited researcher, or an attacker holding researcher credentials, runs interactive sessions on cluster nodes with read access to the weight store. The researcher copies weights, or key parts of them, to a staging area. The data is then smuggled out through approved exports, or by a memorised or covert method. With about 120 researchers, the exposed population is large.",
+   "evidence_quote": "Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the weight store.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Interactive researcher sessions as a foothold for privilege escalation",
+   "component": "Software: cluster nodes (interactive sessions)",
+   "stride": "Elevation of privilege",
+   "attack_path": "Interactive shells on cluster nodes give researchers, or those holding their credentials, a local foothold. They can use kernel, driver or accelerator-runtime exploits to gain root. They can then attack attestation, the orchestrator and the weight store.",
+   "evidence_quote": "Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the weight store.",
+   "severity": "High"
+  },
+  {
+   "title": "Weight smuggling inside binary evaluation artefacts through the export path",
+   "component": "Network / software: export process and data diode output",
+   "stride": "Information disclosure",
+   "attack_path": "Evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files. An insider hides weight fragments in them using steganography, encoding in adapters or low-entropy fields. Reviewers cannot inspect the artefacts meaningfully, so the data crosses the one-way link in chunks over time and is rebuilt in the black zone.",
+   "evidence_quote": "Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.",
+   "severity": "High"
+  },
+  {
+   "title": "Single team-lead approval for exports can be bypassed or compromised",
+   "component": "People / process: export approval",
+   "stride": "Elevation of privilege",
+   "attack_path": "Approval comes from the requesting researcher's own team lead. A colluding, coerced or compromised team lead, or a stolen team-lead password, approves an export containing weights or derived data. There is no independent security review or two-person control. The attacker can also use the team-lead role as a social-engineering target.",
+   "evidence_quote": "The export process relies on approval by the requesting researcher's team lead.",
+   "severity": "High"
+  },
+  {
+   "title": "Spoofed or forged export approval",
+   "component": "Software: export approval workflow",
+   "stride": "Spoofing",
+   "attack_path": "The approval step relies on a team lead's identity under a password-only red-zone login. An attacker with a stolen team-lead password or session approves their own requests in the team lead's name.",
+   "evidence_quote": "The export process relies on approval by the requesting researcher's team lead.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Rushed patch deployment enables supply-chain compromise or instability",
+   "component": "Software: red-zone patching process",
+   "stride": "Tampering",
+   "attack_path": "Patches go live as soon as staging tests pass, with no soak period or independent review. A malicious patch, whether a compromised vendor update or a tampered package, passes functional tests because staging tests check function and not malicious behaviour. The implant is then deployed to production nodes. Staging uses non-production data, so it will not expose data-dependent triggers.",
+   "evidence_quote": "Security patches for red-zone systems go into operation as soon as staging tests pass.",
+   "severity": "High"
+  },
+  {
+   "title": "Immediate patch rollout causes cluster outage",
+   "component": "Software: red-zone patching process",
+   "stride": "Denial of service",
+   "attack_path": "A defective or attacker-modified patch that passes staging tests goes straight to all production nodes. Because the staging environment is only representative, fleet-wide failures follow. This is not recoverable by on-site repair, and it can force emergency elevation.",
+   "evidence_quote": "Security patches for red-zone systems go into operation as soon as staging tests pass.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Single operator can open admin sessions on the weight store",
+   "component": "People / hardware: enclave operators and weight store console",
+   "stride": "Elevation of privilege",
+   "attack_path": "A single enclave operator who is coerced, bribed or recruited, or who has had their password stolen, opens an administrative session on the weight store from one console. They then copy or alter weights, change permissions or disable monitoring. There is no two-person rule to stop it.",
+   "evidence_quote": "Administrative sessions on the weight store can be opened by a single enclave operator from one console.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Operators can tamper with audit logs",
+   "component": "Software: enclave audit-log platform",
+   "stride": "Tampering",
+   "attack_path": "Enclave operators have access to the audit-log platform for routine administrative tasks. A malicious operator, or an attacker using an operator's account, edits, deletes or suppresses log entries. The entries concerned are those recording their own administrative actions on the weight store.",
+   "evidence_quote": "Enclave operators have access to the audit-log platform for routine administrative tasks.",
+   "severity": "High"
+  },
+  {
+   "title": "Operator repudiation of administrative actions",
+   "component": "Software: enclave audit-log platform / operators",
+   "stride": "Repudiation",
+   "attack_path": "Because operators can administer the log platform and open single-operator sessions on the weight store, administrative actions can be deleted or denied. After an incident, the investigation cannot reliably attribute weight access or configuration changes to an individual.",
+   "evidence_quote": "The enclave audit log records administrative actions on red-zone systems, including logins, permission changes and configuration changes.",
+   "severity": "High"
+  },
+  {
+   "title": "Emergency elevation to enclave-operator rights through social engineering",
+   "component": "People / process: out-of-hours emergency elevation",
+   "stride": "Elevation of privilege",
+   "attack_path": "An attacker induces a cluster failure, for example through the BMC path, a bad job or a power event. The engineer on duty, or an attacker impersonating them, then requests enclave-operator rights. The out-of-hours approval by a single duty security officer can be pressured, spoofed, or bypassed with a forged urgent call. The attacker gains full operator rights.",
+   "evidence_quote": "When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.",
+   "severity": "High"
+  },
+  {
+   "title": "Single duty-officer approval for emergency elevation",
+   "component": "People: duty security officer",
+   "stride": "Spoofing",
+   "attack_path": "The duty security officer approves elevation through the normal out-of-hours process, with limited verification at night. A spoofed phone call, message or ticket from a supposed engineer, or a coerced officer, results in approval. Out-of-hours conditions reduce scrutiny and the number of people present.",
+   "evidence_quote": "The duty security officer approves the elevation request through the normal out-of-hours process.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Delayed revocation of leavers' and role-changers' access",
+   "component": "People / process: HR and identity team",
+   "stride": "Elevation of privilege",
+   "attack_path": "When someone leaves or changes role, HR records it in routine personnel records, and the identity team adjusts badges, accounts and hardware keys only later. During this gap the departing or disgruntled employee, or a state-recruited ex-employee, retains red-zone physical and logical access, plus hardware keys. They can walk in, authenticate, or hand credentials to a third party.",
+   "evidence_quote": "When an employee leaves or changes role, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys.",
+   "severity": "High"
+  },
+  {
+   "title": "Residual access after role change accumulates privilege",
+   "component": "People: staff with red-zone access",
+   "stride": "Information disclosure",
+   "attack_path": "Staff who changed role keep old access until the identity team catches up. Over time they hold access beyond their need to know. A recruited insider can then read weights or sensitive designs from the old role.",
+   "evidence_quote": "When an employee leaves or changes role, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Recruitment, coercion or placement of insiders by a state actor",
+   "component": "People: researchers, operators, engineers, security team",
+   "stride": "Elevation of privilege",
+   "attack_path": "An OC5 actor targets about 140 staff using financial pressure, ideology, coercion of relatives abroad, or long-term placement of an operative. Screening takes up to three months and re-screening is periodic, so a patient actor can pass it. A recruited operator or engineer can exploit single-person admin paths, with no technical barrier.",
+   "evidence_quote": "New staff undergo enhanced background screening, which takes up to three months.",
+   "severity": "High"
+  },
+  {
+   "title": "Contract guard compromise or physical overpower at night",
+   "component": "People: contract guards and gate",
+   "stride": "Elevation of privilege",
+   "attack_path": "Only two contract guards patrol at night. A state actor can bribe or recruit a guard, or overpower, distract or divert them with a decoy incident while a team enters elsewhere, for example the rear delivery route. A guard acts with trusted physical access, including red-zone corridors.",
+   "evidence_quote": "At night, two contract guards patrol the building.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Rear delivery route as a physical entry point and implant route",
+   "component": "Building: rear delivery entrance, receiving bay, service corridor",
+   "stride": "Tampering",
+   "attack_path": "Racks and large equipment enter through a rear delivery route, and the service corridor leads to the enclave hall. The attacker uses a fake or compromised delivery, a supplier worker, or forced entry at the rear. They tamper with racks in transit or insert implants into the equipment, or they plant devices in the corridor, plant room or receiving bay. The route is covered by routine facilities inspection, not security inspection.",
+   "evidence_quote": "Racks and other large equipment enter through a delivery route at the rear of the building.",
+   "severity": "High"
+  },
+  {
+   "title": "Spoofed delivery or supplier identity to enter the red-zone perimeter",
+   "component": "Building: receiving bay and delivery entrance",
+   "stride": "Spoofing",
+   "attack_path": "The receiving bay is inside the red-zone perimeter. An adversary posing as a courier, a reseller, a vendor engineer or a waste contractor uses booking and daily access sheets that can be forged. They gain access inside the perimeter without passing the main airlock.",
+   "evidence_quote": "The receiving bay is inside the red-zone perimeter and subject to the enclave's access control.",
+   "severity": "High"
+  },
+  {
+   "title": "Theft of decommissioned weight-store drives from the destruction bin",
+   "component": "Building / process: receiving-bay destruction bin and disposal",
+   "stride": "Information disclosure",
+   "attack_path": "Decommissioned weight-store drives sit in a locked bin in the receiving bay, an area that couriers and contractors visit, until they are collected for disposal. A bribed contractor, an intruder or an insider removes drives before destruction. If the drives are unlocked at power-on, or are paired with a controller, weight data can be recovered.",
+   "evidence_quote": "Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.",
+   "severity": "High"
+  },
+  {
+   "title": "Fire doors and emergency exits as unmonitored zone-boundary bypass",
+   "component": "Building: fire doors and emergency exits",
+   "stride": "Elevation of privilege",
+   "attack_path": "Badge readers and alarms cover only the normal zone boundary. Fire doors and emergency exits are only included in scheduled safety inspections, not covered by security monitoring. An attacker enters or exits through such a door, or props it open, bypassing the airlock, badge and PIN. This also provides an exit for removed hardware or media.",
+   "evidence_quote": "Doors between the building zones carry badge readers and alarms for the normal zone boundary.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Malicious media or software exploiting the transfer-station scanner",
+   "component": "Software / hardware: transfer station kiosk",
+   "stride": "Tampering",
+   "attack_path": "Malware scanning detects known malware only. An OC5 actor delivers bespoke, zero-day or hardware-level payloads on removable media prepared in the black zone, or exploits the scanner's file parsers. The payload is imported into the red zone, giving an implant inside the air gap. The kiosk sits in the airlock, so any compromise reaches the red zone directly.",
+   "evidence_quote": "Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.",
+   "severity": "High"
+  },
+  {
+   "title": "Compromised build system issues validly signed malicious packages",
+   "component": "Software: separate build system and signing",
+   "stride": "Tampering",
+   "attack_path": "The attacker compromises the build system, its source repositories, or its signing keys. Backdoored builds are signed and copied to the transfer station. The signature check then passes, and the malicious code enters the red zone as a trusted package.",
+   "evidence_quote": "Software builds are created on a separate build system and copied to the transfer station in signed packages.",
+   "severity": "High"
+  },
+  {
+   "title": "Poisoned third-party dependency reviewed and pinned by hash",
+   "component": "Supplier / software: internal mirror of third-party packages",
+   "stride": "Tampering",
+   "attack_path": "A state actor introduces a subtle backdoor into an upstream open-source package. The backdoor survives code review and enters the internal mirror, where it is pinned by hash. Hash pinning gives integrity, not trustworthiness. The package is then carried into the red zone through the transfer station.",
+   "evidence_quote": "Third-party packages for the red zone come through the transfer station from an internal mirror of reviewed versions pinned by cryptographic hash.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Network operations console in the black zone as a route to boundary appliances",
+   "component": "Network: network operations room and console",
+   "stride": "Elevation of privilege",
+   "attack_path": "The console administering boundary appliances sits in the black-zone network operations room. An attacker who compromises black-zone identities, the console, or the network team's accounts can change firewall, diode-adjacent and transfer-related configuration. They can open paths into the red zone or hide their traffic.",
+   "evidence_quote": "The network team uses it to administer boundary appliances and complete approved change work.",
+   "severity": "High"
+  },
+  {
+   "title": "Data diode and one-way link supply chain or feedback-channel weakness",
+   "component": "Network: data diode and one-way link",
+   "stride": "Information disclosure",
+   "attack_path": "The one-way link carries approved results to the black zone. An implanted diode or a modified boundary appliance can leak more than approved data. Side channels such as timing, power or acknowledgements, or a compromised sender on the red side, can encode secrets out through approved traffic. The link also gives the attacker a channel through which a covert receiver in the black zone collects data.",
+   "evidence_quote": "The link uses a hardware data diode that physically carries traffic in one direction.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Cluster control and training traffic separated only by virtual networks",
+   "component": "Network: cluster fabric and switches",
+   "stride": "Elevation of privilege",
+   "attack_path": "Training and control traffic share the same physical network, separated by VLAN-style virtual networks. A compromised node, or a malicious job with network access, exploits switch or VLAN hopping flaws to reach the control network. The attacker then attacks orchestration or key-service traffic.",
+   "evidence_quote": "The cluster network carries training traffic and control traffic on separate virtual networks.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Tampered spare network switches",
+   "component": "Hardware: enclave-hall switches and spare units",
+   "stride": "Tampering",
+   "attack_path": "Spare switches are held in a locked equipment room and come from external suppliers. A supply-chain-modified spare, or one altered while in storage by someone with room access, is swapped into the fabric. It then mirrors traffic or injects it, or alters configuration.",
+   "evidence_quote": "Network switches in the enclave hall are configuration-managed, and spare units are stored in a locked equipment room.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Weight-read monitoring evaded or flooded",
+   "component": "Software / people: append-only log and SOC",
+   "stride": "Denial of service",
+   "attack_path": "The SOC reviews door, alarm and camera reports each shift and receives anomaly alerts. A stealthy insider mimics legitimate researcher read patterns, since researchers legitimately have read access to weights. Alternatively, an attacker generates large volumes of benign alerts to overload the SOC and hide the real exfiltration.",
+   "evidence_quote": "Weight-file reads and copies are written to an append-only store, with anomalous activity routed to the security operations centre.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Key service as a single point of compromise or denial",
+   "component": "Software: key service and attestation",
+   "stride": "Denial of service",
+   "attack_path": "Every job requires attestation to the key service before weights are decrypted. An attacker who can disrupt the key service, for example through the orchestrator, the BMC path or fabric attacks, halts all training and evaluation. If the attacker instead compromises or spoofs it, they can obtain decryption keys, or have rogue nodes accepted.",
+   "evidence_quote": "Weights are decrypted in accelerators that encrypt model memory and attest their state to the key service before each job.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Camera coverage limited to rack aisles leaves corridors and bays unmonitored",
+   "component": "Building: CCTV and SOC",
+   "stride": "Repudiation",
+   "attack_path": "Cameras are specified only for the rack aisles in the enclave hall. An intruder or insider acts in the service corridor, plant room, receiving bay, airlock or red-zone workstation room without video evidence. Physical tampering and removal of drives cannot be attributed afterwards.",
+   "evidence_quote": "Cameras cover every rack aisle in the enclave hall and stream continuously to the security operations centre.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Plant room and service infrastructure as a sabotage target",
+   "component": "Building: plant room and service corridor",
+   "stride": "Denial of service",
+   "attack_path": "The plant room, which holds power and cooling, is in the red zone and reachable from the service corridor. An insider, a visitor or a supplier worker with unescorted access sabotages power or cooling. This causes a prolonged outage or hardware damage to the compute cluster.",
+   "evidence_quote": "The red zone includes the enclave hall, the plant room and the service corridor.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Social engineering of staff despite awareness training",
+   "component": "People: all staff",
+   "stride": "Spoofing",
+   "attack_path": "An OC5 actor runs long-term elicitation, impersonating recruiters, vendors or officials, and targeting family members. Annual training and reporting to the insider-risk team rely on staff self-reporting, which a successfully recruited insider will not do. Attackers can also impersonate trusted colleagues on black-zone channels, using SSO compromise, to collect information.",
+   "evidence_quote": "Staff receive annual training on recruitment and elicitation attempts and report contacts from unfamiliar recruiters or foreign officials to the insider-risk team.",
+   "severity": "Medium"
+  }
+ ],
+ "raw_text": "```json\n[\n  {\n    \"title\": \"Visitor badge used to impersonate or piggyback into the red zone\",\n    \"component\": \"Building: reception, visitor badging and airlock\",\n    \"stride\": \"Spoofing\",\n    \"attack_path\": \"A state actor places an operative, or a cover-story visitor such as a vendor or auditor, in the visitor flow. The operative receives a temporary badge and moves through the red zone unescorted. Without an escort, nobody confirms the visitor's identity against their purpose. The operative can reach the enclave-hall door, the SOC and the red-zone workstation room, and can plant implants or tap equipment.\",\n    \"evidence_quote\": \"Visitors to the red zone receive temporary badges at reception and may move through the zone without an escort.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Unescorted visitor tampers with red-zone equipment\",\n    \"component\": \"Building: red zone corridors, workstation room, service corridor\",\n    \"stride\": \"Tampering\",\n    \"attack_path\": \"A visitor with a temporary badge walks the red zone unobserved. The visitor installs a hardware implant, such as a keylogger, rogue USB or network tap, on red-zone workstations, or on equipment in corridors and the plant room. The implant provides persistence inside the air gap. It can later exfiltrate through a covert channel or be collected on a later visit.\",\n    \"evidence_quote\": \"Visitors to the red zone receive temporary badges at reception and may move through the zone without an escort.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Visitor reconnaissance and shoulder-surfing of red-zone secrets\",\n    \"component\": \"Building: red zone\",\n    \"stride\": \"Information disclosure\",\n    \"attack_path\": \"An unescorted visitor photographs or memorises rack layout, camera blind spots, SOC procedures, screens and typed credentials. Personal devices are locked away, but the visitor can use covert devices or memory. The information supports a later physical or insider operation.\",\n    \"evidence_quote\": \"Visitors to the red zone receive temporary badges at reception and may move through the zone without an escort.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"BMC network link bypasses the air gap\",\n    \"component\": \"Hardware: server baseboard management controllers / network (red-black boundary)\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"The attacker compromises the black-zone office network, for example through the SSO vendor, phishing or an edge device. From there the attacker reaches BMCs on the cluster servers via their black-zone connection. BMC firmware vulnerabilities or default credentials give the attacker control below the OS, with access to host memory, console, virtual media and power. This breaks the air-gap claim and gives a bidirectional path into the red zone. The path can also carry exfiltration.\",\n    \"evidence_quote\": \"Server baseboard management controllers connect to the black-zone office network.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Weight exfiltration through BMC to black-zone path\",\n    \"component\": \"Hardware: BMCs\",\n    \"stride\": \"Information disclosure\",\n    \"attack_path\": \"A malicious BMC image, or an attacker-controlled BMC, uses its DMA or shared-memory access to host RAM and storage to read decrypted weights or keys. It sends them out over the BMC's black-zone network connection. This path never touches the data diode, so none of the export controls apply.\",\n    \"evidence_quote\": \"Server baseboard management controllers connect to the black-zone office network.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"BMC used to disable or power-cycle the cluster\",\n    \"component\": \"Hardware: BMCs\",\n    \"stride\": \"Denial of service\",\n    \"attack_path\": \"An attacker with black-zone access issues BMC power-off, reflash or brick commands across the fleet. This halts training and may corrupt firmware. Recovery needs on-site replacement because failed servers are not repaired on site.\",\n    \"evidence_quote\": \"Server baseboard management controllers connect to the black-zone office network.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Black-zone SSO compromise used for identity spoofing and staging\",\n    \"component\": \"Supplier / software: commercial cloud SSO\",\n    \"stride\": \"Spoofing\",\n    \"attack_path\": \"The SSO vendor's cloud is compromised, or a token-signing key is stolen. The attacker forges sessions for any black-zone user, including network team and researchers. The attacker then reaches the network operations console, the BMC network and the transfer-station preparation workflow. This becomes the pivot point for attacks on the red zone.\",\n    \"evidence_quote\": \"Staff sign in to black-zone systems through a commercial single sign-on service hosted in the vendor's cloud.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Debug ports (JTAG/UART) used for persistent firmware implant or key extraction\",\n    \"component\": \"Hardware: server and accelerator debug ports\",\n    \"stride\": \"Tampering\",\n    \"attack_path\": \"Debug ports are enabled and used in the field. An insider, a visitor or a compromised service engineer connects a debug probe. The attacker then dumps or modifies firmware, bypasses secure boot measurement, or reads accelerator memory in which weights are decrypted. An implant installed this way can survive re-imaging if it sits in unmeasured components.\",\n    \"evidence_quote\": \"Field service routines use the server and accelerator debug ports for on-site diagnostics.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Debug interface bypasses accelerator memory encryption and attestation\",\n    \"component\": \"Hardware: accelerators\",\n    \"stride\": \"Information disclosure\",\n    \"attack_path\": \"Debug access to accelerators or servers exposes internal state, including keys, plaintext weights and attestation material. This undermines the confidential-computing protections. Extracted attestation keys can be used to impersonate a valid node to the key service.\",\n    \"evidence_quote\": \"Weights are decrypted in accelerators that encrypt model memory and attest their state to the key service before each job.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Storage controllers auto-release drive keys at power-on\",\n    \"component\": \"Hardware: weight store NVMe storage servers and controllers\",\n    \"stride\": \"Information disclosure\",\n    \"attack_path\": \"Controllers release key material automatically at power-on. An attacker with physical access, or one who steals a whole storage server or controller plus drives, powers it up in an attacker-controlled environment. Alternatively the attacker takes decommissioned drives together with controller state. The drives are then readable without any user or operator authentication. Encryption at rest then protects only drives stolen separately.\",\n    \"evidence_quote\": \"At power-on, storage controllers release the key material needed by the attached drives.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Self-encrypting drive firmware weakness or backdoor\",\n    \"component\": \"Hardware: NVMe self-encrypting drives\",\n    \"stride\": \"Information disclosure\",\n    \"attack_path\": \"Weight encryption relies solely on drive-built-in self-encryption. A state actor can exploit known weaknesses in SED implementations, implant or backdoor the drive firmware via the supply chain, or extract keys from the controller. Weights are then recovered with no host-level encryption layer or independent key custody.\",\n    \"evidence_quote\": \"Encryption at rest is provided by the built-in self-encryption of the weight store's NVMe drives.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Storage vendor diagnostics link as remote access to weight store controllers\",\n    \"component\": \"Supplier / network: storage vendor support link\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"The attacker compromises the storage vendor's engineers, support infrastructure or the link endpoint. This yields a persistent remote connection to the weight store controllers, which sit at the centre of the red zone. The attacker can then read data, change firmware or stage exfiltration, outside the air-gap and transfer-station controls.\",\n    \"evidence_quote\": \"The storage vendor's support contract includes a diagnostics link to the weight store controllers that vendor engineers use for fault investigation.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Weight data leaving via the vendor diagnostics channel\",\n    \"component\": \"Network: vendor diagnostics link\",\n    \"stride\": \"Information disclosure\",\n    \"attack_path\": \"Diagnostic bundles, core dumps and telemetry sent to the vendor can contain weight data or key material. A vendor-side compromise, or a malicious vendor insider, collects them without passing through the export approval process.\",\n    \"evidence_quote\": \"The storage vendor's support contract includes a diagnostics link to the weight store controllers that vendor engineers use for fault investigation.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Vendor link repudiation and unaudited vendor actions\",\n    \"component\": \"Supplier: storage vendor engineers\",\n    \"stride\": \"Repudiation\",\n    \"attack_path\": \"Actions by vendor engineers on controllers occur through the vendor's diagnostics channel and are not clearly attributed to named enclave accounts. A vendor-side attacker's activity cannot be tied to an individual or distinguished from legitimate support.\",\n    \"evidence_quote\": \"The storage vendor's support contract includes a diagnostics link to the weight store controllers that vendor engineers use for fault investigation.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Hardware implant or firmware backdoor in reseller-sourced accelerator servers\",\n    \"component\": \"Supplier: accelerator server resellers\",\n    \"stride\": \"Tampering\",\n    \"attack_path\": \"A state actor intercepts shipments, or operates or compromises a reseller, and modifies servers in transit. Modifications include BMC implants, altered boards or modified firmware. The servers are chosen on lead time with no chain-of-custody record, so interdiction cannot be detected or traced. Inspection and re-imaging from signed firmware will not catch hardware implants or components outside the re-image scope.\",\n    \"evidence_quote\": \"Accelerator servers come from whichever reseller offers the shortest lead time, with no shipment chain-of-custody record.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Counterfeit or substituted reseller hardware spoofing genuine units\",\n    \"component\": \"Supplier: accelerator server resellers\",\n    \"stride\": \"Spoofing\",\n    \"attack_path\": \"A reseller, or an adversary inserted into the supply chain, delivers counterfeit or gray-market units that carry genuine asset identifiers and serial numbers. With no chain-of-custody record, they are accepted into the inventory. They then hold attestation identities and trust in the cluster.\",\n    \"evidence_quote\": \"Accelerator servers come from whichever reseller offers the shortest lead time, with no shipment chain-of-custody record.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Refurbished warranty replacements as an implant vector\",\n    \"component\": \"Supplier: server manufacturer warranty and refurbishment programme\",\n    \"stride\": \"Tampering\",\n    \"attack_path\": \"Replacement units are refurbished and shipped by the manufacturer. A state actor taints the refurbishment pipeline or the shipping, or exploits the fact that refurbished units contain reused components with prior history. Each failure leads to a new, less trusted unit entering the enclave hall, and an adversary who can cause failures can pull implants in.\",\n    \"evidence_quote\": \"Its drives are removed for the destruction process, and the manufacturer ships a refurbished replacement unit under the warranty programme.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Induced failure to force replacement of attacker-influenced hardware\",\n    \"component\": \"Hardware: accelerator and storage servers\",\n    \"stride\": \"Denial of service\",\n    \"attack_path\": \"Because failed servers are never repaired on site, an attacker with BMC or debug access can brick nodes, causing repeated failures and replacements. This degrades capacity and also drives more refurbished, unvetted hardware and out-of-hours emergency elevations, which the attacker can exploit.\",\n    \"evidence_quote\": \"A failed server is not repaired on site.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Orchestration service on every node widens the attack surface\",\n    \"component\": \"Software: orchestration service\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"The orchestrator agent runs on every cluster node. A vulnerability in it, or a malicious job that escapes its sandbox, gives control of that node. The attacker can then use the orchestrator's trust to move laterally across the whole cluster and reach the weight store and key service. Compromise of any single node becomes compromise of the control plane.\",\n    \"evidence_quote\": \"Training and evaluation jobs are scheduled by an orchestration service that runs on every cluster node.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Job-profile validation bypass and writable mounts\",\n    \"component\": \"Software: orchestration service allowlist\",\n    \"stride\": \"Tampering\",\n    \"attack_path\": \"A researcher or an attacker with a researcher account submits jobs under an approved profile that needs modification. Data and model directories are then mounted writable. The job tampers with weights, training data or checkpoints, planting backdoors or poisoning the model.\",\n    \"evidence_quote\": \"Jobs run with their submitted data and model directories mounted read-only when the profile does not require modification.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Password-only red-zone sign-in is vulnerable to credential theft and replay\",\n    \"component\": \"Software: red-zone directory and workstations\",\n    \"stride\": \"Spoofing\",\n    \"attack_path\": \"Red-zone credentials are just a username and password. A visitor implant, a keylogger on a red-zone workstation, shoulder-surfing, password reuse or a malicious insider gives the attacker valid credentials. There is no second factor or hardware token to stop their use. The attacker authenticates as a researcher or operator.\",\n    \"evidence_quote\": \"Red-zone sign-in uses a username and password as the account credentials.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Researcher insider reads and exfiltrates weights\",\n    \"component\": \"People: researchers (about 120)\",\n    \"stride\": \"Information disclosure\",\n    \"attack_path\": \"A coerced or recruited researcher, or an attacker holding researcher credentials, runs interactive sessions on cluster nodes with read access to the weight store. The researcher copies weights, or key parts of them, to a staging area. The data is then smuggled out through approved exports, or by a memorised or covert method. With about 120 researchers, the exposed population is large.\",\n    \"evidence_quote\": \"Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the weight store.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Interactive researcher sessions as a foothold for privilege escalation\",\n    \"component\": \"Software: cluster nodes (interactive sessions)\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"Interactive shells on cluster nodes give researchers, or those holding their credentials, a local foothold. They can use kernel, driver or accelerator-runtime exploits to gain root. They can then attack attestation, the orchestrator and the weight store.\",\n    \"evidence_quote\": \"Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the weight store.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Weight smuggling inside binary evaluation artefacts through the export path\",\n    \"component\": \"Network / software: export process and data diode output\",\n    \"stride\": \"Information disclosure\",\n    \"attack_path\": \"Evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files. An insider hides weight fragments in them using steganography, encoding in adapters or low-entropy fields. Reviewers cannot inspect the artefacts meaningfully, so the data crosses the one-way link in chunks over time and is rebuilt in the black zone.\",\n    \"evidence_quote\": \"Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Single team-lead approval for exports can be bypassed or compromised\",\n    \"component\": \"People / process: export approval\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"Approval comes from the requesting researcher's own team lead. A colluding, coerced or compromised team lead, or a stolen team-lead password, approves an export containing weights or derived data. There is no independent security review or two-person control. The attacker can also use the team-lead role as a social-engineering target.\",\n    \"evidence_quote\": \"The export process relies on approval by the requesting researcher's team lead.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Spoofed or forged export approval\",\n    \"component\": \"Software: export approval workflow\",\n    \"stride\": \"Spoofing\",\n    \"attack_path\": \"The approval step relies on a team lead's identity under a password-only red-zone login. An attacker with a stolen team-lead password or session approves their own requests in the team lead's name.\",\n    \"evidence_quote\": \"The export process relies on approval by the requesting researcher's team lead.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Rushed patch deployment enables supply-chain compromise or instability\",\n    \"component\": \"Software: red-zone patching process\",\n    \"stride\": \"Tampering\",\n    \"attack_path\": \"Patches go live as soon as staging tests pass, with no soak period or independent review. A malicious patch, whether a compromised vendor update or a tampered package, passes functional tests because staging tests check function and not malicious behaviour. The implant is then deployed to production nodes. Staging uses non-production data, so it will not expose data-dependent triggers.\",\n    \"evidence_quote\": \"Security patches for red-zone systems go into operation as soon as staging tests pass.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Immediate patch rollout causes cluster outage\",\n    \"component\": \"Software: red-zone patching process\",\n    \"stride\": \"Denial of service\",\n    \"attack_path\": \"A defective or attacker-modified patch that passes staging tests goes straight to all production nodes. Because the staging environment is only representative, fleet-wide failures follow. This is not recoverable by on-site repair, and it can force emergency elevation.\",\n    \"evidence_quote\": \"Security patches for red-zone systems go into operation as soon as staging tests pass.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Single operator can open admin sessions on the weight store\",\n    \"component\": \"People / hardware: enclave operators and weight store console\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"A single enclave operator who is coerced, bribed or recruited, or who has had their password stolen, opens an administrative session on the weight store from one console. They then copy or alter weights, change permissions or disable monitoring. There is no two-person rule to stop it.\",\n    \"evidence_quote\": \"Administrative sessions on the weight store can be opened by a single enclave operator from one console.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Operators can tamper with audit logs\",\n    \"component\": \"Software: enclave audit-log platform\",\n    \"stride\": \"Tampering\",\n    \"attack_path\": \"Enclave operators have access to the audit-log platform for routine administrative tasks. A malicious operator, or an attacker using an operator's account, edits, deletes or suppresses log entries. The entries concerned are those recording their own administrative actions on the weight store.\",\n    \"evidence_quote\": \"Enclave operators have access to the audit-log platform for routine administrative tasks.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Operator repudiation of administrative actions\",\n    \"component\": \"Software: enclave audit-log platform / operators\",\n    \"stride\": \"Repudiation\",\n    \"attack_path\": \"Because operators can administer the log platform and open single-operator sessions on the weight store, administrative actions can be deleted or denied. After an incident, the investigation cannot reliably attribute weight access or configuration changes to an individual.\",\n    \"evidence_quote\": \"The enclave audit log records administrative actions on red-zone systems, including logins, permission changes and configuration changes.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Emergency elevation to enclave-operator rights through social engineering\",\n    \"component\": \"People / process: out-of-hours emergency elevation\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"An attacker induces a cluster failure, for example through the BMC path, a bad job or a power event. The engineer on duty, or an attacker impersonating them, then requests enclave-operator rights. The out-of-hours approval by a single duty security officer can be pressured, spoofed, or bypassed with a forged urgent call. The attacker gains full operator rights.\",\n    \"evidence_quote\": \"When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Single duty-officer approval for emergency elevation\",\n    \"component\": \"People: duty security officer\",\n    \"stride\": \"Spoofing\",\n    \"attack_path\": \"The duty security officer approves elevation through the normal out-of-hours process, with limited verification at night. A spoofed phone call, message or ticket from a supposed engineer, or a coerced officer, results in approval. Out-of-hours conditions reduce scrutiny and the number of people present.\",\n    \"evidence_quote\": \"The duty security officer approves the elevation request through the normal out-of-hours process.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Delayed revocation of leavers' and role-changers' access\",\n    \"component\": \"People / process: HR and identity team\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"When someone leaves or changes role, HR records it in routine personnel records, and the identity team adjusts badges, accounts and hardware keys only later. During this gap the departing or disgruntled employee, or a state-recruited ex-employee, retains red-zone physical and logical access, plus hardware keys. They can walk in, authenticate, or hand credentials to a third party.\",\n    \"evidence_quote\": \"When an employee leaves or changes role, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Residual access after role change accumulates privilege\",\n    \"component\": \"People: staff with red-zone access\",\n    \"stride\": \"Information disclosure\",\n    \"attack_path\": \"Staff who changed role keep old access until the identity team catches up. Over time they hold access beyond their need to know. A recruited insider can then read weights or sensitive designs from the old role.\",\n    \"evidence_quote\": \"When an employee leaves or changes role, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Recruitment, coercion or placement of insiders by a state actor\",\n    \"component\": \"People: researchers, operators, engineers, security team\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"An OC5 actor targets about 140 staff using financial pressure, ideology, coercion of relatives abroad, or long-term placement of an operative. Screening takes up to three months and re-screening is periodic, so a patient actor can pass it. A recruited operator or engineer can exploit single-person admin paths, with no technical barrier.\",\n    \"evidence_quote\": \"New staff undergo enhanced background screening, which takes up to three months.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Contract guard compromise or physical overpower at night\",\n    \"component\": \"People: contract guards and gate\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"Only two contract guards patrol at night. A state actor can bribe or recruit a guard, or overpower, distract or divert them with a decoy incident while a team enters elsewhere, for example the rear delivery route. A guard acts with trusted physical access, including red-zone corridors.\",\n    \"evidence_quote\": \"At night, two contract guards patrol the building.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Rear delivery route as a physical entry point and implant route\",\n    \"component\": \"Building: rear delivery entrance, receiving bay, service corridor\",\n    \"stride\": \"Tampering\",\n    \"attack_path\": \"Racks and large equipment enter through a rear delivery route, and the service corridor leads to the enclave hall. The attacker uses a fake or compromised delivery, a supplier worker, or forced entry at the rear. They tamper with racks in transit or insert implants into the equipment, or they plant devices in the corridor, plant room or receiving bay. The route is covered by routine facilities inspection, not security inspection.\",\n    \"evidence_quote\": \"Racks and other large equipment enter through a delivery route at the rear of the building.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Spoofed delivery or supplier identity to enter the red-zone perimeter\",\n    \"component\": \"Building: receiving bay and delivery entrance\",\n    \"stride\": \"Spoofing\",\n    \"attack_path\": \"The receiving bay is inside the red-zone perimeter. An adversary posing as a courier, a reseller, a vendor engineer or a waste contractor uses booking and daily access sheets that can be forged. They gain access inside the perimeter without passing the main airlock.\",\n    \"evidence_quote\": \"The receiving bay is inside the red-zone perimeter and subject to the enclave's access control.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Theft of decommissioned weight-store drives from the destruction bin\",\n    \"component\": \"Building / process: receiving-bay destruction bin and disposal\",\n    \"stride\": \"Information disclosure\",\n    \"attack_path\": \"Decommissioned weight-store drives sit in a locked bin in the receiving bay, an area that couriers and contractors visit, until they are collected for disposal. A bribed contractor, an intruder or an insider removes drives before destruction. If the drives are unlocked at power-on, or are paired with a controller, weight data can be recovered.\",\n    \"evidence_quote\": \"Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Fire doors and emergency exits as unmonitored zone-boundary bypass\",\n    \"component\": \"Building: fire doors and emergency exits\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"Badge readers and alarms cover only the normal zone boundary. Fire doors and emergency exits are only included in scheduled safety inspections, not covered by security monitoring. An attacker enters or exits through such a door, or props it open, bypassing the airlock, badge and PIN. This also provides an exit for removed hardware or media.\",\n    \"evidence_quote\": \"Doors between the building zones carry badge readers and alarms for the normal zone boundary.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Malicious media or software exploiting the transfer-station scanner\",\n    \"component\": \"Software / hardware: transfer station kiosk\",\n    \"stride\": \"Tampering\",\n    \"attack_path\": \"Malware scanning detects known malware only. An OC5 actor delivers bespoke, zero-day or hardware-level payloads on removable media prepared in the black zone, or exploits the scanner's file parsers. The payload is imported into the red zone, giving an implant inside the air gap. The kiosk sits in the airlock, so any compromise reaches the red zone directly.\",\n    \"evidence_quote\": \"Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Compromised build system issues validly signed malicious packages\",\n    \"component\": \"Software: separate build system and signing\",\n    \"stride\": \"Tampering\",\n    \"attack_path\": \"The attacker compromises the build system, its source repositories, or its signing keys. Backdoored builds are signed and copied to the transfer station. The signature check then passes, and the malicious code enters the red zone as a trusted package.\",\n    \"evidence_quote\": \"Software builds are created on a separate build system and copied to the transfer station in signed packages.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Poisoned third-party dependency reviewed and pinned by hash\",\n    \"component\": \"Supplier / software: internal mirror of third-party packages\",\n    \"stride\": \"Tampering\",\n    \"attack_path\": \"A state actor introduces a subtle backdoor into an upstream open-source package. The backdoor survives code review and enters the internal mirror, where it is pinned by hash. Hash pinning gives integrity, not trustworthiness. The package is then carried into the red zone through the transfer station.\",\n    \"evidence_quote\": \"Third-party packages for the red zone come through the transfer station from an internal mirror of reviewed versions pinned by cryptographic hash.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Network operations console in the black zone as a route to boundary appliances\",\n    \"component\": \"Network: network operations room and console\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"The console administering boundary appliances sits in the black-zone network operations room. An attacker who compromises black-zone identities, the console, or the network team's accounts can change firewall, diode-adjacent and transfer-related configuration. They can open paths into the red zone or hide their traffic.\",\n    \"evidence_quote\": \"The network team uses it to administer boundary appliances and complete approved change work.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Data diode and one-way link supply chain or feedback-channel weakness\",\n    \"component\": \"Network: data diode and one-way link\",\n    \"stride\": \"Information disclosure\",\n    \"attack_path\": \"The one-way link carries approved results to the black zone. An implanted diode or a modified boundary appliance can leak more than approved data. Side channels such as timing, power or acknowledgements, or a compromised sender on the red side, can encode secrets out through approved traffic. The link also gives the attacker a channel through which a covert receiver in the black zone collects data.\",\n    \"evidence_quote\": \"The link uses a hardware data diode that physically carries traffic in one direction.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Cluster control and training traffic separated only by virtual networks\",\n    \"component\": \"Network: cluster fabric and switches\",\n    \"stride\": \"Elevation of privilege\",\n    \"attack_path\": \"Training and control traffic share the same physical network, separated by VLAN-style virtual networks. A compromised node, or a malicious job with network access, exploits switch or VLAN hopping flaws to reach the control network. The attacker then attacks orchestration or key-service traffic.\",\n    \"evidence_quote\": \"The cluster network carries training traffic and control traffic on separate virtual networks.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Tampered spare network switches\",\n    \"component\": \"Hardware: enclave-hall switches and spare units\",\n    \"stride\": \"Tampering\",\n    \"attack_path\": \"Spare switches are held in a locked equipment room and come from external suppliers. A supply-chain-modified spare, or one altered while in storage by someone with room access, is swapped into the fabric. It then mirrors traffic or injects it, or alters configuration.\",\n    \"evidence_quote\": \"Network switches in the enclave hall are configuration-managed, and spare units are stored in a locked equipment room.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Weight-read monitoring evaded or flooded\",\n    \"component\": \"Software / people: append-only log and SOC\",\n    \"stride\": \"Denial of service\",\n    \"attack_path\": \"The SOC reviews door, alarm and camera reports each shift and receives anomaly alerts. A stealthy insider mimics legitimate researcher read patterns, since researchers legitimately have read access to weights. Alternatively, an attacker generates large volumes of benign alerts to overload the SOC and hide the real exfiltration.\",\n    \"evidence_quote\": \"Weight-file reads and copies are written to an append-only store, with anomalous activity routed to the security operations centre.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Key service as a single point of compromise or denial\",\n    \"component\": \"Software: key service and attestation\",\n    \"stride\": \"Denial of service\",\n    \"attack_path\": \"Every job requires attestation to the key service before weights are decrypted. An attacker who can disrupt the key service, for example through the orchestrator, the BMC path or fabric attacks, halts all training and evaluation. If the attacker instead compromises or spoofs it, they can obtain decryption keys, or have rogue nodes accepted.\",\n    \"evidence_quote\": \"Weights are decrypted in accelerators that encrypt model memory and attest their state to the key service before each job.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Camera coverage limited to rack aisles leaves corridors and bays unmonitored\",\n    \"component\": \"Building: CCTV and SOC\",\n    \"stride\": \"Repudiation\",\n    \"attack_path\": \"Cameras are specified only for the rack aisles in the enclave hall. An intruder or insider acts in the service corridor, plant room, receiving bay, airlock or red-zone workstation room without video evidence. Physical tampering and removal of drives cannot be attributed afterwards.\",\n    \"evidence_quote\": \"Cameras cover every rack aisle in the enclave hall and stream continuously to the security operations centre.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Plant room and service infrastructure as a sabotage target\",\n    \"component\": \"Building: plant room and service corridor\",\n    \"stride\": \"Denial of service\",\n    \"attack_path\": \"The plant room, which holds power and cooling, is in the red zone and reachable from the service corridor. An insider, a visitor or a supplier worker with unescorted access sabotages power or cooling. This causes a prolonged outage or hardware damage to the compute cluster.\",\n    \"evidence_quote\": \"The red zone includes the enclave hall, the plant room and the service corridor.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Social engineering of staff despite awareness training\",\n    \"component\": \"People: all staff\",\n    \"stride\": \"Spoofing\",\n    \"attack_path\": \"An OC5 actor runs long-term elicitation, impersonating recruiters, vendors or officials, and targeting family members. Annual training and reporting to the insider-risk team rely on staff self-reporting, which a successfully recruited insider will not do. Attackers can also impersonate trusted colleagues on black-zone channels, using SSO compromise, to collect information.\",\n    \"evidence_quote\": \"Staff receive annual training on recruitment and elicitation attempts and report contacts from unfamiliar recruiters or foreign officials to the insider-risk team.\",\n    \"severity\": \"Medium\"\n  }\n]\n```"
+}

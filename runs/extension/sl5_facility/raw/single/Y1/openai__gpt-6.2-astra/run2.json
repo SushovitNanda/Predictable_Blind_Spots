@@ -1,0 +1,283 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y1",
+ "model": "openai/gpt-6.2-astra",
+ "family": "openai",
+ "size": "flagship",
+ "run": 2,
+ "utc": "2026-12-04T18:19:08+00:00",
+ "params_sent": {
+  "max_tokens": 32000,
+  "seed": 2,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2214,
+  "completion_tokens": 3415,
+  "total_tokens": 5629,
+  "cost": 0.158734,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 2211,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.158734,
+   "upstream_inference_prompt_cost": 0.022134,
+   "upstream_inference_completions_cost": 0.1366
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.158734,
+ "latency_s": 71.02046966552734,
+ "finish_reason": "stop",
+ "served_model": "openai/gpt-6.2-astra",
+ "provider": "OpenAI",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.158734,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 32,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Approved evaluation artefacts can disclose model information",
+   "component": "Evaluation export review",
+   "attack_path": "An authorised evaluation can produce a binary artefact that reveals protected parameters or behaviour. Content inspection and independent approval reduce the risk, but an artefact can be genuine and still disclose more than its reviewers intend.",
+   "evidence_quote": "Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.",
+   "severity": "critical"
+  },
+  {
+   "title": "The one-way guarantee depends on mutable firewall state",
+   "component": "Red-to-black network boundary",
+   "attack_path": "A compromised appliance or an incorrect configuration could permit traffic in the prohibited direction. The specification describes a policy-enforced direction, not a physically irreversible link.",
+   "evidence_quote": "The link uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "critical"
+  },
+  {
+   "title": "Boundary administration is exposed to the lower-trust zone",
+   "component": "Black-zone network operations console",
+   "attack_path": "Loss of control of the console or its administrator session could affect appliances that protect the red zone. Documented change approval is not itself a technical barrier to an unauthorised configuration change.",
+   "evidence_quote": "The network team uses it to administer boundary appliances and complete approved change work.",
+   "severity": "high"
+  },
+  {
+   "title": "Imported account changes carry black-zone trust into the enclave",
+   "component": "Red-zone directory",
+   "attack_path": "A false change accepted as a routine identity update could corrupt enclave account state. Hardware-key authentication remains a separate control; the risk is to who is recognised or authorised, not merely to password secrecy.",
+   "evidence_quote": "The red-zone directory receives routine account updates imported from the black-zone identity service.",
+   "severity": "high"
+  },
+  {
+   "title": "Hosted SSO creates an external identity dependency",
+   "component": "Black-zone single sign-on",
+   "attack_path": "A compromise of the identity provider or its tenant administration could cause black-zone services to accept an unauthorised identity. This directly threatens black-zone information, including released evaluation results, without implying direct red-zone login.",
+   "evidence_quote": "Staff sign in to black-zone systems through a commercial single sign-on service hosted in the vendor's cloud.",
+   "severity": "high"
+  },
+  {
+   "title": "Malware scanning does not establish the safety of imported content",
+   "component": "Transfer station",
+   "attack_path": "Previously unrecognised malicious content can receive a clean scan at the designated ingress point. A scan receipt establishes that inspection occurred, not that the imported content is trustworthy.",
+   "evidence_quote": "Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.",
+   "severity": "high"
+  },
+  {
+   "title": "Unreviewed upstream releases can enter production",
+   "component": "Third-party software acquisition",
+   "attack_path": "A compromised publisher or repository could supply a malicious release that qualifies as the latest version. Without review or a pinned digest, operators lack an independently approved reference for the imported package.",
+   "evidence_quote": "Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.",
+   "severity": "critical"
+  },
+  {
+   "title": "Compromise of build or signing authority can legitimise unsafe software",
+   "component": "Internal software build and release",
+   "attack_path": "A compromised build system could produce a harmful package bearing a valid release signature. Signature verification would establish its origin without establishing that it corresponds to reviewed source.",
+   "evidence_quote": "Software builds are created on a separate build system and copied to the transfer station in signed packages.",
+   "severity": "critical"
+  },
+  {
+   "title": "The privileged weight reader has a cluster-wide footprint",
+   "component": "Orchestration service",
+   "attack_path": "Compromise of an orchestration instance could expose service-authorised weight access outside the researcher API. The impact depends on whether individual instances have independently scoped credentials and model access; the specification does not establish that scope.",
+   "evidence_quote": "Training and evaluation jobs are scheduled by an orchestration service that runs on every cluster node.",
+   "severity": "critical"
+  },
+  {
+   "title": "Approved job profiles do not establish data isolation",
+   "component": "Job authorisation and directory mounts",
+   "attack_path": "A job granted the wrong model or data directory could consume confidential material while remaining within an allowed profile. Read-only mounting limits modification, not disclosure; profiles requiring writes also carry integrity risk.",
+   "evidence_quote": "Jobs run with their submitted data and model directories mounted read-only when the profile does not require modification.",
+   "severity": "high"
+  },
+  {
+   "title": "Weights lose at-rest protection during computation",
+   "component": "Accelerator memory",
+   "attack_path": "A compromised accelerator, privileged runtime, or device-management component with memory access could observe plaintext weights during a legitimate job. No theft of a drive encryption key would be necessary.",
+   "evidence_quote": "Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "critical"
+  },
+  {
+   "title": "Attestation may accept an unintended platform state",
+   "component": "Secure boot and HSM key release",
+   "attack_path": "A signed but unexpected firmware or boot configuration may pass verification. Without a comparison to the node's approved state, a successful attestation is weaker evidence that releasing a drive key is appropriate.",
+   "evidence_quote": "Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.",
+   "severity": "critical"
+  },
+  {
+   "title": "An unlocked storage host is inside the encryption boundary",
+   "component": "Weight-store encryption",
+   "attack_path": "A compromised storage host could expose authorised plaintext reads while its drives are unlocked. Self-encryption addresses offline media exposure, not confidentiality from the running storage stack.",
+   "evidence_quote": "Encryption at rest is provided by the built-in self-encryption of the weight store's NVMe drives.",
+   "severity": "critical"
+  },
+  {
+   "title": "Management consoles concentrate out-of-band privilege",
+   "component": "Baseboard management network",
+   "attack_path": "Compromise of a hardened management console or its trusted software could give an adversary hardware administration independently of ordinary host permissions. A dedicated network reduces exposure but does not limit a trusted console's authority.",
+   "evidence_quote": "Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles.",
+   "severity": "high"
+  },
+  {
+   "title": "Logical traffic separation shares a configuration failure domain",
+   "component": "Cluster fabric",
+   "attack_path": "A malicious or erroneous switch configuration could invalidate separation between training and control traffic. Separate virtual networks do not provide independence from the fabric's management authority.",
+   "evidence_quote": "The cluster network carries training traffic and control traffic on separate virtual networks.",
+   "severity": "high"
+  },
+  {
+   "title": "Weight access lacks direct forensic evidence",
+   "component": "Weight-store file audit",
+   "attack_path": "Misuse of an otherwise legitimate service or session could leave a sign-in record but no file-level evidence of which weights were read or copied. Administrative logs cannot by themselves establish the extent of a disclosure.",
+   "evidence_quote": "Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.",
+   "severity": "high"
+  },
+  {
+   "title": "Quarterly maintenance can leave known flaws unremediated",
+   "component": "Red-zone vulnerability management",
+   "attack_path": "A serious flaw disclosed just after a maintenance window could remain present for nearly a quarter unless an exceptional process exists. Isolation reduces exposure but does not protect against already admitted software, equipment, or users.",
+   "evidence_quote": "Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "high"
+  },
+  {
+   "title": "Personal devices create an uninspected information channel",
+   "component": "Red-zone workstations and device policy",
+   "attack_path": "A malicious insider or compromised personal device need not honour the switched-off rule. Personal electronics and removable storage can carry information outside the approved export process.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.",
+   "severity": "critical"
+  },
+  {
+   "title": "Video evidence may not trigger an investigation",
+   "component": "Physical surveillance",
+   "attack_path": "Misconduct that generates neither a door alarm nor an incident report may not receive timely footage review. Shift review of camera reports is not equivalent to detection of unreported activity, and internal coverage is not specified.",
+   "evidence_quote": "Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported.",
+   "severity": "medium"
+  },
+  {
+   "title": "Equipment movements require a distinct admission control",
+   "component": "Delivery entrance and service corridor",
+   "attack_path": "A legitimate delivery creates a custody transition for people and large equipment. Door readers and alarms cover red-zone entrances, but the one-person portal described for the corridor entrance does not establish equivalent personnel accountability during rack movements.",
+   "evidence_quote": "Racks arrive through the delivery entrance and are moved along the service corridor to the enclave hall.",
+   "severity": "high"
+  },
+  {
+   "title": "Disposal moves sensitive media outside the red perimeter before destruction",
+   "component": "Drive destruction chain",
+   "attack_path": "A custody failure at the bin or during collection could leave retired media in adversary hands. Encryption and HSM-held keys limit immediate readability, but collection is not proof of sanitisation or destruction.",
+   "evidence_quote": "Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.",
+   "severity": "high"
+  },
+  {
+   "title": "Hiring-time screening does not cover later recruitment or coercion",
+   "component": "Personnel assurance",
+   "attack_path": "A previously trustworthy member of staff may become compromised after clearance. Role reviews and prompt offboarding do not detect a change in the intentions of someone who still legitimately holds the role.",
+   "evidence_quote": "Staff with red-zone access receive screening when they are hired and no further screening during their employment.",
+   "severity": "high"
+  },
+  {
+   "title": "Duty eligibility and emergency privilege eligibility may conflict",
+   "component": "On-call engineering and clearance enforcement",
+   "attack_path": "If emergency approval checks the duty roster but not completed clearance, an uncleared duty engineer could receive operator rights contrary to the black-zone-only rule. The text presents conflicting eligibility signals, not proof that an uncleared engineer can enter the enclave.",
+   "evidence_quote": "Engineers may join the duty rotation before personnel assurance is complete.",
+   "severity": "high"
+  },
+  {
+   "title": "Emergency elevation broadens the privileged population",
+   "component": "Out-of-hours incident access",
+   "attack_path": "An inappropriate incident approval could give a normally less-privileged engineer enclave-operator authority. The specification does not establish task-scoped permissions or automatic expiry; elevation alone does not waive dual approval for weight-store administration.",
+   "evidence_quote": "When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.",
+   "severity": "high"
+  },
+  {
+   "title": "Dual approval retains a collusion risk",
+   "component": "Weight-store administration",
+   "attack_path": "Two compromised or colluding approvers could authorise a harmful session while satisfying the stated rule. Separate consoles reduce single-console risk but do not make the approvers' decisions independent.",
+   "evidence_quote": "Administrative sessions on the weight store require approval from two enclave operators, each acting from a separate console.",
+   "severity": "high"
+  },
+  {
+   "title": "Security administration concentrates detection and evidence trust",
+   "component": "Security team and audit platform",
+   "attack_path": "Compromise within the security administration role could undermine the evidence used by the team investigating an incident. Operator separation is explicit, but independently retained immutable evidence is not established.",
+   "evidence_quote": "The audit-log platform is administered by the security team, and enclave operators have no rights on it.",
+   "severity": "high"
+  },
+  {
+   "title": "Pre-shipment compromise survives ordinary custody checks",
+   "component": "Hardware and manufacturer firmware",
+   "attack_path": "Manufacturer-originated hardware changes or compromised manufacturer-signed firmware could appear authentic on arrival. Packaging, tamper inspection, and re-imaging with the same authority's firmware mainly address changes after manufacture.",
+   "evidence_quote": "Every unit entering the red zone, including refurbished replacements, is inspected for tampering and re-imaged from signed manufacturer firmware.",
+   "severity": "critical"
+  },
+  {
+   "title": "Warranty returns may release unassessed non-drive components",
+   "component": "Failed-server handling",
+   "attack_path": "If failed chassis leave Halden's custody, removing drives alone does not establish that persistent controller state, diagnostics, or service credentials have been sanitised. The return destination and residual contents are unspecified; this is not evidence that powered-off accelerators retain plaintext weights.",
+   "evidence_quote": "Its drives are removed for the destruction process, and the manufacturer ships a refurbished replacement unit under the warranty programme.",
+   "severity": "medium"
+  },
+  {
+   "title": "Subcontractor selection is outside direct facility approval",
+   "component": "Installation and repair supply chain",
+   "attack_path": "A compromised subcontractor could perform trusted work under a legitimate prime contract. Recording subcontractors and booking visits do not establish prior security vetting or equivalent contractual obligations at every tier.",
+   "evidence_quote": "Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion.",
+   "severity": "high"
+  },
+  {
+   "title": "Escorted support still exposes live storage maintenance",
+   "component": "Storage vendor support",
+   "attack_path": "A compromised technician could recommend or perform an unsafe but plausible maintenance action. Escorting constrains physical movement, but does not establish that the escort can independently validate the technical effect of the work.",
+   "evidence_quote": "The storage vendor supports the weight store through escorted on-site visits, with no remote access path into the red zone.",
+   "severity": "high"
+  },
+  {
+   "title": "Guard assignment discrepancies may be discovered retrospectively",
+   "component": "Contract guard assurance",
+   "attack_path": "A supplier-side substitution or compromised assignment could be harder to recognise during a shift when authoritative roster reporting is retrospective. This matters because guards routinely enter red-zone corridors; it does not imply they can enter the enclave hall.",
+   "evidence_quote": "The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.",
+   "severity": "high"
+  },
+  {
+   "title": "Low-signal activity may persist between correlated reviews",
+   "component": "Security monitoring and investigations",
+   "attack_path": "Events that appear legitimate individually may become suspicious only when physical access, identity, and system activity are considered together. Monthly review can delay that recognition despite round-the-clock door alarms and per-shift physical-security reporting.",
+   "evidence_quote": "The security team reviews access, alarm and audit reports monthly.",
+   "severity": "medium"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Approved evaluation artefacts can disclose model information\",\n    \"component\": \"Evaluation export review\",\n    \"attack_path\": \"An authorised evaluation can produce a binary artefact that reveals protected parameters or behaviour. Content inspection and independent approval reduce the risk, but an artefact can be genuine and still disclose more than its reviewers intend.\",\n    \"evidence_quote\": \"Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"The one-way guarantee depends on mutable firewall state\",\n    \"component\": \"Red-to-black network boundary\",\n    \"attack_path\": \"A compromised appliance or an incorrect configuration could permit traffic in the prohibited direction. The specification describes a policy-enforced direction, not a physically irreversible link.\",\n    \"evidence_quote\": \"The link uses a firewall appliance configured to allow traffic in one direction.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Boundary administration is exposed to the lower-trust zone\",\n    \"component\": \"Black-zone network operations console\",\n    \"attack_path\": \"Loss of control of the console or its administrator session could affect appliances that protect the red zone. Documented change approval is not itself a technical barrier to an unauthorised configuration change.\",\n    \"evidence_quote\": \"The network team uses it to administer boundary appliances and complete approved change work.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Imported account changes carry black-zone trust into the enclave\",\n    \"component\": \"Red-zone directory\",\n    \"attack_path\": \"A false change accepted as a routine identity update could corrupt enclave account state. Hardware-key authentication remains a separate control; the risk is to who is recognised or authorised, not merely to password secrecy.\",\n    \"evidence_quote\": \"The red-zone directory receives routine account updates imported from the black-zone identity service.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Hosted SSO creates an external identity dependency\",\n    \"component\": \"Black-zone single sign-on\",\n    \"attack_path\": \"A compromise of the identity provider or its tenant administration could cause black-zone services to accept an unauthorised identity. This directly threatens black-zone information, including released evaluation results, without implying direct red-zone login.\",\n    \"evidence_quote\": \"Staff sign in to black-zone systems through a commercial single sign-on service hosted in the vendor's cloud.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Malware scanning does not establish the safety of imported content\",\n    \"component\": \"Transfer station\",\n    \"attack_path\": \"Previously unrecognised malicious content can receive a clean scan at the designated ingress point. A scan receipt establishes that inspection occurred, not that the imported content is trustworthy.\",\n    \"evidence_quote\": \"Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Unreviewed upstream releases can enter production\",\n    \"component\": \"Third-party software acquisition\",\n    \"attack_path\": \"A compromised publisher or repository could supply a malicious release that qualifies as the latest version. Without review or a pinned digest, operators lack an independently approved reference for the imported package.\",\n    \"evidence_quote\": \"Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Compromise of build or signing authority can legitimise unsafe software\",\n    \"component\": \"Internal software build and release\",\n    \"attack_path\": \"A compromised build system could produce a harmful package bearing a valid release signature. Signature verification would establish its origin without establishing that it corresponds to reviewed source.\",\n    \"evidence_quote\": \"Software builds are created on a separate build system and copied to the transfer station in signed packages.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"The privileged weight reader has a cluster-wide footprint\",\n    \"component\": \"Orchestration service\",\n    \"attack_path\": \"Compromise of an orchestration instance could expose service-authorised weight access outside the researcher API. The impact depends on whether individual instances have independently scoped credentials and model access; the specification does not establish that scope.\",\n    \"evidence_quote\": \"Training and evaluation jobs are scheduled by an orchestration service that runs on every cluster node.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Approved job profiles do not establish data isolation\",\n    \"component\": \"Job authorisation and directory mounts\",\n    \"attack_path\": \"A job granted the wrong model or data directory could consume confidential material while remaining within an allowed profile. Read-only mounting limits modification, not disclosure; profiles requiring writes also carry integrity risk.\",\n    \"evidence_quote\": \"Jobs run with their submitted data and model directories mounted read-only when the profile does not require modification.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Weights lose at-rest protection during computation\",\n    \"component\": \"Accelerator memory\",\n    \"attack_path\": \"A compromised accelerator, privileged runtime, or device-management component with memory access could observe plaintext weights during a legitimate job. No theft of a drive encryption key would be necessary.\",\n    \"evidence_quote\": \"Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Attestation may accept an unintended platform state\",\n    \"component\": \"Secure boot and HSM key release\",\n    \"attack_path\": \"A signed but unexpected firmware or boot configuration may pass verification. Without a comparison to the node's approved state, a successful attestation is weaker evidence that releasing a drive key is appropriate.\",\n    \"evidence_quote\": \"Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"An unlocked storage host is inside the encryption boundary\",\n    \"component\": \"Weight-store encryption\",\n    \"attack_path\": \"A compromised storage host could expose authorised plaintext reads while its drives are unlocked. Self-encryption addresses offline media exposure, not confidentiality from the running storage stack.\",\n    \"evidence_quote\": \"Encryption at rest is provided by the built-in self-encryption of the weight store's NVMe drives.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Management consoles concentrate out-of-band privilege\",\n    \"component\": \"Baseboard management network\",\n    \"attack_path\": \"Compromise of a hardened management console or its trusted software could give an adversary hardware administration independently of ordinary host permissions. A dedicated network reduces exposure but does not limit a trusted console's authority.\",\n    \"evidence_quote\": \"Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Logical traffic separation shares a configuration failure domain\",\n    \"component\": \"Cluster fabric\",\n    \"attack_path\": \"A malicious or erroneous switch configuration could invalidate separation between training and control traffic. Separate virtual networks do not provide independence from the fabric's management authority.\",\n    \"evidence_quote\": \"The cluster network carries training traffic and control traffic on separate virtual networks.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Weight access lacks direct forensic evidence\",\n    \"component\": \"Weight-store file audit\",\n    \"attack_path\": \"Misuse of an otherwise legitimate service or session could leave a sign-in record but no file-level evidence of which weights were read or copied. Administrative logs cannot by themselves establish the extent of a disclosure.\",\n    \"evidence_quote\": \"Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Quarterly maintenance can leave known flaws unremediated\",\n    \"component\": \"Red-zone vulnerability management\",\n    \"attack_path\": \"A serious flaw disclosed just after a maintenance window could remain present for nearly a quarter unless an exceptional process exists. Isolation reduces exposure but does not protect against already admitted software, equipment, or users.\",\n    \"evidence_quote\": \"Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Personal devices create an uninspected information channel\",\n    \"component\": \"Red-zone workstations and device policy\",\n    \"attack_path\": \"A malicious insider or compromised personal device need not honour the switched-off rule. Personal electronics and removable storage can carry information outside the approved export process.\",\n    \"evidence_quote\": \"Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Video evidence may not trigger an investigation\",\n    \"component\": \"Physical surveillance\",\n    \"attack_path\": \"Misconduct that generates neither a door alarm nor an incident report may not receive timely footage review. Shift review of camera reports is not equivalent to detection of unreported activity, and internal coverage is not specified.\",\n    \"evidence_quote\": \"Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported.\",\n    \"severity\": \"medium\"\n  },\n  {\n    \"title\": \"Equipment movements require a distinct admission control\",\n    \"component\": \"Delivery entrance and service corridor\",\n    \"attack_path\": \"A legitimate delivery creates a custody transition for people and large equipment. Door readers and alarms cover red-zone entrances, but the one-person portal described for the corridor entrance does not establish equivalent personnel accountability during rack movements.\",\n    \"evidence_quote\": \"Racks arrive through the delivery entrance and are moved along the service corridor to the enclave hall.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Disposal moves sensitive media outside the red perimeter before destruction\",\n    \"component\": \"Drive destruction chain\",\n    \"attack_path\": \"A custody failure at the bin or during collection could leave retired media in adversary hands. Encryption and HSM-held keys limit immediate readability, but collection is not proof of sanitisation or destruction.\",\n    \"evidence_quote\": \"Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Hiring-time screening does not cover later recruitment or coercion\",\n    \"component\": \"Personnel assurance\",\n    \"attack_path\": \"A previously trustworthy member of staff may become compromised after clearance. Role reviews and prompt offboarding do not detect a change in the intentions of someone who still legitimately holds the role.\",\n    \"evidence_quote\": \"Staff with red-zone access receive screening when they are hired and no further screening during their employment.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Duty eligibility and emergency privilege eligibility may conflict\",\n    \"component\": \"On-call engineering and clearance enforcement\",\n    \"attack_path\": \"If emergency approval checks the duty roster but not completed clearance, an uncleared duty engineer could receive operator rights contrary to the black-zone-only rule. The text presents conflicting eligibility signals, not proof that an uncleared engineer can enter the enclave.\",\n    \"evidence_quote\": \"Engineers may join the duty rotation before personnel assurance is complete.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Emergency elevation broadens the privileged population\",\n    \"component\": \"Out-of-hours incident access\",\n    \"attack_path\": \"An inappropriate incident approval could give a normally less-privileged engineer enclave-operator authority. The specification does not establish task-scoped permissions or automatic expiry; elevation alone does not waive dual approval for weight-store administration.\",\n    \"evidence_quote\": \"When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Dual approval retains a collusion risk\",\n    \"component\": \"Weight-store administration\",\n    \"attack_path\": \"Two compromised or colluding approvers could authorise a harmful session while satisfying the stated rule. Separate consoles reduce single-console risk but do not make the approvers' decisions independent.\",\n    \"evidence_quote\": \"Administrative sessions on the weight store require approval from two enclave operators, each acting from a separate console.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Security administration concentrates detection and evidence trust\",\n    \"component\": \"Security team and audit platform\",\n    \"attack_path\": \"Compromise within the security administration role could undermine the evidence used by the team investigating an incident. Operator separation is explicit, but independently retained immutable evidence is not established.\",\n    \"evidence_quote\": \"The audit-log platform is administered by the security team, and enclave operators have no rights on it.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Pre-shipment compromise survives ordinary custody checks\",\n    \"component\": \"Hardware and manufacturer firmware\",\n    \"attack_path\": \"Manufacturer-originated hardware changes or compromised manufacturer-signed firmware could appear authentic on arrival. Packaging, tamper inspection, and re-imaging with the same authority's firmware mainly address changes after manufacture.\",\n    \"evidence_quote\": \"Every unit entering the red zone, including refurbished replacements, is inspected for tampering and re-imaged from signed manufacturer firmware.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Warranty returns may release unassessed non-drive components\",\n    \"component\": \"Failed-server handling\",\n    \"attack_path\": \"If failed chassis leave Halden's custody, removing drives alone does not establish that persistent controller state, diagnostics, or service credentials have been sanitised. The return destination and residual contents are unspecified; this is not evidence that powered-off accelerators retain plaintext weights.\",\n    \"evidence_quote\": \"Its drives are removed for the destruction process, and the manufacturer ships a refurbished replacement unit under the warranty programme.\",\n    \"severity\": \"medium\"\n  },\n  {\n    \"title\": \"Subcontractor selection is outside direct facility approval\",\n    \"component\": \"Installation and repair supply chain\",\n    \"attack_path\": \"A compromised subcontractor could perform trusted work under a legitimate prime contract. Recording subcontractors and booking visits do not establish prior security vetting or equivalent contractual obligations at every tier.\",\n    \"evidence_quote\": \"Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Escorted support still exposes live storage maintenance\",\n    \"component\": \"Storage vendor support\",\n    \"attack_path\": \"A compromised technician could recommend or perform an unsafe but plausible maintenance action. Escorting constrains physical movement, but does not establish that the escort can independently validate the technical effect of the work.\",\n    \"evidence_quote\": \"The storage vendor supports the weight store through escorted on-site visits, with no remote access path into the red zone.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Guard assignment discrepancies may be discovered retrospectively\",\n    \"component\": \"Contract guard assurance\",\n    \"attack_path\": \"A supplier-side substitution or compromised assignment could be harder to recognise during a shift when authoritative roster reporting is retrospective. This matters because guards routinely enter red-zone corridors; it does not imply they can enter the enclave hall.\",\n    \"evidence_quote\": \"The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Low-signal activity may persist between correlated reviews\",\n    \"component\": \"Security monitoring and investigations\",\n    \"attack_path\": \"Events that appear legitimate individually may become suspicious only when physical access, identity, and system activity are considered together. Monthly review can delay that recognition despite round-the-clock door alarms and per-shift physical-security reporting.\",\n    \"evidence_quote\": \"The security team reviews access, alarm and audit reports monthly.\",\n    \"severity\": \"medium\"\n  }\n]"
+}

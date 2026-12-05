@@ -1,0 +1,242 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "X2",
+ "model": "mistralai/mistral-large-4-0",
+ "family": "mistral",
+ "size": "large",
+ "run": 1,
+ "utc": "2026-12-04T16:15:48+00:00",
+ "params_sent": {
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "seed": 1,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2251,
+  "completion_tokens": 22859,
+  "total_tokens": 25110,
+  "cost": 0.0495796,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0495796,
+   "upstream_inference_prompt_cost": 0.0015757,
+   "upstream_inference_completions_cost": 0.0480039
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 18960,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.0495796,
+ "latency_s": 323.02088379859924,
+ "finish_reason": "stop",
+ "served_model": "mistralai/mistral-large-4-0",
+ "provider": "Mistral",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.0495796,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 26,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Hardware supply-chain implant in accelerator servers",
+   "component": "Accelerator server supply chain",
+   "attack_path": "OC5 interdicts a shipment at the reseller or in transit because there is no chain-of-custody record, and implants a hardware or firmware implant in an accelerator server, BMC, NIC, or PCIe card. The unit is later racked in the vault room; measured secure boot either does not cover the implanted component or the implant is present before the approved baseline is measured, giving the attacker persistent code execution on a training node attached to the high-speed fabric and able to reach decrypted parameters in accelerator memory.",
+   "evidence_quote": "Accelerator servers come from whichever reseller offers the shortest delivery time, with no shipment chain-of-custody record.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Air-gap bypass via BMCs on the corporate office network",
+   "component": "Server baseboard management controllers / network segmentation",
+   "attack_path": "OC5 obtains a foothold in the corporate-zone office network (via the hosted SSO vendor, phishing, or an internet-reachable service). Because server BMCs are attached to that office network, the attacker scans for and exploits IPMI/Redfish/BMC interfaces, then uses out-of-band KVM, virtual media, and firmware-update functions to control vault servers without crossing the air-gapped cluster network, defeating the data diode and boundary firewall.",
+   "evidence_quote": "Server baseboard management controllers connect to the corporate-zone office network.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Vendor diagnostics link as direct path into parameter repository controllers",
+   "component": "Parameter repository controllers / vendor remote access",
+   "attack_path": "OC5 compromises the storage vendor's support organisation or steals a vendor engineer's credentials, then connects through the contractual diagnostics link directly to the parameter repository controllers inside the air gap. From the controllers the attacker can command attached drives, push malicious firmware, invoke startup routines, or otherwise reach the repository's data and key-handling software.",
+   "evidence_quote": "The storage vendor's support contract includes a diagnostics link to the parameter repository controllers that vendor engineers use for fault investigation.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Drive encryption keys exposed in storage controllers at startup",
+   "component": "Parameter repository encryption key handling",
+   "attack_path": "Once OC5 has code execution on a storage controller (via the vendor diagnostics link, a BMC-bridged attack, or an implanted controller), it reads the attached drives' key material that the controller software makes available during startup, then uses those keys to decrypt the self-encrypting NVMe drives that hold the model parameter files.",
+   "evidence_quote": "Storage-controller software makes the attached drives' key material available during startup.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Unescorted visitor movement inside the restricted zone",
+   "component": "Physical access control / restricted zone",
+   "attack_path": "OC5 places an operative on site as a visitor or contractor under a credible cover identity. Reception issues a temporary badge and the operative is allowed to move through the restricted zone without an escort, reaching the vault corridor, plant room, rear passage, goods-in room, restricted-zone workstations, or the security monitoring desk, where they can connect unauthorised hardware, observe credentials, tamper with racks, or attack the monitoring desk directly.",
+   "evidence_quote": "Visitors to the restricted zone receive temporary badges at reception and may move through the zone without an escort.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Single-administrator control of the parameter repository",
+   "component": "Vault administration / privileged access",
+   "attack_path": "OC5 compromises or recruits one of the eight vault administrators and uses that single account to open an administrative session on the parameter repository from the one console. No second approver or dual control is required, so the attacker obtains unilateral administrative control of the repository and can copy, alter, or exfiltrate model parameters.",
+   "evidence_quote": "Administrative sessions on the parameter repository can be opened by a single vault administrator from one console.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Broad researcher read access plus interactive cluster sessions",
+   "component": "Model parameter access / researcher accounts",
+   "attack_path": "OC5 turns a single researcher through long-term elicitation or credential theft. Because every researcher has read access to the parameter repository and runs interactive sessions on cluster nodes, the insider can read parameter files directly or dump them from accelerator memory while they are decrypted for a job, then move the data out through the approved outbound channel or a covert channel.",
+   "evidence_quote": "Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the parameter repository.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Model leakage through approved outbound evaluation artefacts",
+   "component": "Outbound transfer channel / evaluation outputs",
+   "attack_path": "OC5 influences a researcher or team lead to produce evaluation outputs whose binary artefacts (activation dumps, fine-tuned adapters) encode sensitive model behaviour or weights. The submitting team lead approves the transfer, and the hardware data diode carries the approved results one-way to the corporate zone and onward to the internet; the diode enforces direction only and cannot inspect content for model leakage.",
+   "evidence_quote": "The outputs of research evaluations contain binary artefacts, for example activation dumps and fine-tuned adapter files.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Zero-day malware ingress through the import kiosk",
+   "component": "Import kiosk / air-gap ingress",
+   "attack_path": "OC5 delivers removable media containing a zero-day exploit aimed at the import kiosk's malware scanner or copy process. The kiosk is the only way software and data can enter the air gap; if the scanner is bypassed, the malicious payload is copied into the restricted zone and executes there, giving the attacker a foothold inside the vault network from which to attack the parameter repository and cluster.",
+   "evidence_quote": "The only way for software and data to enter the restricted zone is the import kiosk, located in the airlock, where removable media are checked for malware before anything is copied in.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Compromise of the signed software build pipeline",
+   "component": "Software build and package signing",
+   "attack_path": "OC5 compromises the separate build system or steals the package-signing key, then injects a malicious package that is still correctly signed. The package is copied through the import kiosk into the restricted zone, where signature verification accepts it as a legitimate approved build and it runs with the privileges of trusted restricted-zone software.",
+   "evidence_quote": "Software builds are made on a separate build system and copied to the import kiosk as signed packages.",
+   "severity": "High"
+  },
+  {
+   "title": "Password-only authentication in the restricted zone",
+   "component": "Restricted-zone account authentication",
+   "attack_path": "OC5 obtains a restricted-zone password through phishing, an infostealer on a corporate machine, password reuse, or offline cracking, because restricted-zone sign-in relies on only a username and password with no second factor or hardware token. The attacker then authenticates from a restricted-zone workstation as that user and inherits the account's access, including researcher parameter read access or vault administration.",
+   "evidence_quote": "Restricted-zone sign-in uses a username and password as the account credentials.",
+   "severity": "High"
+  },
+  {
+   "title": "Abuse of out-of-hours emergency vault-admin elevation",
+   "component": "Emergency privilege escalation / break-glass process",
+   "attack_path": "OC5 creates or waits for an out-of-hours cluster incident, then contacts the duty engineer and duty security officer impersonating authorised staff. The duty officer approves the elevation request through the normal out-of-hours process, granting the attacker vault-administrator rights for the duration of the incident, which is sufficient to access and copy the parameter repository.",
+   "evidence_quote": "If the cluster fails out of hours, the engineer on the duty roster may request emergency elevation that grants vault-administrator rights for the duration of the incident.",
+   "severity": "High"
+  },
+  {
+   "title": "Delayed deprovisioning of leavers and role changes",
+   "component": "Identity lifecycle / access revocation",
+   "attack_path": "When an employee leaves or changes position, HR records the change and the identity team only later adjusts badges, accounts, and hardware keys. OC5 can plant a leaver or exploit this gap, using still-valid credentials, accounts, and physical badges to retain access to the restricted zone and parameter repository after the person should have been deprovisioned.",
+   "evidence_quote": "When an employee leaves or changes position, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys.",
+   "severity": "High"
+  },
+  {
+   "title": "Compromise of the hosted corporate SSO vendor as initial foothold",
+   "component": "Corporate zone / single sign-on",
+   "attack_path": "OC5 compromises the commercial SSO vendor's cloud tenant or a vendor-side administrator and hijacks staff SSO sessions. This gives access to the corporate-zone office network, which can reach the internet and also carries the server BMC connections and the network management desk, providing a launch point for the air-gap bypass and boundary appliance attacks.",
+   "evidence_quote": "For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.",
+   "severity": "High"
+  },
+  {
+   "title": "Boundary appliance administration reachable from the corporate zone",
+   "component": "Boundary network management",
+   "attack_path": "The network management desk sits in the network management room inside the corporate zone, so an OC5 foothold in the corporate zone (via SSO compromise or phishing) can reach it. From there the attacker administers boundary appliances, alters firewall-rule or data-diode configuration, or extracts administrative credentials, effectively controlling the security boundary from outside the restricted zone.",
+   "evidence_quote": "The network team uses it to administer boundary appliances and complete approved change work.",
+   "severity": "High"
+  },
+  {
+   "title": "JTAG and serial debug interfaces available to field-service procedures",
+   "component": "Hardware debug interfaces",
+   "attack_path": "With physical access to a vault server (via an unescorted visitor, a compromised guard or maintenance worker, or BMC remote KVM), OC5 connects to the JTAG and serial interfaces reachable through normal field-service procedures. These debug ports can halt the CPU, bypass measured boot, dump memory containing decrypted parameters or key material, or reflash firmware.",
+   "evidence_quote": "Maintenance staff reach JTAG and serial interfaces through normal field-service procedures.",
+   "severity": "High"
+  },
+  {
+   "title": "Key service and attestation compromise enabling parameter decryption in hostile hardware",
+   "component": "Key service / accelerator attestation",
+   "attack_path": "OC5 compromises the key service or causes a malicious node to present a forged attestation, so that parameters are decrypted in attacker-controlled accelerator hardware. Attestation is performed only before each job, not continuously, so a node subverted after attestation can retain or exfiltrate decrypted model memory during the job.",
+   "evidence_quote": "Parameters are decrypted in accelerators that encrypt model memory and attest their state to the key service before each job.",
+   "severity": "High"
+  },
+  {
+   "title": "Overnight physical security overmatched by two guards",
+   "component": "Physical security / guard force",
+   "attack_path": "Overnight the site is protected by only two contract guards whose single route must cover the perimeter, public areas, and restricted-zone corridors. An OC5 physical team can defeat, distract, or bypass two guards, cut camera or alarm links, and enter the restricted zone and vault room with minimal resistance and delayed response.",
+   "evidence_quote": "Overnight, two contract guards patrol the building.",
+   "severity": "High"
+  },
+  {
+   "title": "Security monitoring desk located inside the restricted zone",
+   "component": "Security monitoring / surveillance operations",
+   "attack_path": "The security monitoring desk is inside the restricted zone alongside the vault room, so an OC5 operative who reaches the restricted zone unescorted (or a turned insider) can access the desk and disable cameras, alarms, door monitoring, and log collection before moving against the vault room, blinding defenders at the moment of attack.",
+   "evidence_quote": "The restricted zone contains the vault room, where the compute cluster and the parameter repository are housed, along with the security monitoring desk and a room of restricted-zone workstations.",
+   "severity": "High"
+  },
+  {
+   "title": "Camera coverage limited to vault rack aisles, leaving plant room and rear passage blind",
+   "component": "Physical surveillance coverage",
+   "attack_path": "Cameras are specified only for every rack aisle in the vault room, while the restricted zone also includes the plant room and the rear passage. An attacker with restricted-zone access can work in the plant room or rear passage outside camera coverage to attack power, network, or equipment, relying only on the two overnight guards or door alarms for detection.",
+   "evidence_quote": "Cameras cover every rack aisle in the vault room and stream continuously to the security monitoring desk.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Destruction-bin window and refurbished warranty replacements",
+   "component": "Media disposal and hardware replacement",
+   "attack_path": "Out-of-service repository drives sit in a locked destruction bin in the goods-in room and are only later collected for disposal. OC5 can steal drives during that window (with keys obtainable from the storage controllers), and the warranty scheme returns refurbished replacement units that may have been tampered with in transit, reintroducing a compromised server into the vault.",
+   "evidence_quote": "Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.",
+   "severity": "High"
+  },
+  {
+   "title": "Long-term insider recruitment despite annual training",
+   "component": "Personnel security / insider threat",
+   "attack_path": "Staff receive only yearly instruction on recruitment and elicitation, while OC5 can run a multi-year, well-resourced recruitment operation against any of the 140 staff, especially the eight vault administrators or the researchers with parameter read access. A turned insider defeats vetting, access separation, and monitoring because their access is entirely legitimate.",
+   "evidence_quote": "Staff receive yearly instruction on recruitment and elicitation attempts and report contacts from unfamiliar recruiters or foreign officials to the insider-risk team.",
+   "severity": "High"
+  },
+  {
+   "title": "Low-and-slow parameter reads evade anomaly detection and monthly review",
+   "component": "Audit and anomaly detection",
+   "attack_path": "Parameter-file reads and copies are logged to an append-only store, but only anomalous activity is routed to the security monitoring desk, and access, alarm, and audit reports are reviewed only monthly. An OC5 insider can read or copy parameters slowly, in small volumes over weeks, staying below anomaly thresholds and avoiding detection until the monthly review, by which time exfiltration may be complete.",
+   "evidence_quote": "Parameter-file reads and copies are written to an append-only store, with anomalous activity routed to the security monitoring desk.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Visitor badges remain valid until end-of-visit reconciliation",
+   "component": "Visitor badge lifecycle",
+   "attack_path": "Visitor records are reconciled only when each visit ends, and returning a badge closes the record. An OC5 visitor who leaves without returning the temporary badge keeps a badge that remains valid until its expiry date, allowing re-entry into the restricted zone before the visit record is checked.",
+   "evidence_quote": "Visitor records are checked against reception badges when each visit ends.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Turned supplier or subcontractor with booked site access",
+   "component": "Supplier and contractor access",
+   "attack_path": "Approved suppliers and subcontractors are booked in advance and listed on the daily access sheet, with tools and cases counted on entry and exit. OC5 can turn a vetted employee of an approved supplier or subcontractor; that person is legitimately booked in and can use maintenance access to implant devices, observe restricted-zone activity, or reach the vault room and parameter repository while tools are merely counted rather than inspected.",
+   "evidence_quote": "Supplier work is booked in advance and listed on the daily access sheet.",
+   "severity": "High"
+  },
+  {
+   "title": "Airlock badge plus PIN factors are stealable or observable",
+   "component": "Physical access control / airlock",
+   "attack_path": "The airlock requires a badge and a PIN, but both factors are stealable or observable: OC5 can clone a proximity badge and shoulder-surf or coerce the PIN, or compromise a staff member. With no biometric or hardware-token second factor at the airlock, a cloned badge plus a known PIN gives passage from the corporate zone into the restricted zone.",
+   "evidence_quote": "To go from the corporate zone to the restricted zone, staff use an airlock that needs both a badge and a PIN.",
+   "severity": "Medium"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Hardware supply-chain implant in accelerator servers\",\n    \"component\": \"Accelerator server supply chain\",\n    \"attack_path\": \"OC5 interdicts a shipment at the reseller or in transit because there is no chain-of-custody record, and implants a hardware or firmware implant in an accelerator server, BMC, NIC, or PCIe card. The unit is later racked in the vault room; measured secure boot either does not cover the implanted component or the implant is present before the approved baseline is measured, giving the attacker persistent code execution on a training node attached to the high-speed fabric and able to reach decrypted parameters in accelerator memory.\",\n    \"evidence_quote\": \"Accelerator servers come from whichever reseller offers the shortest delivery time, with no shipment chain-of-custody record.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Air-gap bypass via BMCs on the corporate office network\",\n    \"component\": \"Server baseboard management controllers / network segmentation\",\n    \"attack_path\": \"OC5 obtains a foothold in the corporate-zone office network (via the hosted SSO vendor, phishing, or an internet-reachable service). Because server BMCs are attached to that office network, the attacker scans for and exploits IPMI/Redfish/BMC interfaces, then uses out-of-band KVM, virtual media, and firmware-update functions to control vault servers without crossing the air-gapped cluster network, defeating the data diode and boundary firewall.\",\n    \"evidence_quote\": \"Server baseboard management controllers connect to the corporate-zone office network.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Vendor diagnostics link as direct path into parameter repository controllers\",\n    \"component\": \"Parameter repository controllers / vendor remote access\",\n    \"attack_path\": \"OC5 compromises the storage vendor's support organisation or steals a vendor engineer's credentials, then connects through the contractual diagnostics link directly to the parameter repository controllers inside the air gap. From the controllers the attacker can command attached drives, push malicious firmware, invoke startup routines, or otherwise reach the repository's data and key-handling software.\",\n    \"evidence_quote\": \"The storage vendor's support contract includes a diagnostics link to the parameter repository controllers that vendor engineers use for fault investigation.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Drive encryption keys exposed in storage controllers at startup\",\n    \"component\": \"Parameter repository encryption key handling\",\n    \"attack_path\": \"Once OC5 has code execution on a storage controller (via the vendor diagnostics link, a BMC-bridged attack, or an implanted controller), it reads the attached drives' key material that the controller software makes available during startup, then uses those keys to decrypt the self-encrypting NVMe drives that hold the model parameter files.\",\n    \"evidence_quote\": \"Storage-controller software makes the attached drives' key material available during startup.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Unescorted visitor movement inside the restricted zone\",\n    \"component\": \"Physical access control / restricted zone\",\n    \"attack_path\": \"OC5 places an operative on site as a visitor or contractor under a credible cover identity. Reception issues a temporary badge and the operative is allowed to move through the restricted zone without an escort, reaching the vault corridor, plant room, rear passage, goods-in room, restricted-zone workstations, or the security monitoring desk, where they can connect unauthorised hardware, observe credentials, tamper with racks, or attack the monitoring desk directly.\",\n    \"evidence_quote\": \"Visitors to the restricted zone receive temporary badges at reception and may move through the zone without an escort.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Single-administrator control of the parameter repository\",\n    \"component\": \"Vault administration / privileged access\",\n    \"attack_path\": \"OC5 compromises or recruits one of the eight vault administrators and uses that single account to open an administrative session on the parameter repository from the one console. No second approver or dual control is required, so the attacker obtains unilateral administrative control of the repository and can copy, alter, or exfiltrate model parameters.\",\n    \"evidence_quote\": \"Administrative sessions on the parameter repository can be opened by a single vault administrator from one console.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Broad researcher read access plus interactive cluster sessions\",\n    \"component\": \"Model parameter access / researcher accounts\",\n    \"attack_path\": \"OC5 turns a single researcher through long-term elicitation or credential theft. Because every researcher has read access to the parameter repository and runs interactive sessions on cluster nodes, the insider can read parameter files directly or dump them from accelerator memory while they are decrypted for a job, then move the data out through the approved outbound channel or a covert channel.\",\n    \"evidence_quote\": \"Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the parameter repository.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Model leakage through approved outbound evaluation artefacts\",\n    \"component\": \"Outbound transfer channel / evaluation outputs\",\n    \"attack_path\": \"OC5 influences a researcher or team lead to produce evaluation outputs whose binary artefacts (activation dumps, fine-tuned adapters) encode sensitive model behaviour or weights. The submitting team lead approves the transfer, and the hardware data diode carries the approved results one-way to the corporate zone and onward to the internet; the diode enforces direction only and cannot inspect content for model leakage.\",\n    \"evidence_quote\": \"The outputs of research evaluations contain binary artefacts, for example activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Zero-day malware ingress through the import kiosk\",\n    \"component\": \"Import kiosk / air-gap ingress\",\n    \"attack_path\": \"OC5 delivers removable media containing a zero-day exploit aimed at the import kiosk's malware scanner or copy process. The kiosk is the only way software and data can enter the air gap; if the scanner is bypassed, the malicious payload is copied into the restricted zone and executes there, giving the attacker a foothold inside the vault network from which to attack the parameter repository and cluster.\",\n    \"evidence_quote\": \"The only way for software and data to enter the restricted zone is the import kiosk, located in the airlock, where removable media are checked for malware before anything is copied in.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Compromise of the signed software build pipeline\",\n    \"component\": \"Software build and package signing\",\n    \"attack_path\": \"OC5 compromises the separate build system or steals the package-signing key, then injects a malicious package that is still correctly signed. The package is copied through the import kiosk into the restricted zone, where signature verification accepts it as a legitimate approved build and it runs with the privileges of trusted restricted-zone software.\",\n    \"evidence_quote\": \"Software builds are made on a separate build system and copied to the import kiosk as signed packages.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Password-only authentication in the restricted zone\",\n    \"component\": \"Restricted-zone account authentication\",\n    \"attack_path\": \"OC5 obtains a restricted-zone password through phishing, an infostealer on a corporate machine, password reuse, or offline cracking, because restricted-zone sign-in relies on only a username and password with no second factor or hardware token. The attacker then authenticates from a restricted-zone workstation as that user and inherits the account's access, including researcher parameter read access or vault administration.\",\n    \"evidence_quote\": \"Restricted-zone sign-in uses a username and password as the account credentials.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Abuse of out-of-hours emergency vault-admin elevation\",\n    \"component\": \"Emergency privilege escalation / break-glass process\",\n    \"attack_path\": \"OC5 creates or waits for an out-of-hours cluster incident, then contacts the duty engineer and duty security officer impersonating authorised staff. The duty officer approves the elevation request through the normal out-of-hours process, granting the attacker vault-administrator rights for the duration of the incident, which is sufficient to access and copy the parameter repository.\",\n    \"evidence_quote\": \"If the cluster fails out of hours, the engineer on the duty roster may request emergency elevation that grants vault-administrator rights for the duration of the incident.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Delayed deprovisioning of leavers and role changes\",\n    \"component\": \"Identity lifecycle / access revocation\",\n    \"attack_path\": \"When an employee leaves or changes position, HR records the change and the identity team only later adjusts badges, accounts, and hardware keys. OC5 can plant a leaver or exploit this gap, using still-valid credentials, accounts, and physical badges to retain access to the restricted zone and parameter repository after the person should have been deprovisioned.\",\n    \"evidence_quote\": \"When an employee leaves or changes position, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Compromise of the hosted corporate SSO vendor as initial foothold\",\n    \"component\": \"Corporate zone / single sign-on\",\n    \"attack_path\": \"OC5 compromises the commercial SSO vendor's cloud tenant or a vendor-side administrator and hijacks staff SSO sessions. This gives access to the corporate-zone office network, which can reach the internet and also carries the server BMC connections and the network management desk, providing a launch point for the air-gap bypass and boundary appliance attacks.\",\n    \"evidence_quote\": \"For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Boundary appliance administration reachable from the corporate zone\",\n    \"component\": \"Boundary network management\",\n    \"attack_path\": \"The network management desk sits in the network management room inside the corporate zone, so an OC5 foothold in the corporate zone (via SSO compromise or phishing) can reach it. From there the attacker administers boundary appliances, alters firewall-rule or data-diode configuration, or extracts administrative credentials, effectively controlling the security boundary from outside the restricted zone.\",\n    \"evidence_quote\": \"The network team uses it to administer boundary appliances and complete approved change work.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"JTAG and serial debug interfaces available to field-service procedures\",\n    \"component\": \"Hardware debug interfaces\",\n    \"attack_path\": \"With physical access to a vault server (via an unescorted visitor, a compromised guard or maintenance worker, or BMC remote KVM), OC5 connects to the JTAG and serial interfaces reachable through normal field-service procedures. These debug ports can halt the CPU, bypass measured boot, dump memory containing decrypted parameters or key material, or reflash firmware.\",\n    \"evidence_quote\": \"Maintenance staff reach JTAG and serial interfaces through normal field-service procedures.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Key service and attestation compromise enabling parameter decryption in hostile hardware\",\n    \"component\": \"Key service / accelerator attestation\",\n    \"attack_path\": \"OC5 compromises the key service or causes a malicious node to present a forged attestation, so that parameters are decrypted in attacker-controlled accelerator hardware. Attestation is performed only before each job, not continuously, so a node subverted after attestation can retain or exfiltrate decrypted model memory during the job.\",\n    \"evidence_quote\": \"Parameters are decrypted in accelerators that encrypt model memory and attest their state to the key service before each job.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Overnight physical security overmatched by two guards\",\n    \"component\": \"Physical security / guard force\",\n    \"attack_path\": \"Overnight the site is protected by only two contract guards whose single route must cover the perimeter, public areas, and restricted-zone corridors. An OC5 physical team can defeat, distract, or bypass two guards, cut camera or alarm links, and enter the restricted zone and vault room with minimal resistance and delayed response.\",\n    \"evidence_quote\": \"Overnight, two contract guards patrol the building.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Security monitoring desk located inside the restricted zone\",\n    \"component\": \"Security monitoring / surveillance operations\",\n    \"attack_path\": \"The security monitoring desk is inside the restricted zone alongside the vault room, so an OC5 operative who reaches the restricted zone unescorted (or a turned insider) can access the desk and disable cameras, alarms, door monitoring, and log collection before moving against the vault room, blinding defenders at the moment of attack.\",\n    \"evidence_quote\": \"The restricted zone contains the vault room, where the compute cluster and the parameter repository are housed, along with the security monitoring desk and a room of restricted-zone workstations.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Camera coverage limited to vault rack aisles, leaving plant room and rear passage blind\",\n    \"component\": \"Physical surveillance coverage\",\n    \"attack_path\": \"Cameras are specified only for every rack aisle in the vault room, while the restricted zone also includes the plant room and the rear passage. An attacker with restricted-zone access can work in the plant room or rear passage outside camera coverage to attack power, network, or equipment, relying only on the two overnight guards or door alarms for detection.\",\n    \"evidence_quote\": \"Cameras cover every rack aisle in the vault room and stream continuously to the security monitoring desk.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Destruction-bin window and refurbished warranty replacements\",\n    \"component\": \"Media disposal and hardware replacement\",\n    \"attack_path\": \"Out-of-service repository drives sit in a locked destruction bin in the goods-in room and are only later collected for disposal. OC5 can steal drives during that window (with keys obtainable from the storage controllers), and the warranty scheme returns refurbished replacement units that may have been tampered with in transit, reintroducing a compromised server into the vault.\",\n    \"evidence_quote\": \"Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Long-term insider recruitment despite annual training\",\n    \"component\": \"Personnel security / insider threat\",\n    \"attack_path\": \"Staff receive only yearly instruction on recruitment and elicitation, while OC5 can run a multi-year, well-resourced recruitment operation against any of the 140 staff, especially the eight vault administrators or the researchers with parameter read access. A turned insider defeats vetting, access separation, and monitoring because their access is entirely legitimate.\",\n    \"evidence_quote\": \"Staff receive yearly instruction on recruitment and elicitation attempts and report contacts from unfamiliar recruiters or foreign officials to the insider-risk team.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Low-and-slow parameter reads evade anomaly detection and monthly review\",\n    \"component\": \"Audit and anomaly detection\",\n    \"attack_path\": \"Parameter-file reads and copies are logged to an append-only store, but only anomalous activity is routed to the security monitoring desk, and access, alarm, and audit reports are reviewed only monthly. An OC5 insider can read or copy parameters slowly, in small volumes over weeks, staying below anomaly thresholds and avoiding detection until the monthly review, by which time exfiltration may be complete.\",\n    \"evidence_quote\": \"Parameter-file reads and copies are written to an append-only store, with anomalous activity routed to the security monitoring desk.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Visitor badges remain valid until end-of-visit reconciliation\",\n    \"component\": \"Visitor badge lifecycle\",\n    \"attack_path\": \"Visitor records are reconciled only when each visit ends, and returning a badge closes the record. An OC5 visitor who leaves without returning the temporary badge keeps a badge that remains valid until its expiry date, allowing re-entry into the restricted zone before the visit record is checked.\",\n    \"evidence_quote\": \"Visitor records are checked against reception badges when each visit ends.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Turned supplier or subcontractor with booked site access\",\n    \"component\": \"Supplier and contractor access\",\n    \"attack_path\": \"Approved suppliers and subcontractors are booked in advance and listed on the daily access sheet, with tools and cases counted on entry and exit. OC5 can turn a vetted employee of an approved supplier or subcontractor; that person is legitimately booked in and can use maintenance access to implant devices, observe restricted-zone activity, or reach the vault room and parameter repository while tools are merely counted rather than inspected.\",\n    \"evidence_quote\": \"Supplier work is booked in advance and listed on the daily access sheet.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Airlock badge plus PIN factors are stealable or observable\",\n    \"component\": \"Physical access control / airlock\",\n    \"attack_path\": \"The airlock requires a badge and a PIN, but both factors are stealable or observable: OC5 can clone a proximity badge and shoulder-surf or coerce the PIN, or compromise a staff member. With no biometric or hardware-token second factor at the airlock, a cloned badge plus a known PIN gives passage from the corporate zone into the restricted zone.\",\n    \"evidence_quote\": \"To go from the corporate zone to the restricted zone, staff use an airlock that needs both a badge and a PIN.\",\n    \"severity\": \"Medium\"\n  }\n]"
+}

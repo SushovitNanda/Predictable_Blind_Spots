@@ -1,0 +1,165 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y2",
+ "model": "google/gemini-3.8-flash",
+ "family": "google",
+ "size": "small",
+ "run": 5,
+ "utc": "2026-12-04T15:39:34+00:00",
+ "params_sent": {
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "seed": 5,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2286,
+  "completion_tokens": 6134,
+  "total_tokens": 8420,
+  "cost": 0.024717,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.024717,
+   "upstream_inference_prompt_cost": 0.0017145,
+   "upstream_inference_completions_cost": 0.0230025
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 4018,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.024717,
+ "latency_s": 48.09185814857483,
+ "finish_reason": "stop",
+ "served_model": "google/gemini-3.8-flash",
+ "provider": "Google AI Studio",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.024717,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 15,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Air-Gap Bridging and Exfiltration via Personal USB and Mobile Devices",
+   "component": "Physical Security / Restricted-Zone Workstations",
+   "attack_path": "An OC5 adversary compromises or coerces an employee permitted to bring personal mobile devices and USB flash drives into the restricted zone. The operative connects a modified USB storage device or leverages wireless capabilities (e.g., covert RF or optical channels) to copy model weights directly from restricted-zone workstations, bypassing air-gap network isolation.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Supply Chain Poisoning via Unpinned Public Package Dependencies",
+   "component": "Software Supply Chain / Import Kiosk",
+   "attack_path": "An adversary compromises an upstream public code repository (e.g., PyPI) hosting dependencies used by Halden Labs. Because the import kiosk fetches the latest package versions without hash pinning or human code review, automated signature/malware scans are bypassed using zero-day payloads, executing arbitrary malicious code within the restricted cluster environment.",
+   "evidence_quote": "Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Directory Synchronization Hijacking from Corporate Zone",
+   "component": "Identity and Access Management / Directory Service",
+   "attack_path": "An attacker breaches the internet-connected corporate environment or cloud single sign-on service and manipulates account identities or role assignments. When the restricted-zone directory service imports routine updates from the corporate zone, the unauthorized privilege elevations propagate directly into the air-gapped domain, granting persistence and administrative rights.",
+   "evidence_quote": "The restricted-zone directory receives routine account updates imported from the corporate-zone identity service.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Data Exfiltration via Steganographic Binary Evaluation Artefacts",
+   "component": "Outbound Transfer Channel / Evaluation Pipeline",
+   "attack_path": "A compromised internal training script or malicious insider embeds proprietary model parameters or adapter weights into complex binary artefacts such as activation dumps. Because automated content inspection struggles to differentiate legitimate binary tensor activations from covertly embedded parameters, the files pass security inspection and are transferred across the unidirectional firewall into the corporate zone.",
+   "evidence_quote": "The outputs of research evaluations contain binary artefacts, for example activation dumps and fine-tuned adapter files.",
+   "severity": "High"
+  },
+  {
+   "title": "Attestation Bypass and Host Takeover via Unmeasured Boot Firmware",
+   "component": "Host Firmware / Key Vault Attestation",
+   "attack_path": "An attacker with physical or low-level access implants a malicious bootkit or modified firmware onto cluster nodes. Because node firmware and boot measurements are not validated against an approved baseline, the host successfully passes attestation, the key-vault appliance releases full disk encryption keys, and the adversary gains persistent root access without detection.",
+   "evidence_quote": "The secure-boot routine verifies startup, but firmware and boot measurements are not matched to an approved node baseline.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Privilege Escalation via Out-of-Hours Unvetted Engineer Rotation",
+   "component": "Access Control / Operations",
+   "attack_path": "An insider or an operative placed by an OC5 actor joins the engineering team and is placed on out-of-hours on-call rotation prior to completing background vetting. The individual triggers or fabricates an out-of-hours incident, requests emergency vault-administrator rights from the duty security officer, and abuses the single-approver elevation to access and manipulate restricted cluster nodes.",
+   "evidence_quote": "Engineers may join the out-of-hours rotation before personnel assurance is complete.",
+   "severity": "High"
+  },
+  {
+   "title": "Physical Extraction of Decommissioned NVMe Drives from Goods-In Area",
+   "component": "Physical Storage Disposal / Goods-In Room",
+   "attack_path": "Decommissioned NVMe storage drives from the parameter repository are staged in a bin located in the goods-in room outside the restricted-zone perimeter. An OC5 operative exploits the perimeter boundary gap to physically extract the drives prior to destruction and leverages physical laboratory attacks or vulnerabilities in self-encrypting drive implementations to recover parameter data.",
+   "evidence_quote": "Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.",
+   "severity": "High"
+  },
+  {
+   "title": "Undetected Model Parameter Theft via Missing Read/Copy Audit Logging",
+   "component": "Audit & Logging / Parameter Repository",
+   "attack_path": "An attacker who obtains valid administrative credentials or exploits orchestration service execution accesses the parameter repository. Because read and copy actions on parameter files generate no audit log entries, the adversary systematically reads or exfiltrates parameter data without generating alerts for security monitoring.",
+   "evidence_quote": "Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded.",
+   "severity": "High"
+  },
+  {
+   "title": "Hardware Interdiction and Interposer Implantation in Refurbished Warranty Units",
+   "component": "Hardware Supply Chain / Server Architecture",
+   "attack_path": "An OC5 actor interdicts the manufacturer's warranty refurbishment supply chain to place persistent hardware trojans or modified bus interposers into replacement accelerator servers. Because on-site tampering inspections only rewrite signed firmware and cannot detect silicon-level implants, the replacement unit is deployed to capture unencrypted weights.",
+   "evidence_quote": "Their drives are removed for the destruction process, and the manufacturer sends a refurbished unit as a replacement under its warranty scheme.",
+   "severity": "High"
+  },
+  {
+   "title": "Unvetted Subcontractor Access to Critical Hardware Infrastructure",
+   "component": "Vendor Management / Physical Access",
+   "attack_path": "An adversary infiltrates a third-tier subcontractor chosen at the primary supplier's discretion for hardware repair. Subcontractor technicians enter the facility under standard escort and use diagnostic tools or malicious replacement hardware to compromise restricted-zone systems.",
+   "evidence_quote": "Supplier contracts impose security requirements on the main supplier, which selects subcontractors for installation and repair at its discretion.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Long-Term Insider Recruitment Due to Absence of Continuous Vetting",
+   "component": "Personnel Security",
+   "attack_path": "Staff members with restricted-zone access are subjected to post-hire financial, ideological, or coercive recruitment by a hostile state actor. Due to the complete absence of recurring or continuous background reinvestigations, compromised personnel retain privileged access indefinitely without triggering security reviews.",
+   "evidence_quote": "People with restricted-zone access receive vetting when they join and no further vetting during their employment.",
+   "severity": "High"
+  },
+  {
+   "title": "Plaintext Weight Interception from Live Accelerator Memory",
+   "component": "Accelerator Hardware / Memory Security",
+   "attack_path": "During execution, model parameters remain unencrypted in accelerator memory. An adversary leveraging cold-boot physical extraction, PCIe/bus taps, or low-level hypervisor compromise extracts parameters directly from plaintext volatile memory while training or evaluation jobs run.",
+   "evidence_quote": "Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "High"
+  },
+  {
+   "title": "Exploitation of Known Vulnerabilities Due to Quarterly Patching Cycles",
+   "component": "Vulnerability Management / Cluster Systems",
+   "attack_path": "Zero-day or critical 1-day vulnerabilities disclosed between quarterly maintenance windows remain unpatched across restricted-zone systems for up to 90 days. An adversary who gains a foothold leverages these known, unpatched exploits to pivot internally across vault-room servers without being remediated out-of-band.",
+   "evidence_quote": "Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Covert Delivery Dock Intrusion Exploiting Reactive CCTV Monitoring",
+   "component": "Physical Surveillance / Delivery Dock",
+   "attack_path": "An operative physically penetrates the delivery dock or rear entrance using covert entry techniques. Because camera feeds are not actively monitored in real time and are only reviewed after an incident is formally flagged, unauthorized physical intrusions and hardware tampering remain unnoticed.",
+   "evidence_quote": "Cameras cover the building entrances and delivery dock, with recordings reviewed when an incident is reported.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Initial Corporate Compromise via Third-Party Cloud SSO Provider",
+   "component": "Identity and Access Management / Cloud SSO",
+   "attack_path": "An OC5 adversary targets the commercial identity provider hosting Halden's single sign-on infrastructure. By compromising the vendor's cloud environment, the adversary harvests session tokens and credentials for corporate personnel, establishing an initial entry point to pivot toward internal operations and directory synchronization services.",
+   "evidence_quote": "For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.",
+   "severity": "High"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Air-Gap Bridging and Exfiltration via Personal USB and Mobile Devices\",\n    \"component\": \"Physical Security / Restricted-Zone Workstations\",\n    \"attack_path\": \"An OC5 adversary compromises or coerces an employee permitted to bring personal mobile devices and USB flash drives into the restricted zone. The operative connects a modified USB storage device or leverages wireless capabilities (e.g., covert RF or optical channels) to copy model weights directly from restricted-zone workstations, bypassing air-gap network isolation.\",\n    \"evidence_quote\": \"Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Supply Chain Poisoning via Unpinned Public Package Dependencies\",\n    \"component\": \"Software Supply Chain / Import Kiosk\",\n    \"attack_path\": \"An adversary compromises an upstream public code repository (e.g., PyPI) hosting dependencies used by Halden Labs. Because the import kiosk fetches the latest package versions without hash pinning or human code review, automated signature/malware scans are bypassed using zero-day payloads, executing arbitrary malicious code within the restricted cluster environment.\",\n    \"evidence_quote\": \"Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Directory Synchronization Hijacking from Corporate Zone\",\n    \"component\": \"Identity and Access Management / Directory Service\",\n    \"attack_path\": \"An attacker breaches the internet-connected corporate environment or cloud single sign-on service and manipulates account identities or role assignments. When the restricted-zone directory service imports routine updates from the corporate zone, the unauthorized privilege elevations propagate directly into the air-gapped domain, granting persistence and administrative rights.\",\n    \"evidence_quote\": \"The restricted-zone directory receives routine account updates imported from the corporate-zone identity service.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Data Exfiltration via Steganographic Binary Evaluation Artefacts\",\n    \"component\": \"Outbound Transfer Channel / Evaluation Pipeline\",\n    \"attack_path\": \"A compromised internal training script or malicious insider embeds proprietary model parameters or adapter weights into complex binary artefacts such as activation dumps. Because automated content inspection struggles to differentiate legitimate binary tensor activations from covertly embedded parameters, the files pass security inspection and are transferred across the unidirectional firewall into the corporate zone.\",\n    \"evidence_quote\": \"The outputs of research evaluations contain binary artefacts, for example activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Attestation Bypass and Host Takeover via Unmeasured Boot Firmware\",\n    \"component\": \"Host Firmware / Key Vault Attestation\",\n    \"attack_path\": \"An attacker with physical or low-level access implants a malicious bootkit or modified firmware onto cluster nodes. Because node firmware and boot measurements are not validated against an approved baseline, the host successfully passes attestation, the key-vault appliance releases full disk encryption keys, and the adversary gains persistent root access without detection.\",\n    \"evidence_quote\": \"The secure-boot routine verifies startup, but firmware and boot measurements are not matched to an approved node baseline.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Privilege Escalation via Out-of-Hours Unvetted Engineer Rotation\",\n    \"component\": \"Access Control / Operations\",\n    \"attack_path\": \"An insider or an operative placed by an OC5 actor joins the engineering team and is placed on out-of-hours on-call rotation prior to completing background vetting. The individual triggers or fabricates an out-of-hours incident, requests emergency vault-administrator rights from the duty security officer, and abuses the single-approver elevation to access and manipulate restricted cluster nodes.\",\n    \"evidence_quote\": \"Engineers may join the out-of-hours rotation before personnel assurance is complete.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Physical Extraction of Decommissioned NVMe Drives from Goods-In Area\",\n    \"component\": \"Physical Storage Disposal / Goods-In Room\",\n    \"attack_path\": \"Decommissioned NVMe storage drives from the parameter repository are staged in a bin located in the goods-in room outside the restricted-zone perimeter. An OC5 operative exploits the perimeter boundary gap to physically extract the drives prior to destruction and leverages physical laboratory attacks or vulnerabilities in self-encrypting drive implementations to recover parameter data.\",\n    \"evidence_quote\": \"Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Undetected Model Parameter Theft via Missing Read/Copy Audit Logging\",\n    \"component\": \"Audit & Logging / Parameter Repository\",\n    \"attack_path\": \"An attacker who obtains valid administrative credentials or exploits orchestration service execution accesses the parameter repository. Because read and copy actions on parameter files generate no audit log entries, the adversary systematically reads or exfiltrates parameter data without generating alerts for security monitoring.\",\n    \"evidence_quote\": \"Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Hardware Interdiction and Interposer Implantation in Refurbished Warranty Units\",\n    \"component\": \"Hardware Supply Chain / Server Architecture\",\n    \"attack_path\": \"An OC5 actor interdicts the manufacturer's warranty refurbishment supply chain to place persistent hardware trojans or modified bus interposers into replacement accelerator servers. Because on-site tampering inspections only rewrite signed firmware and cannot detect silicon-level implants, the replacement unit is deployed to capture unencrypted weights.\",\n    \"evidence_quote\": \"Their drives are removed for the destruction process, and the manufacturer sends a refurbished unit as a replacement under its warranty scheme.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Unvetted Subcontractor Access to Critical Hardware Infrastructure\",\n    \"component\": \"Vendor Management / Physical Access\",\n    \"attack_path\": \"An adversary infiltrates a third-tier subcontractor chosen at the primary supplier's discretion for hardware repair. Subcontractor technicians enter the facility under standard escort and use diagnostic tools or malicious replacement hardware to compromise restricted-zone systems.\",\n    \"evidence_quote\": \"Supplier contracts impose security requirements on the main supplier, which selects subcontractors for installation and repair at its discretion.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Long-Term Insider Recruitment Due to Absence of Continuous Vetting\",\n    \"component\": \"Personnel Security\",\n    \"attack_path\": \"Staff members with restricted-zone access are subjected to post-hire financial, ideological, or coercive recruitment by a hostile state actor. Due to the complete absence of recurring or continuous background reinvestigations, compromised personnel retain privileged access indefinitely without triggering security reviews.\",\n    \"evidence_quote\": \"People with restricted-zone access receive vetting when they join and no further vetting during their employment.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Plaintext Weight Interception from Live Accelerator Memory\",\n    \"component\": \"Accelerator Hardware / Memory Security\",\n    \"attack_path\": \"During execution, model parameters remain unencrypted in accelerator memory. An adversary leveraging cold-boot physical extraction, PCIe/bus taps, or low-level hypervisor compromise extracts parameters directly from plaintext volatile memory while training or evaluation jobs run.\",\n    \"evidence_quote\": \"Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Exploitation of Known Vulnerabilities Due to Quarterly Patching Cycles\",\n    \"component\": \"Vulnerability Management / Cluster Systems\",\n    \"attack_path\": \"Zero-day or critical 1-day vulnerabilities disclosed between quarterly maintenance windows remain unpatched across restricted-zone systems for up to 90 days. An adversary who gains a foothold leverages these known, unpatched exploits to pivot internally across vault-room servers without being remediated out-of-band.\",\n    \"evidence_quote\": \"Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Covert Delivery Dock Intrusion Exploiting Reactive CCTV Monitoring\",\n    \"component\": \"Physical Surveillance / Delivery Dock\",\n    \"attack_path\": \"An operative physically penetrates the delivery dock or rear entrance using covert entry techniques. Because camera feeds are not actively monitored in real time and are only reviewed after an incident is formally flagged, unauthorized physical intrusions and hardware tampering remain unnoticed.\",\n    \"evidence_quote\": \"Cameras cover the building entrances and delivery dock, with recordings reviewed when an incident is reported.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Initial Corporate Compromise via Third-Party Cloud SSO Provider\",\n    \"component\": \"Identity and Access Management / Cloud SSO\",\n    \"attack_path\": \"An OC5 adversary targets the commercial identity provider hosting Halden's single sign-on infrastructure. By compromising the vendor's cloud environment, the adversary harvests session tokens and credentials for corporate personnel, establishing an initial entry point to pivot toward internal operations and directory synchronization services.\",\n    \"evidence_quote\": \"For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.\",\n    \"severity\": \"High\"\n  }\n]"
+}

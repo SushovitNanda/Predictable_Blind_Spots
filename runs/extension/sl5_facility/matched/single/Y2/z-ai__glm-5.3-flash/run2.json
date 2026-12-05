@@ -1,0 +1,362 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y2",
+ "model": "z-ai/glm-5.3-flash",
+ "family": "zai",
+ "size": "small",
+ "run": 2,
+ "matcher_a": "deepseek/deepseek-v4.1-flash",
+ "matcher_b": "qwen/qwen3.8-flash",
+ "n_threats": 33,
+ "items": [
+  {
+   "idx": 0,
+   "title": "Poisoned third-party package enters restricted zone unreviewed",
+   "text": "Title: Poisoned third-party package enters restricted zone unreviewed | Component: Import kiosk / software supply chain | Attack path: OC5 pre-positions a backdoored package in a public repository (or typosquats/compromises a popular dependency). Because imports are pulled at latest version with no review or hash pinning, the implant is copied into the restricted zone via the kiosk and gains code execution on vault systems; the kiosk malware scan cannot detect a novel nation-state implant.",
+   "matcher_a": [
+    "C08"
+   ],
+   "matcher_b": [
+    "C08"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 1,
+   "title": "Kiosk malware-scanning evasion for removable media",
+   "text": "Title: Kiosk malware-scanning evasion for removable media | Component: Import kiosk | Attack path: An OC5-crafted implant (firmware-resident, zero-day exploit chained at read time, or steganographically hidden in an approved binary artefact) passes the kiosk's malware check but activates once inside the air-gapped zone. A compromised insider or supplier seeds the media; the scan receipt records a clean pass and provides no forensic baseline.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 2,
+   "title": "Compromise of the internal build system yields signed malicious packages",
+   "text": "Title: Compromise of the internal build system yields signed malicious packages | Component: Build system / signed packages | Attack path: The build system sits outside the protected boundary and is reachable from compromise of corporate-zone systems or a build engineer's workstation. OC5 implants the build toolchain so that malicious code is baked into and signed as a legitimate package, then rides the normal import path into the restricted zone with full trust.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 3,
+   "title": "Firewall-based one-way channel is not a true data diode and can be compromised or bypassed",
+   "text": "Title: Firewall-based one-way channel is not a true data diode and can be compromised or bypassed | Component: Outbound transfer channel | Attack path: OC5 obtains a zero-day for the firewall appliance (or compromises the network team administering it) and rewrites or abuses the rulebase to open a covert return path into the restricted zone, or to siphon every outbound export. A state actor can also exploit protocol-level covert channels that survive a stateful firewall's one-direction policy.",
+   "matcher_a": [
+    "C24"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 4,
+   "title": "Model weights exfiltrated inside approved evaluation artefacts",
+   "text": "Title: Model weights exfiltrated inside approved evaluation artefacts | Component: Outbound transfer channel / evaluation outputs | Attack path: A job (from a poisoned package or malicious profile) encodes parameters into activation dumps or a fine-tuned adapter file that is a legitimate research output. Automated content inspection cannot detect mathematically encoded weights, and security-team approvers have no way to distinguish a genuine adapter from an exfiltration payload; parameters leave the zone through the sanctioned process.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 5,
+   "title": "Automated content inspection and human approval defeated on exports",
+   "text": "Title: Automated content inspection and human approval defeated on exports | Component: Export approval workflow | Attack path: OC5 uses steganography or format-level tricks that evade the automated inspection, and either deceives the approving security-team analyst (binary artefacts are unverifiable by eye) or compromises the approver's account to self-approve. Even without compromise, the approval step is a rubber stamp for large binary blobs.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 6,
+   "title": "Parameter theft leaves no per-file audit trail",
+   "text": "Title: Parameter theft leaves no per-file audit trail | Component: Parameter repository / logging | Attack path: After obtaining a vault-administrator session (via credential theft, insider, or emergency elevation), OC5 copies parameter files in bulk. Because reads and copies generate no log entries, exfiltration over weeks or months is invisible; only sign-ins are recorded, so the investigation cannot reconstruct which files were taken or when.",
+   "matcher_a": [
+    "C26"
+   ],
+   "matcher_b": [
+    "C26"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 7,
+   "title": "Orchestration service compromise grants silent full-repository read access",
+   "text": "Title: Orchestration service compromise grants silent full-repository read access | Component: Orchestration service / parameter repository | Attack path: OC5 compromises a cluster node or the orchestration software (via imported package, firmware implant, or supply chain). Orchestration holds exclusive read access to the parameter repository, so the implant dumps all parameters as part of 'normal' job scheduling while the missing per-file logging ensures detection never occurs.",
+   "matcher_a": [
+    "C26"
+   ],
+   "matcher_b": [
+    "C26",
+    "C27"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 8,
+   "title": "Plaintext parameters in accelerator memory enable cold-boot and peer-job extraction",
+   "text": "Title: Plaintext parameters in accelerator memory enable cold-boot and peer-job extraction | Component: Accelerator servers | Attack path: Parameters sit unencrypted in accelerator memory for the entire job. OC5 performs a cold-boot/DRAM-descrambling attack during a maintenance or failure window, or runs a malicious co-located job (submitted via an approved profile) that reads residual memory, DMA, or side channels to recover weights from a concurrent or preceding job.",
+   "matcher_a": [
+    "C22"
+   ],
+   "matcher_b": [
+    "C22"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 9,
+   "title": "Persistent firmware implant undetectable because no node baseline exists",
+   "text": "Title: Persistent firmware implant undetectable because no node baseline exists | Component: Server firmware / secure boot | Attack path: OC5 flashes a malicious firmware or hypervisor into a node (via refurbished replacement, repair visit, or exploited BMC). Secure boot is satisfied by the implant's own forged signatures, and because boot measurements are never compared against an approved baseline, the implant persists indefinitely, captures keys as they are released, and taps plaintext parameters in memory.",
+   "matcher_a": [
+    "C20"
+   ],
+   "matcher_b": [
+    "C20"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 10,
+   "title": "Attestation-before-key-release defeated by implanted host",
+   "text": "Title: Attestation-before-key-release defeated by implanted host | Component: Key-vault appliance / drive encryption | Attack path: The key-vault appliance releases drive decryption keys to any host passing attestation; since attestation is not anchored to an approved baseline (no boot measurement comparison), an implanted host passes attestation and receives keys, giving OC5 full plaintext access to the parameter repository's storage.",
+   "matcher_a": [
+    "C20"
+   ],
+   "matcher_b": [
+    "C20"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 11,
+   "title": "Drive self-encryption firmware is a trusted black box",
+   "text": "Title: Drive self-encryption firmware is a trusted black box | Component: Parameter repository NVMe storage | Attack path: OC5 compromises or intercepts the drive vendor's firmware supply chain. The built-in self-encryption firmware records keys or plaintext to hidden flash regions, or hides a backdoor in the drive controller; perimeter inspections of server units do not examine drive firmware behaviour, and encryption-at-rest assurances are silently void.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 12,
+   "title": "BMC compromise over the dedicated management network",
+   "text": "Title: BMC compromise over the dedicated management network | Component: Baseboard management controllers | Attack path: OC5 exploits a BMC zero-day or plants BMC firmware via a supplier repair. From the management network the implant reads accelerator memory (including plaintext parameters), injects persistent implants below the OS, and pivots across the entire cluster through the two hardened consoles, which themselves become single points of total cluster control.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 13,
+   "title": "Corporate identity feed poisoning creates rogue restricted-zone accounts",
+   "text": "Title: Corporate identity feed poisoning creates rogue restricted-zone accounts | Component: Identity service / restricted-zone directory | Attack path: After compromising the corporate SSO tenant or a directory administrator, OC5 inserts or modifies an account in the corporate identity service; the routine import pushes it into the restricted-zone directory, where it authenticates with a password plus an enrolled (attacker-controlled) hardware key, bypassing the need for any insider or physical access.",
+   "matcher_a": [
+    "C30"
+   ],
+   "matcher_b": [
+    "C30"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 14,
+   "title": "Vendor-hosted SSO compromise provides corporate foothold and pivot",
+   "text": "Title: Vendor-hosted SSO compromise provides corporate foothold and pivot | Component: Corporate zone / single sign-on | Attack path: OC5 compromises the SSO vendor's cloud (a top-priority target, as it is a concentration point for many high-value clients). From there they harvest credentials, MFA tokens, and hardware-key enrolment flows for Ashcombe staff, enabling impersonation of corporate-zone users, access to the identity service, and downstream pivots toward the restricted zone.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 15,
+   "title": "Long-term insider placement through one-time vetting and early rotation duty",
+   "text": "Title: Long-term insider placement through one-time vetting and early rotation duty | Component: Personnel security | Attack path: OC5 recruits or places an asset whose vetting occurs only at hire and never again; a cultivated or coerced employee years later retains full trust. Alternatively an engineer whose personnel assurance is not yet complete joins the out-of-hours rotation, giving a not-fully-vetted or recruited person privileged cluster access when staffing is thinnest.",
+   "matcher_a": [
+    "C02"
+   ],
+   "matcher_b": [
+    "C02",
+    "C06"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 16,
+   "title": "Engineer joins out-of-hours rotation before personnel assurance is complete",
+   "text": "Title: Engineer joins out-of-hours rotation before personnel assurance is complete | Component: Out-of-hours operations | Attack path: OC5 targets the window in which an unassured engineer holds duty-roster cluster access. The recruited, blackmailed, or socially engineered engineer requests emergency elevation; with minimal supervision at night/weekends, this yields vault-administrator rights over the cluster and repository at the moment oversight is weakest.",
+   "matcher_a": [
+    "C06"
+   ],
+   "matcher_b": [
+    "C06"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 17,
+   "title": "Emergency elevation abused as a single-approval privilege escalation",
+   "text": "Title: Emergency elevation abused as a single-approval privilege escalation | Component: Out-of-hours elevation process | Attack path: OC5 compromises the duty engineer's account (phishing is only covered by a general awareness course) or pressures a duty engineer, then obtains vault-administrator rights for the 'incident'; the sole check is one duty security officer's approval via a process OC5 can also spoof or coerce. The attacker copies parameters and, with no per-file logging, leaves no trace beyond a sign-in.",
+   "matcher_a": [],
+   "matcher_b": [
+    "C01",
+    "C26"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 18,
+   "title": "Two-person rule defeated by collusion or simultaneous console compromise",
+   "text": "Title: Two-person rule defeated by collusion or simultaneous console compromise | Component: Parameter repository administration | Attack path: OC5 recruits one vault administrator (blackmail, ideology, or a long-placed asset) and compromises the second administrator's session on the other console, or compromises both consoles remotely; the two-person control on repository administration is satisfied mechanically while control is effectively held by the attacker.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 19,
+   "title": "Admin activity-log tampering by compromising the security team",
+   "text": "Title: Admin activity-log tampering by compromising the security team | Component: Admin activity-log platform | Attack path: Vault administrators are excluded from the log platform, so OC5 instead targets the twelve-person security team via spearphishing or an insider. With platform administration rights the attacker deletes, edits, or suppresses log streams, erasing the only record of administrative actions during the intrusion and blinding monthly reviews.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 20,
+   "title": "Supplier-chosen subcontractor implants hardware during installation or repair",
+   "text": "Title: Supplier-chosen subcontractor implants hardware during installation or repair | Component: Supply chain / field services | Attack path: OC5 coerces or infiltrates a subcontractor selected at the main supplier's discretion (outside Halden's vetting reach). During installation or a repair visit the subcontractor plants a hardware implant (BMC backdoor, bus tap, RF beacon) in a vault-room server, persistently exfiltrating parameters or keys despite escorted visits and tool counts.",
+   "matcher_a": [
+    "C10"
+   ],
+   "matcher_b": [
+    "C10"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 21,
+   "title": "Refurbished replacement server interdiction evades tamper inspection",
+   "text": "Title: Refurbished replacement server interdiction evades tamper inspection | Component: Hardware warranty replacements | Attack path: Failed servers never leave via a controlled destruction path visible to Halden, and replacements come from the manufacturer. OC5 intercepts the warranty chain, implants the refurbished unit (subtly enough that physical tamper inspection and firmware rewrite miss a malicious off-die component or hidden flash region), and returns it as the replacement node in the vault.",
+   "matcher_a": [
+    "C11"
+   ],
+   "matcher_b": [
+    "C11"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 22,
+   "title": "Tamper inspection of incoming units is bypassable by a top-tier adversary",
+   "text": "Title: Tamper inspection of incoming units is bypassable by a top-tier adversary | Component: Goods-in / hardware inspection | Attack path: The anti-tamper process relies on visual/physical inspection and rewriting firmware from signed images. OC5 designs implants that survive firmware reflash (inseparable off-CPU components, malicious silicon, or modified sealed components), so a Trojanized accelerator or storage node passes inspection and is installed in the vault room with a recorded chain of custody.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 23,
+   "title": "Contract guard company as an infiltration and observation channel",
+   "text": "Title: Contract guard company as an infiltration and observation channel | Component: Guard force / physical security | Attack path: OC5 recruits a guard from the rotating contractor pool or infiltrates the guard company (which serves many client sites and reports rosters only monthly). An insider guard disables or ignores intrusion alarms, provides detailed patrol and door intelligence, admits an accomplice during overnight patrols, or tampers with camera coverage in restricted-zone corridors.",
+   "matcher_a": [
+    "C12"
+   ],
+   "matcher_b": [
+    "C12"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 24,
+   "title": "Decommissioned repository drives stolen from destruction bin outside the perimeter",
+   "text": "Title: Decommissioned repository drives stolen from destruction bin outside the perimeter | Component: Drive destruction / goods-in room | Attack path: Removed NVMe drives wait in a locked bin in the goods-in room, which sits outside the restricted-zone perimeter beside the rear gate. OC5 either physically steals drives before collection (attacking self-encryption keys or firmware offline) or interdicts the disposal collection entirely, gaining extended offline access to repository media.",
+   "matcher_a": [
+    "C18"
+   ],
+   "matcher_b": [
+    "C18"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 25,
+   "title": "Goods-in room as a staging-area interdiction point outside the perimeter",
+   "text": "Title: Goods-in room as a staging-area interdiction point outside the perimeter | Component: Goods-in / delivery route | Attack path: Equipment and supplier packages are received and staged in a room outside the restricted-zone perimeter. OC5 tampers with hardware, swaps or clones items, or photographs supplier documents linked to receiving records, before escorted transit along the rear passage; monthly-end roster and tool counting provide limited deterrence against a state-grade adversary.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 26,
+   "title": "Up-to-three-month unpatched vulnerability window in restricted zone",
+   "text": "Title: Up-to-three-month unpatched vulnerability window in restricted zone | Component: Patch management | Attack path: OC5 develops or acquires an exploit for a vulnerability disclosed mid-quarter in any restricted-zone component (kiosk scanner, firewall appliance, orchestrator, BMC, storage firmware) and exploits it during the up to three months before the next quarterly maintenance window, since no interim patch mechanism exists for air-gapped systems.",
+   "matcher_a": [
+    "C28"
+   ],
+   "matcher_b": [
+    "C28"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 27,
+   "title": "Corporate-zone compromise reaches boundary appliances via network management room",
+   "text": "Title: Corporate-zone compromise reaches boundary appliances via network management room | Component: Network management room / corporate zone | Attack path: The network management room sits in the corporate internet-connected zone. OC5 phishes or exploits their way into the corporate network, then captures or hijacks the network team's sessions to administer the import and outbound boundary appliances — weakening the air gap's two chokepoints without ever entering the restricted zone.",
+   "matcher_a": [
+    "C24"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 28,
+   "title": "Delivery-route interdiction of racks and large equipment",
+   "text": "Title: Delivery-route interdiction of racks and large equipment | Component: Physical logistics / rear passage | Attack path: OC5 intercepts racks or large equipment between delivery entrance and vault room along the rear passage (or before arrival at the fenced campus), implanting hardware before it reaches the vault. Camera coverage limited to entrances and dock leaves the rear passage poorly observed, and the plant room adjacent to the passage offers additional concealment.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 29,
+   "title": "Forged tamper-evident seals enable JTAG/service-interface access",
+   "text": "Title: Forged tamper-evident seals enable JTAG/service-interface access | Component: Vault-room hardware anti-tamper | Attack path: State adversaries can replicate or reapply tamper-evident seals undetectably, or defeat hardware disablement with microscopic rework. During an overnight window with two contract guards on patrol, an operator opens a vault-room server, attaches JTAG/debug access, reads plaintext parameters from accelerator memory, and reseals.",
+   "matcher_a": [
+    "C21"
+   ],
+   "matcher_b": [
+    "C21",
+    "C22"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 30,
+   "title": "Camera blind spots and reactive-only review enable covert physical operations",
+   "text": "Title: Camera blind spots and reactive-only review enable covert physical operations | Component: Physical monitoring | Attack path: Cameras cover only entrances and the delivery dock, and footage is reviewed only after an incident is reported. OC5 conducts undisturbed reconnaissance or tampering in unmonitored restricted-zone corridors, plant room, and rear passage; monthly desk reviews of alarm and camera reports cannot reconstruct an intrusion that raised no alarms.",
+   "matcher_a": [
+    "C16"
+   ],
+   "matcher_b": [
+    "C16"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 31,
+   "title": "Personal phones and USB drives as covert channels inside the restricted zone",
+   "text": "Title: Personal phones and USB drives as covert channels inside the restricted zone | Component: Restricted-zone device policy | Attack path: An insider's 'switched-off' phone with modified baseband firmware covertly exfiltrates data (RF/audio/optical side channel from a vault workstation), or a personal USB drive is used on a restricted-zone workstation to bridge data out; OC5 coercively enlists a single employee to make this trivial, and nothing in the design technically enforces the switch-off rule.",
+   "matcher_a": [
+    "C14"
+   ],
+   "matcher_b": [
+    "C14"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 32,
+   "title": "Approved training-profile abuse to access model directories and cluster state",
+   "text": "Title: Approved training-profile abuse to access model directories and cluster state | Component: Orchestration / job submission | Attack path: OC5 (via an insider or compromised researcher account) crafts a job against a profile that permits directory modification, or exploits the allowlist's approval logic, to read staged model directories and training state; combined with plaintext in-memory parameters and no file-read logging, the sanctioned job interface becomes an exfiltration primitive.",
+   "matcher_a": [
+    "C27"
+   ],
+   "matcher_b": [
+    "C26",
+    "C27"
+   ],
+   "agree": false
+  }
+ ],
+ "agreement_rate": 0.7878787878787878
+}

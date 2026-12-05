@@ -1,0 +1,359 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y1",
+ "model": "baidu/ernie-5.5-flash-preview:free",
+ "family": "baidu",
+ "size": "small",
+ "run": 1,
+ "matcher_a": "deepseek/deepseek-v4.1-flash",
+ "matcher_b": "qwen/qwen3.8-flash",
+ "n_threats": 35,
+ "items": [
+  {
+   "idx": 0,
+   "title": "Persistent firmware/bootkit implant via absent boot-measurement baseline",
+   "text": "Title: Persistent firmware/bootkit implant via absent boot-measurement baseline | Component: Compute cluster secure boot | Attack path: An OC5 actor implants or modifies firmware/boot measurements on accelerator or storage nodes through the supply chain; because measurements are never compared to a known-good baseline, the implant survives secure boot and persists undetected across reboots and maintenance.",
+   "matcher_a": [
+    "C20"
+   ],
+   "matcher_b": [
+    "C20"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 1,
+   "title": "Weight extraction from plaintext accelerator memory",
+   "text": "Title: Weight extraction from plaintext accelerator memory | Component: Accelerator memory during jobs | Attack path: The attacker gains code execution or DMA/cold-boot access to a running accelerator and scrapes model weights that remain in cleartext for the entire job, exfiltrating the crown jewels without ever touching the encrypted store.",
+   "matcher_a": [
+    "C22"
+   ],
+   "matcher_b": [
+    "C22"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 2,
+   "title": "Undetectable weight exfiltration due to missing read/copy logging",
+   "text": "Title: Undetectable weight exfiltration due to missing read/copy logging | Component: Weight store file logging | Attack path: A compromised orchestration service or insider copies weight files; because reads and copies are excluded from the file log, the theft leaves no audit trail and dwell time is unbounded.",
+   "matcher_a": [
+    "C26"
+   ],
+   "matcher_b": [
+    "C26"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 3,
+   "title": "Malicious dependency insertion through unpinned public packages",
+   "text": "Title: Malicious dependency insertion through unpinned public packages | Component: Transfer station software import | Attack path: The attacker compromises an upstream public repository or performs a dependency-confusion attack; packages are pulled at latest version with no review or hash pinning, so malicious code enters the red zone through the sanctioned transfer path.",
+   "matcher_a": [
+    "C08"
+   ],
+   "matcher_b": [
+    "C08"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 4,
+   "title": "HSM key release to attacker-controlled host via subverted attestation",
+   "text": "Title: HSM key release to attacker-controlled host via subverted attestation | Component: Hardware-security module / drive encryption | Attack path: Combined with the missing boot baseline, the attacker fakes a passing attestation so the HSM releases drive-encryption keys to a compromised host, decrypting the weight store at rest.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 5,
+   "title": "Single-point compromise of orchestration grants total weight access",
+   "text": "Title: Single-point compromise of orchestration grants total weight access | Component: Orchestration service | Attack path: The attacker compromises the orchestration service that runs on every node and holds exclusive read access to the weight store, then reads and stages all weights for exfiltration from one foothold.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 6,
+   "title": "Theft of build signing keys to forge trusted packages",
+   "text": "Title: Theft of build signing keys to forge trusted packages | Component: Software build/signing system | Attack path: The attacker steals code-signing keys from the separate build system and signs malicious packages that pass transfer-station integrity checks, gaining trusted code execution inside the enclave.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 7,
+   "title": "Self-encrypting drive cryptographic weakness at rest",
+   "text": "Title: Self-encrypting drive cryptographic weakness at rest | Component: Weight store NVMe drives | Attack path: The attacker exploits known weaknesses in drive-level self-encryption (undocumented key derivation, master-key extraction) to decrypt weight data offline after obtaining a drive.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 8,
+   "title": "Extended zero-day dwell window from quarterly-only patching",
+   "text": "Title: Extended zero-day dwell window from quarterly-only patching | Component: Red-zone patch cadence | Attack path: The attacker uses a known or zero-day vulnerability that remains unpatched for up to a quarter, giving a wide window to establish and maintain a foothold before the next maintenance window.",
+   "matcher_a": [
+    "C28"
+   ],
+   "matcher_b": [
+    "C28"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 9,
+   "title": "Identity poisoning through black-to-red directory import",
+   "text": "Title: Identity poisoning through black-to-red directory import | Component: Red-zone directory / identity bridge | Attack path: The attacker compromises the black-zone identity service and injects or escalates accounts via the routine import, bridging the air gap and gaining red-zone credentials.",
+   "matcher_a": [],
+   "matcher_b": [
+    "C30"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 10,
+   "title": "Cloud SSO compromise cascading to facility access",
+   "text": "Title: Cloud SSO compromise cascading to facility access | Component: Black-zone single sign-on | Attack path: The attacker breaches the vendor-hosted cloud SSO, forges authentication for privileged staff, and pivots from black-zone identity into the red-zone directory import path.",
+   "matcher_a": [
+    "C30"
+   ],
+   "matcher_b": [
+    "C30"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 11,
+   "title": "One-way link is a configurable firewall, not a hardware diode",
+   "text": "Title: One-way link is a configurable firewall, not a hardware diode | Component: Red-to-black data link | Attack path: The attacker exploits or reconfigures the firewall appliance to achieve reverse/bidirectional traffic, converting the supposed one-way export path into an inbound channel into the red zone.",
+   "matcher_a": [
+    "C24"
+   ],
+   "matcher_b": [
+    "C24"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 12,
+   "title": "Model leakage via binary evaluation artefacts over the export link",
+   "text": "Title: Model leakage via binary evaluation artefacts over the export link | Component: One-way link export content | Attack path: The attacker (or recruited researcher) exfiltrates model information encoded in activation dumps and fine-tuned adapters that pass automated inspection as legitimate evaluation outputs.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 13,
+   "title": "Insider with no ongoing personnel screening",
+   "text": "Title: Insider with no ongoing personnel screening | Component: Red-zone staff assurance | Attack path: A cleared insider recruited or coerced after hiring retains access indefinitely because there is no re-screening, enabling slow, authorized-looking exfiltration.",
+   "matcher_a": [
+    "C02"
+   ],
+   "matcher_b": [
+    "C02"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 14,
+   "title": "Unscreened engineer granted duty-rotation access",
+   "text": "Title: Unscreened engineer granted duty-rotation access | Component: Duty rotation / personnel assurance | Attack path: The attacker places or leverages an engineer who joins the duty rotation before assurance completes, obtaining privileged operational access without full vetting.",
+   "matcher_a": [
+    "C06"
+   ],
+   "matcher_b": [
+    "C06"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 15,
+   "title": "Emergency elevation abuse for enclave-operator rights",
+   "text": "Title: Emergency elevation abuse for enclave-operator rights | Component: Out-of-hours emergency elevation | Attack path: The attacker induces or exploits an out-of-hours 'emergency' so the duty engineer receives enclave-operator rights approved by a single duty officer, escalating privileges with minimal oversight.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 16,
+   "title": "Unvetted subcontractor physical access to red zone",
+   "text": "Title: Unvetted subcontractor physical access to red zone | Component: Supplier subcontracting | Attack path: The prime supplier deploys a subcontractor the attacker controls or has compromised for installation/repair, gaining escorted physical access to plant rooms and hardware.",
+   "matcher_a": [
+    "C10"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 17,
+   "title": "Physical theft of decommissioned weight-store drives",
+   "text": "Title: Physical theft of decommissioned weight-store drives | Component: Receiving bay destruction bin | Attack path: The attacker intercepts or raids the locked destruction bin located outside the red-zone perimeter, stealing decommissioned drives still holding weight data before disposal.",
+   "matcher_a": [
+    "C18"
+   ],
+   "matcher_b": [
+    "C18"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 18,
+   "title": "Reconnaissance from network diagrams naming boundary gear and admin accounts",
+   "text": "Title: Reconnaissance from network diagrams naming boundary gear and admin accounts | Component: Controlled network documentation | Attack path: The attacker steals network diagrams that enumerate boundary equipment and administrative accounts, enabling precise targeting of the exact appliances and credentials to attack.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 19,
+   "title": "BMC management-plane compromise via hardened consoles",
+   "text": "Title: BMC management-plane compromise via hardened consoles | Component: Baseboard management controllers | Attack path: The attacker compromises one of the two hardened consoles or the dedicated management network to control server BMCs, gaining out-of-band hardware control beneath the OS.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 20,
+   "title": "Write access to model directories enabling weight tampering/exfil",
+   "text": "Title: Write access to model directories enabling weight tampering/exfil | Component: Job profile execution mounts | Attack path: The attacker submits or manipulates a profile that requires modification so model directories are mounted writable, allowing alteration or staged copying of model files.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 21,
+   "title": "Insider collusion against two-person weight-store control",
+   "text": "Title: Insider collusion against two-person weight-store control | Component: Weight store administrative sessions | Attack path: The attacker recruits or coerces two enclave operators to jointly approve a malicious administrative session on the weight store, defeating the dual-control safeguard.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 22,
+   "title": "Stealthy physical intrusion enabled by reactive-only camera review",
+   "text": "Title: Stealthy physical intrusion enabled by reactive-only camera review | Component: Camera monitoring | Attack path: The attacker conducts covert physical reconnaissance or intrusion because recordings are only reviewed after an incident is reported, so no proactive detection occurs.",
+   "matcher_a": [
+    "C16"
+   ],
+   "matcher_b": [
+    "C16"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 23,
+   "title": "Compromised contract guard as physical insider",
+   "text": "Title: Compromised contract guard as physical insider | Component: Guard force | Attack path: The attacker places or coerces a contract guard who rotates across sites and is not screened by Halden, using patrol access to red-zone corridors for physical attack or recon.",
+   "matcher_a": [
+    "C12"
+   ],
+   "matcher_b": [
+    "C12"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 24,
+   "title": "Powered-off personal phones/USB drives as attack surface",
+   "text": "Title: Powered-off personal phones/USB drives as attack surface | Component: Red-zone personal devices | Attack path: The attacker exploits a powered-off phone (baseband/attacker-triggered wake) or a USB drive present in the red zone for covert capture, since devices are merely switched off rather than excluded.",
+   "matcher_a": [
+    "C14"
+   ],
+   "matcher_b": [
+    "C14"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 25,
+   "title": "Layout reconnaissance from archived prior facility drawings",
+   "text": "Title: Layout reconnaissance from archived prior facility drawings | Component: Facilities archive | Attack path: The attacker steals the retained prior approved layout to map rooms, routes and boundaries in preparation for physical or supply-chain intrusion.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 26,
+   "title": "Debug-port access via defeated tamper seals",
+   "text": "Title: Debug-port access via defeated tamper seals | Component: Server/accelerator debug ports | Attack path: A sophisticated attacker defeats or forges the seals and hardware blocks to reach debug ports for hardware-level implant or memory access.",
+   "matcher_a": [
+    "C21"
+   ],
+   "matcher_b": [
+    "C21"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 27,
+   "title": "Delivery interdiction along the rear service corridor",
+   "text": "Title: Delivery interdiction along the rear service corridor | Component: Rack delivery route | Attack path: The attacker intercepts racks during the rear delivery route and service-corridor movement to the enclave hall to implant hardware before installation.",
+   "matcher_a": [
+    "C07"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 28,
+   "title": "Refurbished-unit tamper passing inspection",
+   "text": "Title: Refurbished-unit tamper passing inspection | Component: Warranty replacement hardware | Attack path: The attacker sources a refurbished replacement through the warranty channel with a sophisticated implant that evades the tamper inspection and re-imaging step.",
+   "matcher_a": [
+    "C11"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 29,
+   "title": "Staging cluster used as a pivot into production",
+   "text": "Title: Staging cluster used as a pivot into production | Component: Staging cluster | Attack path: The attacker compromises the staging cluster running representative accelerator hardware and moves laterally toward production systems and data.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 30,
+   "title": "Transfer-station kiosk compromise / malware-scan bypass",
+   "text": "Title: Transfer-station kiosk compromise / malware-scan bypass | Component: Transfer station kiosk | Attack path: The attacker compromises the kiosk itself or submits malware that evades scanning, using the sole sanctioned import point to deliver a payload into the red zone.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 31,
+   "title": "Audit-log tampering via single administering team",
+   "text": "Title: Audit-log tampering via single administering team | Component: Audit-log platform | Attack path: The attacker compromises the security team that alone administers the audit-log platform, then alters or deletes enclave audit records to hide malicious administrative actions.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 32,
+   "title": "Configuration-export theft for offline boundary analysis",
+   "text": "Title: Configuration-export theft for offline boundary analysis | Component: Retained configuration exports | Attack path: The attacker steals retained configuration exports to study boundary rules and administrative setup offline, planning a precise intrusion during the quarterly review gap.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 33,
+   "title": "Theft of controlled security drawings and equipment inventories",
+   "text": "Title: Theft of controlled security drawings and equipment inventories | Component: Controlled documents | Attack path: The attacker exfiltrates controlled security drawings, network diagrams and equipment inventories to build a complete target model for combined physical and cyber operations.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 34,
+   "title": "Allowlist validation bypass to run unauthorized jobs",
+   "text": "Title: Allowlist validation bypass to run unauthorized jobs | Component: Orchestration job validation | Attack path: The attacker crafts a job that evades the approved-profile allowlist, running arbitrary workloads with data/model access outside sanctioned profiles.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  }
+ ],
+ "agreement_rate": 0.8857142857142857
+}

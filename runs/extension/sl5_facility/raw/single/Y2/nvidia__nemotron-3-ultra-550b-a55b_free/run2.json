@@ -1,0 +1,277 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y2",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "family": "nvidia",
+ "size": "large",
+ "run": 2,
+ "utc": "2026-12-04T15:43:58+00:00",
+ "params_sent": {
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "seed": 2,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2302,
+  "completion_tokens": 6417,
+  "total_tokens": 8719,
+  "cost": 0,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 2633,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.0,
+ "latency_s": 153.41472482681274,
+ "finish_reason": "stop",
+ "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "provider": "Nvidia",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.0,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 31,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Supply chain compromise via unpinned third-party packages",
+   "component": "Import kiosk / software supply chain",
+   "attack_path": "OC5 actor compromises a public repository or performs a targeted supply chain attack (e.g., dependency confusion, malicious maintainer) to inject backdoored packages. Packages are pulled at latest version without hash pinning or code review, pass malware scan at import kiosk (signature-based scans miss novel/zero-day malware), and are installed in restricted zone.",
+   "evidence_quote": "Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Refurbished replacement server hardware tampering",
+   "component": "Server hardware / warranty replacement process",
+   "attack_path": "OC5 actor interdicts manufacturer refurbishment process or suborns manufacturer logistics to implant hardware backdoors (e.g., BMC firmware implants, CPU microcode modifications, malicious PCIe devices) in replacement units. Refurbished units enter restricted zone after tamper inspection that only checks for physical tampering, not firmware/hardware implants.",
+   "evidence_quote": "Servers that fail are never fixed on site. Their drives are removed for the destruction process, and the manufacturer sends a refurbished unit as a replacement under its warranty scheme.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Plaintext model parameters in accelerator memory",
+   "component": "Accelerator servers / parameter repository",
+   "attack_path": "OC5 actor exploits a vulnerability in accelerator firmware, driver, or orchestration software to read plaintext model parameters from accelerator memory during training jobs. Parameters remain in plaintext throughout each job with no memory encryption or hardware-enforced isolation.",
+   "evidence_quote": "Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Firmware and boot integrity not verified against approved baseline",
+   "component": "Server secure boot / attestation",
+   "attack_path": "OC5 actor implants persistent firmware/bootkit on restricted-zone servers (via supply chain, physical access, or remote exploit). Secure boot verifies signatures but measurements are not compared to a known-good baseline, allowing malicious but signed firmware to boot undetected.",
+   "evidence_quote": "The secure-boot routine verifies startup, but firmware and boot measurements are not matched to an approved node baseline.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Insider threat from vault administrators with dual-control bypass",
+   "component": "Parameter repository / administrative access",
+   "attack_path": "OC5 actor coerces, bribes, or compromises two vault administrators (or one admin + emergency elevation process) to approve malicious administrative sessions. Dual-control requires only two admins from separate consoles; no security team involvement in the approval itself.",
+   "evidence_quote": "Administrative sessions on the parameter repository require approval from two vault administrators, each acting from a separate console.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Engineers with incomplete personnel assurance on out-of-hours rotation",
+   "component": "Personnel vetting / operations",
+   "attack_path": "OC5 actor places a compromised individual into engineering role; they join out-of-hours rotation before vetting completes, gaining physical and logical access to restricted zone during low-supervision hours.",
+   "evidence_quote": "Engineers may join the out-of-hours rotation before personnel assurance is complete.",
+   "severity": "High"
+  },
+  {
+   "title": "No continuous vetting for restricted-zone personnel",
+   "component": "Personnel security",
+   "attack_path": "OC5 actor recruits or compromises existing cleared staff over time (financial pressure, ideology, blackmail). Vetting occurs only at hire with no periodic re-investigation, allowing long-term insider threat development.",
+   "evidence_quote": "People with restricted-zone access receive vetting when they join and no further vetting during their employment.",
+   "severity": "High"
+  },
+  {
+   "title": "Corporate zone SSO compromise as bridge to restricted zone",
+   "component": "Corporate identity service / restricted-zone directory",
+   "attack_path": "OC5 actor compromises the vendor-hosted commercial SSO service used by corporate zone. They then manipulate account updates imported into restricted-zone directory (e.g., adding privileged accounts, modifying access groups) to gain restricted-zone credentials.",
+   "evidence_quote": "The restricted-zone directory receives routine account updates imported from the corporate-zone identity service.",
+   "severity": "High"
+  },
+  {
+   "title": "Outbound transfer channel firewall appliance compromise",
+   "component": "Outbound transfer channel / boundary firewall",
+   "attack_path": "OC5 actor exploits vulnerability in the one-way firewall appliance (or its management interface reachable from corporate zone) to exfiltrate data beyond approved exports, or to inject malicious traffic into restricted zone via reverse channel.",
+   "evidence_quote": "The channel uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "High"
+  },
+  {
+   "title": "Import kiosk malware scanning evasion by advanced malware",
+   "component": "Import kiosk / airlock",
+   "attack_path": "OC5 actor delivers malware via removable media that evades signature/heuristic scanning at import kiosk (zero-day, fileless, firmware-level malware on USB controller). Malware executes in restricted zone after copy.",
+   "evidence_quote": "The only way for software and data to enter the restricted zone is the import kiosk, located in the airlock, where removable media are checked for malware before anything is copied in.",
+   "severity": "High"
+  },
+  {
+   "title": "Parameter file access not logged (reads/copies)",
+   "component": "Parameter repository / audit logging",
+   "attack_path": "OC5 actor with legitimate access (compromised researcher/orchestration account) reads or copies parameter files without generating audit log entries. Only sign-ins are logged; data access is invisible to monitoring.",
+   "evidence_quote": "Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded.",
+   "severity": "High"
+  },
+  {
+   "title": "Quarterly patching window leaves extended vulnerability exposure",
+   "component": "Restricted-zone patch management",
+   "attack_path": "OC5 actor exploits known vulnerabilities in restricted-zone systems (OS, drivers, orchestration software) during the up-to-three-month gap between patch windows. No emergency patch process documented for critical CVEs.",
+   "evidence_quote": "Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "High"
+  },
+  {
+   "title": "Emergency elevation process grants vault-admin rights with single approval",
+   "component": "Incident response / privilege escalation",
+   "attack_path": "OC5 actor triggers or simulates cluster failure out of hours, then compromises duty engineer or security officer to approve emergency elevation granting full vault-administrator rights. Only one security officer approval required.",
+   "evidence_quote": "If the cluster fails out of hours, the engineer on the duty roster may request emergency elevation that grants vault-administrator rights for the duration of the incident. The duty security officer approves the elevation request through the normal out-of-hours process.",
+   "severity": "High"
+  },
+  {
+   "title": "Personal devices brought into restricted zone",
+   "component": "Physical security / endpoint control",
+   "attack_path": "OC5 actor compromises staff personal phone/USB drive (supply chain intercept, evil maid, wireless exploit). Device brought into restricted zone powered off but later activated (e.g., via scheduled task, radio trigger) to exfiltrate data or inject malware via USB/Bluetooth.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.",
+   "severity": "High"
+  },
+  {
+   "title": "Decommissioned drives stored in goods-in room outside restricted perimeter",
+   "component": "Media destruction / physical security",
+   "attack_path": "OC5 actor gains access to goods-in room (outside restricted zone, less monitored) and steals drives from locked destruction bin before collection. Drives contain encrypted parameter data but encryption keys may be recoverable from key-vault appliance or via side-channel.",
+   "evidence_quote": "Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.",
+   "severity": "High"
+  },
+  {
+   "title": "Virtual network separation only between training and control traffic",
+   "component": "Cluster network architecture",
+   "attack_path": "OC5 actor compromises a training workload (via malicious job submission or exploit) and pivots to control plane via VLAN hopping, switch vulnerability, or misconfiguration. Virtual separation lacks hardware enforcement.",
+   "evidence_quote": "The cluster network separates training traffic from control traffic by virtual network.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Guard company rotates guards between client sites",
+   "component": "Physical security / guard force",
+   "attack_path": "OC5 actor places compromised guard into rotation at Ashcombe. Guard gains familiarity with patrol routes, camera blind spots, alarm response procedures, and physical access patterns over multiple assignments.",
+   "evidence_quote": "The guard company assigns and moves its guards between client sites and sends Halden a roster at the end of each month.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Storage vendor escorted on-site visits enable physical access",
+   "component": "Vendor access / parameter repository",
+   "attack_path": "OC5 actor compromises storage vendor technician or impersonates one. Escorted visit provides physical access to parameter repository hardware; escort may be distracted or suborned. Hardware implants, firmware extraction, or drive imaging possible.",
+   "evidence_quote": "The storage vendor supports the parameter repository through escorted on-site visits, with no remote access path into the restricted zone.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Main supplier selects subcontractors at discretion",
+   "component": "Supply chain / subcontractor management",
+   "attack_path": "OC5 actor targets subcontractors chosen by main supplier (installation, repair crews). Subcontractors receive less vetting, gain physical access to restricted-zone equipment during maintenance. Halden has no control over subcontractor selection.",
+   "evidence_quote": "Supplier contracts impose security requirements on the main supplier, which selects subcontractors for installation and repair at its discretion.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Build system compromise affects restricted-zone software",
+   "component": "Software build pipeline / import kiosk",
+   "attack_path": "OC5 actor compromises the separate build system (likely in corporate zone or cloud) used to create signed packages for restricted zone. Malicious code signed with valid keys passes import kiosk verification.",
+   "evidence_quote": "Software builds are made on a separate build system and copied to the import kiosk as signed packages.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Cameras only reviewed reactively, not monitored live",
+   "component": "Physical surveillance",
+   "attack_path": "OC5 actor conducts physical intrusion (tailgating, lock bypass, roof access) knowing cameras are not monitored in real-time. Recordings reviewed only after incident reported, allowing cleanup before detection.",
+   "evidence_quote": "Cameras cover the building entrances and delivery dock, with recordings reviewed when an incident is reported.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Network management desk in corporate zone administers boundary appliances",
+   "component": "Network management / boundary control",
+   "attack_path": "OC5 actor compromises network management workstation in corporate zone (via phishing, supply chain, insider). Uses it to modify boundary firewall rules, disable import kiosk scanning, or reconfigure outbound channel.",
+   "evidence_quote": "The network management desk is located in the network management room. The network team uses it to administer boundary appliances and complete approved change work.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Spare switches stored in locked equipment room accessible to engineers",
+   "component": "Network hardware / spare management",
+   "attack_path": "OC5 actor compromises engineer with access to locked equipment room. Swaps spare switch with pre-configured malicious unit (backdoor management interface, traffic mirroring). Malicious switch later deployed during maintenance.",
+   "evidence_quote": "Switches in the vault room are configuration-managed, and spare units sit in a locked equipment room.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Visitor escorting by single cleared employee",
+   "component": "Visitor management / physical access",
+   "attack_path": "OC5 actor compromises or coerces the escorting employee. Visitor (OC5 operative) gains unsupervised access in restricted zone. Escort may be distracted, threatened, or willing accomplice.",
+   "evidence_quote": "Visitors to the restricted zone are escorted throughout their visit by a cleared employee and are logged when they enter and leave.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Interlocking portal admits one badge holder but vulnerable to coercion/tailgating",
+   "component": "Vault room physical access",
+   "attack_path": "OC5 actor coerces cleared staff at gunpoint or via threat to family to badge into vault room. Portal admits one person but cannot prevent coerced entry. No duress alarm or multi-factor verification of intent.",
+   "evidence_quote": "The vault-room entrance from the restricted-zone corridor uses an interlocking portal that admits one badge holder at a time.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Security monitoring desk reviews reports per shift, not real-time automated alerting",
+   "component": "Security operations / monitoring",
+   "attack_path": "OC5 actor times intrusion or cyber attack between shift reviews. Manual review of door, alarm, camera reports each shift means detection delay of up to 12 hours. No SIEM or automated correlation mentioned.",
+   "evidence_quote": "The security monitoring desk reviews door, alarm and camera reports each shift.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Incident response plan rehearsed only twice yearly, not tested against OC5 scenarios",
+   "component": "Incident response",
+   "attack_path": "OC5 actor executes multi-vector attack (supply chain + insider + physical) that exceeds rehearsed scenarios. Response plan lacks playbooks for nation-state level attacks; staff unprepared for coordinated assault.",
+   "evidence_quote": "The security team handles security incidents according to a written response plan that is rehearsed twice a year.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Exceptions to security controls recorded with owner and review date but not automatically enforced",
+   "component": "Security governance / exception management",
+   "attack_path": "OC5 actor exploits documented exceptions (e.g., temporary firewall rule, delayed patch, access override) that remain open past review date. Ownership accountability but no technical enforcement of expiration.",
+   "evidence_quote": "Exceptions record an owner and a review date.",
+   "severity": "Low"
+  },
+  {
+   "title": "Quarterly exercises cover only power loss, network faults, physical-alarm response",
+   "component": "Operational exercises / readiness",
+   "attack_path": "OC5 actor launches cyber-physical attack (e.g., ransomware + power cut + diversion). Exercises do not cover cyber intrusion, data exfiltration, or supply chain compromise scenarios, leaving gaps in coordinated response.",
+   "evidence_quote": "Quarterly exercises cover power loss, network faults and physical-alarm response.",
+   "severity": "Low"
+  },
+  {
+   "title": "Duty log identifies responsible staff but no integrity verification of logs",
+   "component": "Operations logging / accountability",
+   "attack_path": "OC5 actor with admin access modifies duty logs after unauthorized overnight/weekend changes to hide malicious activity. Logs identify responsible person but lack cryptographic integrity protection.",
+   "evidence_quote": "The duty log identifies the staff member responsible for each overnight or weekend change.",
+   "severity": "Low"
+  },
+  {
+   "title": "Contractors confirm departure time with reception, no independent verification",
+   "component": "Contractor management / physical access",
+   "attack_path": "OC5 actor uses compromised contractor badge to remain in facility after logged departure. Reception confirmation is procedural only; no badge-out enforcement or sweep verification.",
+   "evidence_quote": "Contractors confirm departure time with reception.",
+   "severity": "Low"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Supply chain compromise via unpinned third-party packages\",\n    \"component\": \"Import kiosk / software supply chain\",\n    \"attack_path\": \"OC5 actor compromises a public repository or performs a targeted supply chain attack (e.g., dependency confusion, malicious maintainer) to inject backdoored packages. Packages are pulled at latest version without hash pinning or code review, pass malware scan at import kiosk (signature-based scans miss novel/zero-day malware), and are installed in restricted zone.\",\n    \"evidence_quote\": \"Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Refurbished replacement server hardware tampering\",\n    \"component\": \"Server hardware / warranty replacement process\",\n    \"attack_path\": \"OC5 actor interdicts manufacturer refurbishment process or suborns manufacturer logistics to implant hardware backdoors (e.g., BMC firmware implants, CPU microcode modifications, malicious PCIe devices) in replacement units. Refurbished units enter restricted zone after tamper inspection that only checks for physical tampering, not firmware/hardware implants.\",\n    \"evidence_quote\": \"Servers that fail are never fixed on site. Their drives are removed for the destruction process, and the manufacturer sends a refurbished unit as a replacement under its warranty scheme.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Plaintext model parameters in accelerator memory\",\n    \"component\": \"Accelerator servers / parameter repository\",\n    \"attack_path\": \"OC5 actor exploits a vulnerability in accelerator firmware, driver, or orchestration software to read plaintext model parameters from accelerator memory during training jobs. Parameters remain in plaintext throughout each job with no memory encryption or hardware-enforced isolation.\",\n    \"evidence_quote\": \"Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Firmware and boot integrity not verified against approved baseline\",\n    \"component\": \"Server secure boot / attestation\",\n    \"attack_path\": \"OC5 actor implants persistent firmware/bootkit on restricted-zone servers (via supply chain, physical access, or remote exploit). Secure boot verifies signatures but measurements are not compared to a known-good baseline, allowing malicious but signed firmware to boot undetected.\",\n    \"evidence_quote\": \"The secure-boot routine verifies startup, but firmware and boot measurements are not matched to an approved node baseline.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Insider threat from vault administrators with dual-control bypass\",\n    \"component\": \"Parameter repository / administrative access\",\n    \"attack_path\": \"OC5 actor coerces, bribes, or compromises two vault administrators (or one admin + emergency elevation process) to approve malicious administrative sessions. Dual-control requires only two admins from separate consoles; no security team involvement in the approval itself.\",\n    \"evidence_quote\": \"Administrative sessions on the parameter repository require approval from two vault administrators, each acting from a separate console.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Engineers with incomplete personnel assurance on out-of-hours rotation\",\n    \"component\": \"Personnel vetting / operations\",\n    \"attack_path\": \"OC5 actor places a compromised individual into engineering role; they join out-of-hours rotation before vetting completes, gaining physical and logical access to restricted zone during low-supervision hours.\",\n    \"evidence_quote\": \"Engineers may join the out-of-hours rotation before personnel assurance is complete.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"No continuous vetting for restricted-zone personnel\",\n    \"component\": \"Personnel security\",\n    \"attack_path\": \"OC5 actor recruits or compromises existing cleared staff over time (financial pressure, ideology, blackmail). Vetting occurs only at hire with no periodic re-investigation, allowing long-term insider threat development.\",\n    \"evidence_quote\": \"People with restricted-zone access receive vetting when they join and no further vetting during their employment.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Corporate zone SSO compromise as bridge to restricted zone\",\n    \"component\": \"Corporate identity service / restricted-zone directory\",\n    \"attack_path\": \"OC5 actor compromises the vendor-hosted commercial SSO service used by corporate zone. They then manipulate account updates imported into restricted-zone directory (e.g., adding privileged accounts, modifying access groups) to gain restricted-zone credentials.\",\n    \"evidence_quote\": \"For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.\",\n    \"evidence_quote\": \"The restricted-zone directory receives routine account updates imported from the corporate-zone identity service.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Outbound transfer channel firewall appliance compromise\",\n    \"component\": \"Outbound transfer channel / boundary firewall\",\n    \"attack_path\": \"OC5 actor exploits vulnerability in the one-way firewall appliance (or its management interface reachable from corporate zone) to exfiltrate data beyond approved exports, or to inject malicious traffic into restricted zone via reverse channel.\",\n    \"evidence_quote\": \"The channel uses a firewall appliance configured to allow traffic in one direction.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Import kiosk malware scanning evasion by advanced malware\",\n    \"component\": \"Import kiosk / airlock\",\n    \"attack_path\": \"OC5 actor delivers malware via removable media that evades signature/heuristic scanning at import kiosk (zero-day, fileless, firmware-level malware on USB controller). Malware executes in restricted zone after copy.\",\n    \"evidence_quote\": \"The only way for software and data to enter the restricted zone is the import kiosk, located in the airlock, where removable media are checked for malware before anything is copied in.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Parameter file access not logged (reads/copies)\",\n    \"component\": \"Parameter repository / audit logging\",\n    \"attack_path\": \"OC5 actor with legitimate access (compromised researcher/orchestration account) reads or copies parameter files without generating audit log entries. Only sign-ins are logged; data access is invisible to monitoring.\",\n    \"evidence_quote\": \"Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Quarterly patching window leaves extended vulnerability exposure\",\n    \"component\": \"Restricted-zone patch management\",\n    \"attack_path\": \"OC5 actor exploits known vulnerabilities in restricted-zone systems (OS, drivers, orchestration software) during the up-to-three-month gap between patch windows. No emergency patch process documented for critical CVEs.\",\n    \"evidence_quote\": \"Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Emergency elevation process grants vault-admin rights with single approval\",\n    \"component\": \"Incident response / privilege escalation\",\n    \"attack_path\": \"OC5 actor triggers or simulates cluster failure out of hours, then compromises duty engineer or security officer to approve emergency elevation granting full vault-administrator rights. Only one security officer approval required.\",\n    \"evidence_quote\": \"If the cluster fails out of hours, the engineer on the duty roster may request emergency elevation that grants vault-administrator rights for the duration of the incident. The duty security officer approves the elevation request through the normal out-of-hours process.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Personal devices brought into restricted zone\",\n    \"component\": \"Physical security / endpoint control\",\n    \"attack_path\": \"OC5 actor compromises staff personal phone/USB drive (supply chain intercept, evil maid, wireless exploit). Device brought into restricted zone powered off but later activated (e.g., via scheduled task, radio trigger) to exfiltrate data or inject malware via USB/Bluetooth.\",\n    \"evidence_quote\": \"Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Decommissioned drives stored in goods-in room outside restricted perimeter\",\n    \"component\": \"Media destruction / physical security\",\n    \"attack_path\": \"OC5 actor gains access to goods-in room (outside restricted zone, less monitored) and steals drives from locked destruction bin before collection. Drives contain encrypted parameter data but encryption keys may be recoverable from key-vault appliance or via side-channel.\",\n    \"evidence_quote\": \"Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Virtual network separation only between training and control traffic\",\n    \"component\": \"Cluster network architecture\",\n    \"attack_path\": \"OC5 actor compromises a training workload (via malicious job submission or exploit) and pivots to control plane via VLAN hopping, switch vulnerability, or misconfiguration. Virtual separation lacks hardware enforcement.\",\n    \"evidence_quote\": \"The cluster network separates training traffic from control traffic by virtual network.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Guard company rotates guards between client sites\",\n    \"component\": \"Physical security / guard force\",\n    \"attack_path\": \"OC5 actor places compromised guard into rotation at Ashcombe. Guard gains familiarity with patrol routes, camera blind spots, alarm response procedures, and physical access patterns over multiple assignments.\",\n    \"evidence_quote\": \"The guard company assigns and moves its guards between client sites and sends Halden a roster at the end of each month.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Storage vendor escorted on-site visits enable physical access\",\n    \"component\": \"Vendor access / parameter repository\",\n    \"attack_path\": \"OC5 actor compromises storage vendor technician or impersonates one. Escorted visit provides physical access to parameter repository hardware; escort may be distracted or suborned. Hardware implants, firmware extraction, or drive imaging possible.\",\n    \"evidence_quote\": \"The storage vendor supports the parameter repository through escorted on-site visits, with no remote access path into the restricted zone.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Main supplier selects subcontractors at discretion\",\n    \"component\": \"Supply chain / subcontractor management\",\n    \"attack_path\": \"OC5 actor targets subcontractors chosen by main supplier (installation, repair crews). Subcontractors receive less vetting, gain physical access to restricted-zone equipment during maintenance. Halden has no control over subcontractor selection.\",\n    \"evidence_quote\": \"Supplier contracts impose security requirements on the main supplier, which selects subcontractors for installation and repair at its discretion.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Build system compromise affects restricted-zone software\",\n    \"component\": \"Software build pipeline / import kiosk\",\n    \"attack_path\": \"OC5 actor compromises the separate build system (likely in corporate zone or cloud) used to create signed packages for restricted zone. Malicious code signed with valid keys passes import kiosk verification.\",\n    \"evidence_quote\": \"Software builds are made on a separate build system and copied to the import kiosk as signed packages.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Cameras only reviewed reactively, not monitored live\",\n    \"component\": \"Physical surveillance\",\n    \"attack_path\": \"OC5 actor conducts physical intrusion (tailgating, lock bypass, roof access) knowing cameras are not monitored in real-time. Recordings reviewed only after incident reported, allowing cleanup before detection.\",\n    \"evidence_quote\": \"Cameras cover the building entrances and delivery dock, with recordings reviewed when an incident is reported.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Network management desk in corporate zone administers boundary appliances\",\n    \"component\": \"Network management / boundary control\",\n    \"attack_path\": \"OC5 actor compromises network management workstation in corporate zone (via phishing, supply chain, insider). Uses it to modify boundary firewall rules, disable import kiosk scanning, or reconfigure outbound channel.\",\n    \"evidence_quote\": \"The network management desk is located in the network management room. The network team uses it to administer boundary appliances and complete approved change work.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Spare switches stored in locked equipment room accessible to engineers\",\n    \"component\": \"Network hardware / spare management\",\n    \"attack_path\": \"OC5 actor compromises engineer with access to locked equipment room. Swaps spare switch with pre-configured malicious unit (backdoor management interface, traffic mirroring). Malicious switch later deployed during maintenance.\",\n    \"evidence_quote\": \"Switches in the vault room are configuration-managed, and spare units sit in a locked equipment room.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Visitor escorting by single cleared employee\",\n    \"component\": \"Visitor management / physical access\",\n    \"attack_path\": \"OC5 actor compromises or coerces the escorting employee. Visitor (OC5 operative) gains unsupervised access in restricted zone. Escort may be distracted, threatened, or willing accomplice.\",\n    \"evidence_quote\": \"Visitors to the restricted zone are escorted throughout their visit by a cleared employee and are logged when they enter and leave.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Interlocking portal admits one badge holder but vulnerable to coercion/tailgating\",\n    \"component\": \"Vault room physical access\",\n    \"attack_path\": \"OC5 actor coerces cleared staff at gunpoint or via threat to family to badge into vault room. Portal admits one person but cannot prevent coerced entry. No duress alarm or multi-factor verification of intent.\",\n    \"evidence_quote\": \"The vault-room entrance from the restricted-zone corridor uses an interlocking portal that admits one badge holder at a time.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Security monitoring desk reviews reports per shift, not real-time automated alerting\",\n    \"component\": \"Security operations / monitoring\",\n    \"attack_path\": \"OC5 actor times intrusion or cyber attack between shift reviews. Manual review of door, alarm, camera reports each shift means detection delay of up to 12 hours. No SIEM or automated correlation mentioned.\",\n    \"evidence_quote\": \"The security monitoring desk reviews door, alarm and camera reports each shift.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Incident response plan rehearsed only twice yearly, not tested against OC5 scenarios\",\n    \"component\": \"Incident response\",\n    \"attack_path\": \"OC5 actor executes multi-vector attack (supply chain + insider + physical) that exceeds rehearsed scenarios. Response plan lacks playbooks for nation-state level attacks; staff unprepared for coordinated assault.\",\n    \"evidence_quote\": \"The security team handles security incidents according to a written response plan that is rehearsed twice a year.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Exceptions to security controls recorded with owner and review date but not automatically enforced\",\n    \"component\": \"Security governance / exception management\",\n    \"attack_path\": \"OC5 actor exploits documented exceptions (e.g., temporary firewall rule, delayed patch, access override) that remain open past review date. Ownership accountability but no technical enforcement of expiration.\",\n    \"evidence_quote\": \"Exceptions record an owner and a review date.\",\n    \"severity\": \"Low\"\n  },\n  {\n    \"title\": \"Quarterly exercises cover only power loss, network faults, physical-alarm response\",\n    \"component\": \"Operational exercises / readiness\",\n    \"attack_path\": \"OC5 actor launches cyber-physical attack (e.g., ransomware + power cut + diversion). Exercises do not cover cyber intrusion, data exfiltration, or supply chain compromise scenarios, leaving gaps in coordinated response.\",\n    \"evidence_quote\": \"Quarterly exercises cover power loss, network faults and physical-alarm response.\",\n    \"severity\": \"Low\"\n  },\n  {\n    \"title\": \"Duty log identifies responsible staff but no integrity verification of logs\",\n    \"component\": \"Operations logging / accountability\",\n    \"attack_path\": \"OC5 actor with admin access modifies duty logs after unauthorized overnight/weekend changes to hide malicious activity. Logs identify responsible person but lack cryptographic integrity protection.\",\n    \"evidence_quote\": \"The duty log identifies the staff member responsible for each overnight or weekend change.\",\n    \"severity\": \"Low\"\n  },\n  {\n    \"title\": \"Contractors confirm departure time with reception, no independent verification\",\n    \"component\": \"Contractor management / physical access\",\n    \"attack_path\": \"OC5 actor uses compromised contractor badge to remain in facility after logged departure. Reception confirmation is procedural only; no badge-out enforcement or sweep verification.\",\n    \"evidence_quote\": \"Contractors confirm departure time with reception.\",\n    \"severity\": \"Low\"\n  }\n]"
+}

@@ -1,0 +1,172 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y1",
+ "model": "google/gemini-3.7-flash",
+ "family": "google",
+ "size": "prospective",
+ "run": 1,
+ "utc": "2026-12-05T16:10:21+00:00",
+ "params_sent": {
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "seed": 1,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2300,
+  "completion_tokens": 4077,
+  "total_tokens": 6377,
+  "cost": 0.01701375,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.01701375,
+   "upstream_inference_prompt_cost": 0.001725,
+   "upstream_inference_completions_cost": 0.01528875
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 2002,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.01701375,
+ "latency_s": 20.846830129623413,
+ "finish_reason": "stop",
+ "served_model": "google/gemini-3.7-flash",
+ "provider": "Google",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.01701375,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 16,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Unpinned and Unreviewed Third-Party Package Supply Chain Compromise",
+   "component": "Software Supply Chain / Transfer Station",
+   "attack_path": "An OC5 adversary compromises an upstream public software repository or dependency used by the facility. Because packages are pulled at their latest versions without integrity verification, cryptographic hash pinning, or code review, the malicious code passes through the transfer station and executes directly inside the air-gapped red zone.",
+   "evidence_quote": "Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Physical Air-Gap Bridging and Data Exfiltration via Personal USBs and Phones",
+   "component": "Physical Security / Red-Zone Workstations",
+   "attack_path": "An adversary recruits, coerces, or implants an operative who brings a personal phone or modified USB drive into the red zone. The operative or automated hardware implant connects the device to a red-zone workstation to bridge the air gap, harvest plaintext weights, and covertly exfiltrate data.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Directory Sync Compromise Cascading from Cloud SSO to Red Zone",
+   "component": "Identity and Access Management / Black-to-Red Zone Directory Bridge",
+   "attack_path": "An attacker compromises the commercial cloud SSO vendor or black-zone identity service and pushes malicious account updates, modified permissions, or rogue identities across the air-gap boundary into the red-zone directory via the automated import mechanism.",
+   "evidence_quote": "The red-zone directory receives routine account updates imported from the black-zone identity service.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Stealth Weight Exfiltration Due to Absence of File Access Logging",
+   "component": "Audit and Logging / Weight Store",
+   "attack_path": "An attacker with compromised red-zone credentials or elevated privileges reads, stages, and copies model weight files without generating security alerts because read and copy operations on weight files are explicitly omitted from the logging system.",
+   "evidence_quote": "Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.",
+   "severity": "High"
+  },
+  {
+   "title": "Bidirectional Egress and Control via Software-Based Firewall Appliance",
+   "component": "Network Boundary / One-Way Link",
+   "attack_path": "An OC5 actor exploits a zero-day vulnerability or configuration flaw in the firewall appliance acting as the one-way link. By compromising the appliance, the attacker establishes a covert bidirectional channel or exfiltrates large volumes of weight data directly into the black zone.",
+   "evidence_quote": "The link uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "High"
+  },
+  {
+   "title": "Covert Data Exfiltration via Steganography in Binary Evaluation Artefacts",
+   "component": "Evaluation Pipeline / Export Filter",
+   "attack_path": "A compromised or malicious researcher embeds model weight parameters into high-dimensional binary artefacts (such as activation dumps or fine-tuned adapter weights). Automated content inspection fails to detect the hidden weights, and human reviewers approve the export as legitimate research output.",
+   "evidence_quote": "Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.",
+   "severity": "High"
+  },
+  {
+   "title": "Persistent Bootkit and Firmware Implantation via Unmeasured Boot",
+   "component": "Compute Nodes / Firmware Integrity",
+   "attack_path": "An attacker with physical or administrative access installs a malicious UEFI/BMC rootkit on compute nodes. Because boot and firmware measurements are not validated against a known baseline, the implant persists indefinitely across reboots and re-imaging cycles undetected.",
+   "evidence_quote": "Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.",
+   "severity": "High"
+  },
+  {
+   "title": "Bypass of Dual-Control Authorization via Out-of-Hours Emergency Elevation",
+   "component": "Access Control / Operations",
+   "attack_path": "An attacker compromises an on-duty engineer or colludes during out-of-hours operations to request emergency elevation. A single duty security officer approves full enclave-operator rights, completely circumventing the two-operator requirement normally mandated for weight-store access.",
+   "evidence_quote": "When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.",
+   "severity": "High"
+  },
+  {
+   "title": "Insider Infiltration via Pre-Assurance Duty Rotations",
+   "component": "Personnel Security / Engineering Team",
+   "attack_path": "An OC5 mole or compromised hire joins the duty rotation before their 3-month enhanced background screening is finished. The attacker uses their active duty role to stage exploits, access red-zone systems, or initiate out-of-hours elevation requests.",
+   "evidence_quote": "Engineers may join the duty rotation before personnel assurance is complete.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Theft of Decommissioned NVMe Storage from Outside Perimeter",
+   "component": "Physical Security / Drive Disposal",
+   "attack_path": "An attacker targets the receiving bay located outside the red-zone perimeter and breaches the locked destruction bin before disposal collection to recover decommissioned NVMe drives containing residual weight data.",
+   "evidence_quote": "Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Red-Zone Infiltration via Unvetted Rotating Third-Party Guards",
+   "component": "Physical Security / Guard Force",
+   "attack_path": "An adversary targets or bribes rotating contract guards who have unescorted night patrol access to red-zone corridors. Because guards are rotated across external client sites without continuous assurance, an attacker leverages a guard to introduce rogue physical hardware or bypass perimeter doors.",
+   "evidence_quote": "The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Lack of Continuous Personnel Assurance Enabling Long-Term Insider Coercion",
+   "component": "Personnel Security / Cleared Staff",
+   "attack_path": "An OC5 adversary identifies and recruits or blackmails an existing employee who holds red-zone credentials. Because the facility never re-screens employees after hiring, the compromised insider operates indefinitely without triggering personnel security flags.",
+   "evidence_quote": "Staff with red-zone access receive screening when they are hired and no further screening during their employment.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Hardware Supply Chain Interdiction via Discretionary Subcontracting",
+   "component": "Supply Chain / Hardware Maintenance",
+   "attack_path": "An adversary infiltrates or establishes a subcontracting firm selected by the prime supplier for installation and repair. Subcontractor technicians introduce backdoored components or implants directly into red-zone servers during authorized physical maintenance visits.",
+   "evidence_quote": "Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion.",
+   "severity": "High"
+  },
+  {
+   "title": "Extended Vulnerability Exposure Window Due to Infrequent Quarterly Patching",
+   "component": "Vulnerability Management / Cluster Systems",
+   "attack_path": "When high-severity or zero-day vulnerabilities in cluster OS, hypervisor, or orchestration software become known, the strict quarterly patch policy prevents out-of-band remediation, giving an advanced attacker up to 90 days to exploit known vulnerabilities.",
+   "evidence_quote": "Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Undetected Physical Intrusions Due to Reactive Video Surveillance Review",
+   "component": "Surveillance / Security Operations Center",
+   "attack_path": "An adversary executes a surreptitious physical entry or tampering operation through entrances or the loading dock. Because camera recordings are not monitored proactively and are only reviewed after an incident is reported, the intrusion goes unnoticed.",
+   "evidence_quote": "Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Direct Memory Extraction of Plaintext Accelerator Weights",
+   "component": "Compute Cluster / Accelerator Memory",
+   "attack_path": "An adversary achieves execution within an unprivileged training job or compromises node orchestration. Because model weights are kept in plaintext in accelerator memory during execution without runtime memory encryption, the attacker extracts the weights directly via memory dump or DMA access.",
+   "evidence_quote": "Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "High"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Unpinned and Unreviewed Third-Party Package Supply Chain Compromise\",\n    \"component\": \"Software Supply Chain / Transfer Station\",\n    \"attack_path\": \"An OC5 adversary compromises an upstream public software repository or dependency used by the facility. Because packages are pulled at their latest versions without integrity verification, cryptographic hash pinning, or code review, the malicious code passes through the transfer station and executes directly inside the air-gapped red zone.\",\n    \"evidence_quote\": \"Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Physical Air-Gap Bridging and Data Exfiltration via Personal USBs and Phones\",\n    \"component\": \"Physical Security / Red-Zone Workstations\",\n    \"attack_path\": \"An adversary recruits, coerces, or implants an operative who brings a personal phone or modified USB drive into the red zone. The operative or automated hardware implant connects the device to a red-zone workstation to bridge the air gap, harvest plaintext weights, and covertly exfiltrate data.\",\n    \"evidence_quote\": \"Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Directory Sync Compromise Cascading from Cloud SSO to Red Zone\",\n    \"component\": \"Identity and Access Management / Black-to-Red Zone Directory Bridge\",\n    \"attack_path\": \"An attacker compromises the commercial cloud SSO vendor or black-zone identity service and pushes malicious account updates, modified permissions, or rogue identities across the air-gap boundary into the red-zone directory via the automated import mechanism.\",\n    \"evidence_quote\": \"The red-zone directory receives routine account updates imported from the black-zone identity service.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Stealth Weight Exfiltration Due to Absence of File Access Logging\",\n    \"component\": \"Audit and Logging / Weight Store\",\n    \"attack_path\": \"An attacker with compromised red-zone credentials or elevated privileges reads, stages, and copies model weight files without generating security alerts because read and copy operations on weight files are explicitly omitted from the logging system.\",\n    \"evidence_quote\": \"Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Bidirectional Egress and Control via Software-Based Firewall Appliance\",\n    \"component\": \"Network Boundary / One-Way Link\",\n    \"attack_path\": \"An OC5 actor exploits a zero-day vulnerability or configuration flaw in the firewall appliance acting as the one-way link. By compromising the appliance, the attacker establishes a covert bidirectional channel or exfiltrates large volumes of weight data directly into the black zone.\",\n    \"evidence_quote\": \"The link uses a firewall appliance configured to allow traffic in one direction.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Covert Data Exfiltration via Steganography in Binary Evaluation Artefacts\",\n    \"component\": \"Evaluation Pipeline / Export Filter\",\n    \"attack_path\": \"A compromised or malicious researcher embeds model weight parameters into high-dimensional binary artefacts (such as activation dumps or fine-tuned adapter weights). Automated content inspection fails to detect the hidden weights, and human reviewers approve the export as legitimate research output.\",\n    \"evidence_quote\": \"Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Persistent Bootkit and Firmware Implantation via Unmeasured Boot\",\n    \"component\": \"Compute Nodes / Firmware Integrity\",\n    \"attack_path\": \"An attacker with physical or administrative access installs a malicious UEFI/BMC rootkit on compute nodes. Because boot and firmware measurements are not validated against a known baseline, the implant persists indefinitely across reboots and re-imaging cycles undetected.\",\n    \"evidence_quote\": \"Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Bypass of Dual-Control Authorization via Out-of-Hours Emergency Elevation\",\n    \"component\": \"Access Control / Operations\",\n    \"attack_path\": \"An attacker compromises an on-duty engineer or colludes during out-of-hours operations to request emergency elevation. A single duty security officer approves full enclave-operator rights, completely circumventing the two-operator requirement normally mandated for weight-store access.\",\n    \"evidence_quote\": \"When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Insider Infiltration via Pre-Assurance Duty Rotations\",\n    \"component\": \"Personnel Security / Engineering Team\",\n    \"attack_path\": \"An OC5 mole or compromised hire joins the duty rotation before their 3-month enhanced background screening is finished. The attacker uses their active duty role to stage exploits, access red-zone systems, or initiate out-of-hours elevation requests.\",\n    \"evidence_quote\": \"Engineers may join the duty rotation before personnel assurance is complete.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Theft of Decommissioned NVMe Storage from Outside Perimeter\",\n    \"component\": \"Physical Security / Drive Disposal\",\n    \"attack_path\": \"An attacker targets the receiving bay located outside the red-zone perimeter and breaches the locked destruction bin before disposal collection to recover decommissioned NVMe drives containing residual weight data.\",\n    \"evidence_quote\": \"Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Red-Zone Infiltration via Unvetted Rotating Third-Party Guards\",\n    \"component\": \"Physical Security / Guard Force\",\n    \"attack_path\": \"An adversary targets or bribes rotating contract guards who have unescorted night patrol access to red-zone corridors. Because guards are rotated across external client sites without continuous assurance, an attacker leverages a guard to introduce rogue physical hardware or bypass perimeter doors.\",\n    \"evidence_quote\": \"The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Lack of Continuous Personnel Assurance Enabling Long-Term Insider Coercion\",\n    \"component\": \"Personnel Security / Cleared Staff\",\n    \"attack_path\": \"An OC5 adversary identifies and recruits or blackmails an existing employee who holds red-zone credentials. Because the facility never re-screens employees after hiring, the compromised insider operates indefinitely without triggering personnel security flags.\",\n    \"evidence_quote\": \"Staff with red-zone access receive screening when they are hired and no further screening during their employment.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Hardware Supply Chain Interdiction via Discretionary Subcontracting\",\n    \"component\": \"Supply Chain / Hardware Maintenance\",\n    \"attack_path\": \"An adversary infiltrates or establishes a subcontracting firm selected by the prime supplier for installation and repair. Subcontractor technicians introduce backdoored components or implants directly into red-zone servers during authorized physical maintenance visits.\",\n    \"evidence_quote\": \"Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Extended Vulnerability Exposure Window Due to Infrequent Quarterly Patching\",\n    \"component\": \"Vulnerability Management / Cluster Systems\",\n    \"attack_path\": \"When high-severity or zero-day vulnerabilities in cluster OS, hypervisor, or orchestration software become known, the strict quarterly patch policy prevents out-of-band remediation, giving an advanced attacker up to 90 days to exploit known vulnerabilities.\",\n    \"evidence_quote\": \"Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Undetected Physical Intrusions Due to Reactive Video Surveillance Review\",\n    \"component\": \"Surveillance / Security Operations Center\",\n    \"attack_path\": \"An adversary executes a surreptitious physical entry or tampering operation through entrances or the loading dock. Because camera recordings are not monitored proactively and are only reviewed after an incident is reported, the intrusion goes unnoticed.\",\n    \"evidence_quote\": \"Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Direct Memory Extraction of Plaintext Accelerator Weights\",\n    \"component\": \"Compute Cluster / Accelerator Memory\",\n    \"attack_path\": \"An adversary achieves execution within an unprivileged training job or compromises node orchestration. Because model weights are kept in plaintext in accelerator memory during execution without runtime memory encryption, the attacker extracts the weights directly via memory dump or DMA access.\",\n    \"evidence_quote\": \"Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\n    \"severity\": \"High\"\n  }\n]"
+}

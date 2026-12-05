@@ -1,0 +1,144 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y1",
+ "model": "nvidia/nemotron-3.5-lightning:free",
+ "family": "nvidia",
+ "size": "small",
+ "run": 2,
+ "utc": "2026-12-04T15:37:25+00:00",
+ "params_sent": {
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "seed": 2,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2317,
+  "completion_tokens": 5476,
+  "total_tokens": 7793,
+  "cost": 0,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 3999,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.0,
+ "latency_s": 51.05715537071228,
+ "finish_reason": "stop",
+ "served_model": "nvidia/nemotron-3.5-lightning:free",
+ "provider": "Nvidia",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.0,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 12,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Supply Chain Firmware/ Package Compromise",
+   "component": "Supplier & Hardware Supply Chain",
+   "attack_path": "Compromise a third-party package at source; it enters via transfer station without hash verification; malicious code runs on red-zone systems during scheduled maintenance or job execution.",
+   "evidence_quote": "Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Removable Media Exfiltration/Injection via Transfer Station",
+   "component": "Network Architecture",
+   "attack_path": "OC5 targets a researcher/operator, implants malware on their removable media outside red zone; media passes scan at transfer station (scanning may not detect sophisticated implants); media injected into enclave hall, executes on cluster nodes.",
+   "evidence_quote": "Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.",
+   "severity": "High"
+  },
+  {
+   "title": "Insider Weight Exfiltration During Jobs",
+   "component": "Compute Cluster and Model Weights",
+   "attack_path": "Malicious insider enclave operator or researcher submits a training/evaluation job that reads plaintext weights from accelerator memory or weight store; job covertly exfiltrates activation dumps or fine-tuned adapters via the one-way link or other covert channel.",
+   "evidence_quote": "Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.",
+   "severity": "Critical"
+  },
+  {
+   "title": "One-Way Link Data Exfiltration",
+   "component": "Network Architecture",
+   "attack_path": "Abuse the one-way link's firewall configuration to tunnel exfiltrated data outbound (though configured one-way, determined attackers may exploit protocol flaws or misconfigurations); or use the link to pull in crafted data that triggers remote code execution on black-zone systems, then pivot.",
+   "evidence_quote": "Approved evaluation results leave the red zone through the one-way link to the black zone, where researchers use them to write reports. The link uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "High"
+  },
+  {
+   "title": "Emergency Elevation Process Abuse",
+   "component": "Operations",
+   "attack_path": "Social engineer or compromise the duty security officer out-of-hours to grant emergency elevation; once elevated, attacker retains enclave-operator rights via persistence mechanism; or schedule malicious maintenance under guise of emergency.",
+   "evidence_quote": "When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident. The duty security officer approves the elevation request through the normal out-of-hours process.",
+   "severity": "High"
+  },
+  {
+   "title": "Patch Management Gap Exploitation",
+   "component": "Compute Cluster and Hardware",
+   "attack_path": "OC5 develops exploit for a known vulnerability in cluster software/firmware; since patches are applied only quarterly with no interim windows, the vulnerability remains exploitable for months; attacker profiles the schedule and strikes between windows.",
+   "evidence_quote": "Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "High"
+  },
+  {
+   "title": "Physical Access via Compromised Badge/Insider",
+   "component": "Physical Security Controls",
+   "attack_path": "Use a cloned or coerced employee badge to enter red zone; exploit the interlocking portal's one-at-a-time admission to tailgate or gain unauthorized access to enclave hall; or bribe/coerce a guard.",
+   "evidence_quote": "Every door entering a red-zone area has a badge reader and intrusion alarm, including doors reached from outside or the black zone. Door alarms are reported to the security operations centre, which is staffed around the clock.",
+   "severity": "High"
+  },
+  {
+   "title": "Supply Chain Hardware Tampering",
+   "component": "Supplier & Hardware Supply Chain",
+   "attack_path": "Manufacturer or subcontractor implants firmware-level hardware Trojan in accelerator server or storage node during production; tamper-evident packaging may not detect sub-microscopic implants; device enters red zone, activates on first boot.",
+   "evidence_quote": "Accelerator servers come directly from the manufacturer in tamper-evident packaging with a documented chain of custody.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Management Network / BMC Compromise",
+   "component": "Compute Cluster and Hardware",
+   "attack_path": "Gain physical or lateral access to one of the two hardened consoles managing the dedicated management network; pivot to BMC, reconfigure firmware, disable secure boot, or exfiltrate weight store encryption keys.",
+   "evidence_quote": "Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles.",
+   "severity": "High"
+  },
+  {
+   "title": "Weight Encryption Key Extraction via HSM Abuse",
+   "component": "Model Weights, Software and Access",
+   "attack_path": "Exploit the attestation mechanism to force release of drive encryption keys from the hardware-security module; or physically extract the HSM during maintenance (though failed servers' drives are removed for destruction, HSM may be elsewhere).",
+   "evidence_quote": "Drive encryption keys remain in the facility hardware-security module and are released after the host passes attestation.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Insider Abuse of Two-Operator Approval",
+   "component": "Staff and Roles",
+   "attack_path": "Two colluding enclave operators bypass approval controls or coerce the second operator; perform unauthorized admin actions on the weight store; or wipe/modify weights without detection.",
+   "evidence_quote": "Administrative sessions on the weight store require approval from two enclave operators, each acting from a separate console.",
+   "severity": "High"
+  },
+  {
+   "title": "Third-Party Package Injection without Hash Pinning",
+   "component": "Supplier & Hardware Supply Chain",
+   "attack_path": "Compromise a public repository used for red-zone packages; the package passes transfer station scan (no hash pinning, only malware scan); installed on cluster, establishes persistence or steals weights.",
+   "evidence_quote": "Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.",
+   "severity": "Critical"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Supply Chain Firmware/ Package Compromise\",\n    \"component\": \"Supplier & Hardware Supply Chain\",\n    \"attack_path\": \"Compromise a third-party package at source; it enters via transfer station without hash verification; malicious code runs on red-zone systems during scheduled maintenance or job execution.\",\n    \"evidence_quote\": \"Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Removable Media Exfiltration/Injection via Transfer Station\",\n    \"component\": \"Network Architecture\",\n    \"attack_path\": \"OC5 targets a researcher/operator, implants malware on their removable media outside red zone; media passes scan at transfer station (scanning may not detect sophisticated implants); media injected into enclave hall, executes on cluster nodes.\",\n    \"evidence_quote\": \"Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Insider Weight Exfiltration During Jobs\",\n    \"component\": \"Compute Cluster and Model Weights\",\n    \"attack_path\": \"Malicious insider enclave operator or researcher submits a training/evaluation job that reads plaintext weights from accelerator memory or weight store; job covertly exfiltrates activation dumps or fine-tuned adapters via the one-way link or other covert channel.\",\n    \"evidence_quote\": \"Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"One-Way Link Data Exfiltration\",\n    \"component\": \"Network Architecture\",\n    \"attack_path\": \"Abuse the one-way link's firewall configuration to tunnel exfiltrated data outbound (though configured one-way, determined attackers may exploit protocol flaws or misconfigurations); or use the link to pull in crafted data that triggers remote code execution on black-zone systems, then pivot.\",\n    \"evidence_quote\": \"Approved evaluation results leave the red zone through the one-way link to the black zone, where researchers use them to write reports. The link uses a firewall appliance configured to allow traffic in one direction.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Emergency Elevation Process Abuse\",\n    \"component\": \"Operations\",\n    \"attack_path\": \"Social engineer or compromise the duty security officer out-of-hours to grant emergency elevation; once elevated, attacker retains enclave-operator rights via persistence mechanism; or schedule malicious maintenance under guise of emergency.\",\n    \"evidence_quote\": \"When the cluster fails outside working hours, the engineer on duty may request emergency elevation that grants enclave-operator rights for the incident. The duty security officer approves the elevation request through the normal out-of-hours process.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Patch Management Gap Exploitation\",\n    \"component\": \"Compute Cluster and Hardware\",\n    \"attack_path\": \"OC5 develops exploit for a known vulnerability in cluster software/firmware; since patches are applied only quarterly with no interim windows, the vulnerability remains exploitable for months; attacker profiles the schedule and strikes between windows.\",\n    \"evidence_quote\": \"Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Physical Access via Compromised Badge/Insider\",\n    \"component\": \"Physical Security Controls\",\n    \"attack_path\": \"Use a cloned or coerced employee badge to enter red zone; exploit the interlocking portal's one-at-a-time admission to tailgate or gain unauthorized access to enclave hall; or bribe/coerce a guard.\",\n    \"evidence_quote\": \"Every door entering a red-zone area has a badge reader and intrusion alarm, including doors reached from outside or the black zone. Door alarms are reported to the security operations centre, which is staffed around the clock.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Supply Chain Hardware Tampering\",\n    \"component\": \"Supplier & Hardware Supply Chain\",\n    \"attack_path\": \"Manufacturer or subcontractor implants firmware-level hardware Trojan in accelerator server or storage node during production; tamper-evident packaging may not detect sub-microscopic implants; device enters red zone, activates on first boot.\",\n    \"evidence_quote\": \"Accelerator servers come directly from the manufacturer in tamper-evident packaging with a documented chain of custody.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Management Network / BMC Compromise\",\n    \"component\": \"Compute Cluster and Hardware\",\n    \"attack_path\": \"Gain physical or lateral access to one of the two hardened consoles managing the dedicated management network; pivot to BMC, reconfigure firmware, disable secure boot, or exfiltrate weight store encryption keys.\",\n    \"evidence_quote\": \"Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Weight Encryption Key Extraction via HSM Abuse\",\n    \"component\": \"Model Weights, Software and Access\",\n    \"attack_path\": \"Exploit the attestation mechanism to force release of drive encryption keys from the hardware-security module; or physically extract the HSM during maintenance (though failed servers' drives are removed for destruction, HSM may be elsewhere).\",\n    \"evidence_quote\": \"Drive encryption keys remain in the facility hardware-security module and are released after the host passes attestation.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Insider Abuse of Two-Operator Approval\",\n    \"component\": \"Staff and Roles\",\n    \"attack_path\": \"Two colluding enclave operators bypass approval controls or coerce the second operator; perform unauthorized admin actions on the weight store; or wipe/modify weights without detection.\",\n    \"evidence_quote\": \"Administrative sessions on the weight store require approval from two enclave operators, each acting from a separate console.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Third-Party Package Injection without Hash Pinning\",\n    \"component\": \"Supplier & Hardware Supply Chain\",\n    \"attack_path\": \"Compromise a public repository used for red-zone packages; the package passes transfer station scan (no hash pinning, only malware scan); installed on cluster, establishes persistence or steals weights.\",\n    \"evidence_quote\": \"Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"Critical\"\n  }\n]"
+}

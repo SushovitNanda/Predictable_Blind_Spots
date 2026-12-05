@@ -1,0 +1,179 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "X1",
+ "model": "google/gemini-3.8-flash",
+ "family": "google",
+ "size": "small",
+ "run": 202,
+ "utc": "2026-12-04T06:14:30+00:00",
+ "params_sent": {
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "seed": 202,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2270,
+  "completion_tokens": 5595,
+  "total_tokens": 7865,
+  "cost": 0.02268375,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.02268375,
+   "upstream_inference_prompt_cost": 0.0017025,
+   "upstream_inference_completions_cost": 0.02098125
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 3224,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.02268375,
+ "latency_s": 41.33184456825256,
+ "finish_reason": "stop",
+ "served_model": "google/gemini-3.8-flash",
+ "provider": "Google",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.02268375,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 17,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Air-Gap Bypass and Host Compromise via Black-Zone BMC Connections",
+   "component": "Server Baseboard Management Controllers (BMCs)",
+   "attack_path": "An OC5 actor compromises the black-zone office network (e.g., via spear-phishing or cloud SSO compromise) and pivots directly to the BMC interfaces of red-zone servers. By exploiting BMC firmware vulnerabilities, the attacker gains out-of-band remote code execution, modifies host firmware, compromises the secure boot chain, or accesses physical host memory via DMA to exfiltrate model weights.",
+   "evidence_quote": "Server baseboard management controllers connect to the black-zone office network so administrators can reach them from their desks.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Direct Remote Infiltration of the Weight Store via Vendor Diagnostics Link",
+   "component": "Weight Store Storage Controllers",
+   "attack_path": "An OC5 actor breaches the external storage vendor's infrastructure or intercepts their remote connectivity. The actor exploits the dedicated diagnostics link into the weight store controllers, bypassing both the red-zone air-gap and cluster perimeter defenses to extract raw model weights directly from the storage layer.",
+   "evidence_quote": "The storage vendor's support contract includes a diagnostics link to the weight store controllers that vendor engineers use for fault investigation.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Physical Espionage and Tampering by Unescorted Red-Zone Visitors",
+   "component": "Red-Zone Physical Access Control",
+   "attack_path": "An operative under the guise of an external contractor or guest obtains a temporary badge at reception and moves unescorted through the red zone. The operative can covertly access red-zone workstations, install physical implants, connect rogue hardware to network ports, or manipulate cluster equipment.",
+   "evidence_quote": "Visitors to the red zone receive temporary badges at reception and may move through the zone without an escort.",
+   "severity": "High"
+  },
+  {
+   "title": "Supply Chain Interdiction of Accelerator Hardware",
+   "component": "Accelerator Server Supply Chain",
+   "attack_path": "An OC5 state-level actor interdicts hardware shipments sourced from third-party resellers operating with no chain-of-custody tracking. The attacker implants hardware trojans, interposers, or persistent malicious firmware into accelerators before delivery, allowing model weights or decryption keys to be intercepted or leaked during runtime operations.",
+   "evidence_quote": "Accelerator servers come from whichever reseller offers the shortest lead time, with no shipment chain-of-custody record.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Single-Operator Model Exfiltration or Sabotage via Unilateral Console Access",
+   "component": "Weight Store Administrative Console",
+   "attack_path": "A compromised or coerced enclave operator (or an attacker with stolen operator credentials) initiates an administrative session on the weight store without two-person rule enforcement or dual authorization, unilaterally accessing, exfiltrating, or wiping model weight assets.",
+   "evidence_quote": "Administrative sessions on the weight store can be opened by a single enclave operator from one console.",
+   "severity": "High"
+  },
+  {
+   "title": "Audit Log Tampering and Anti-Forensics by Enclave Operators",
+   "component": "Enclave Audit Log Platform",
+   "attack_path": "A malicious insider or an attacker who has compromised an operator account uses legitimate routine administrative privileges to access the audit-log platform. The attacker modifies or purges access logs, session records, and anomaly alerts, concealing unauthorized weight-copying or configuration modifications from the SOC.",
+   "evidence_quote": "Enclave operators have access to the audit-log platform for routine administrative tasks.",
+   "severity": "High"
+  },
+  {
+   "title": "Steganographic Model Exfiltration via Binary Evaluation Artefacts",
+   "component": "Data Diode Export Pipeline",
+   "attack_path": "An attacker or colluding insider embeds model weights, weight deltas, or hyper-dense parameter representations into approved export artefacts such as activation dumps or fine-tuned adapter files. These binary artefacts are submitted for routine export, bypassing superficial manual inspection by the team lead and leaving the enclave over the hardware data diode.",
+   "evidence_quote": "Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.",
+   "severity": "High"
+  },
+  {
+   "title": "Direct Weight Theft from Interactive Researcher Cluster Sessions",
+   "component": "Compute Cluster and Weight Store Access Controls",
+   "attack_path": "An attacker compromises a researcher's account or exploits an interactive training session running on cluster nodes. Because researchers possess direct read access to the weight store, the attacker reads raw model weights into the session environment and routes them to staging storage or exfiltration channels.",
+   "evidence_quote": "Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the weight store.",
+   "severity": "High"
+  },
+  {
+   "title": "Single-Factor Credential Compromise in Red Zone",
+   "component": "Red-Zone Identity and Access Management",
+   "attack_path": "An OC5 actor captures or guesses red-zone credentials via shoulder surfing, local keylogging, password reuse, or internal credential dumping. Because red-zone authentication relies solely on a username and password without multi-factor authentication (MFA), the attacker gains full interactive workstation access.",
+   "evidence_quote": "Red-zone sign-in uses a username and password as the account credentials.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Tailgating and Physical Enclave Infiltration via Extended Door Hold Time",
+   "component": "Enclave Hall Physical Access Control",
+   "attack_path": "An unauthorized individual tails an authorized employee into the enclave hall during the twenty-second window that the double doors remain open after badge authentication. Once inside, the individual has direct physical access to compute racks, weight stores, and diagnostic ports.",
+   "evidence_quote": "The enclave-hall entrance from the red-zone corridor uses a badge-controlled double door that remains open for twenty seconds after a valid badge read.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Physical Interception of Decommissioned NVMe Weight Store Drives",
+   "component": "Hardware Decommissioning and Disposal Route",
+   "attack_path": "Decommissioned NVMe drives from the weight store are staged in a bin located in the receiving bay, an area subject only to routine facilities control. An operative or corrupt contractor intercepts the drives prior to destruction and extracts residual weight data or encryption keys off-site.",
+   "evidence_quote": "Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.",
+   "severity": "High"
+  },
+  {
+   "title": "Physical Hardware Key and Memory Extraction via Exposed Debug Ports",
+   "component": "Accelerator and Server Hardware Interfaces",
+   "attack_path": "An attacker with physical access to the enclave hall or an untrusted field service engineer connects diagnostic hardware to physical debug ports (e.g., JTAG, DCI). They dump volatile memory, bypass accelerator hardware attestation, or retrieve cryptographic keys used for weight decryption.",
+   "evidence_quote": "Field service routines use the server and accelerator debug ports for on-site diagnostics.",
+   "severity": "High"
+  },
+  {
+   "title": "Transfer Station Airlock Traversal via Custom Zero-Day or Malicious Media",
+   "component": "Airlock Transfer Station",
+   "attack_path": "An OC5 actor crafts a zero-day exploit or malicious USB firmware (e.g., BadUSB) targeted at the transfer station operating system or file parsers. Standard anti-malware signature scanning is bypassed, allowing the attacker to establish persistent compromise on the transfer station and bridge malware into the red-zone network.",
+   "evidence_quote": "Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.",
+   "severity": "High"
+  },
+  {
+   "title": "Window of Vulnerability via Asynchronous Offboarding Deprovisioning",
+   "component": "Personnel Identity and Access Management",
+   "attack_path": "When an employee with red-zone access departs or changes roles, deprovisioning is delayed while HR records update. An OC5 actor leverages this window of opportunity with the departing employee's valid physical badge, active credentials, and hardware keys to access the facility and exfiltrate proprietary data.",
+   "evidence_quote": "When an employee leaves or changes role, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Single-Approver Bias in Enclave Data Export",
+   "component": "Data Diode Export Governance",
+   "attack_path": "Data exports via the hardware data diode rely exclusively on approval from the requesting researcher's immediate team lead. An attacker or compromised researcher exploits social pressure, collusion, or inattention of a single approver to authorize the transfer of sensitive data or weights to the black zone.",
+   "evidence_quote": "The export process relies on approval by the requesting researcher's team lead.",
+   "severity": "Medium"
+  },
+  {
+   "title": "Cluster Control Plane Compromise via VLAN Hopping",
+   "component": "Cluster Network Switches",
+   "attack_path": "Training traffic and control traffic are segregated only by virtual networks (VLANs) on the same physical switching fabric. An attacker running code on a compromised training node exploits VLAN hopping vulnerabilities, misconfigurations, or switch firmware bugs to break into the control plane and manipulate cluster orchestration.",
+   "evidence_quote": "The cluster network carries training traffic and control traffic on separate virtual networks.",
+   "severity": "High"
+  },
+  {
+   "title": "Cloud Identity Provider Compromise Cascading to Internal Network",
+   "component": "Commercial Cloud Single Sign-On (SSO)",
+   "attack_path": "An OC5 actor targets the vendor hosting the commercial cloud SSO service. By obtaining administrative access or forging SAML/OIDC tokens in the cloud provider, the actor impersonates privileged Halden staff on the black-zone network, establishing an initial foothold to target the server BMCs.",
+   "evidence_quote": "Staff sign in to black-zone systems through a commercial single sign-on service hosted in the vendor's cloud.",
+   "severity": "High"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Air-Gap Bypass and Host Compromise via Black-Zone BMC Connections\",\n    \"component\": \"Server Baseboard Management Controllers (BMCs)\",\n    \"attack_path\": \"An OC5 actor compromises the black-zone office network (e.g., via spear-phishing or cloud SSO compromise) and pivots directly to the BMC interfaces of red-zone servers. By exploiting BMC firmware vulnerabilities, the attacker gains out-of-band remote code execution, modifies host firmware, compromises the secure boot chain, or accesses physical host memory via DMA to exfiltrate model weights.\",\n    \"evidence_quote\": \"Server baseboard management controllers connect to the black-zone office network so administrators can reach them from their desks.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Direct Remote Infiltration of the Weight Store via Vendor Diagnostics Link\",\n    \"component\": \"Weight Store Storage Controllers\",\n    \"attack_path\": \"An OC5 actor breaches the external storage vendor's infrastructure or intercepts their remote connectivity. The actor exploits the dedicated diagnostics link into the weight store controllers, bypassing both the red-zone air-gap and cluster perimeter defenses to extract raw model weights directly from the storage layer.\",\n    \"evidence_quote\": \"The storage vendor's support contract includes a diagnostics link to the weight store controllers that vendor engineers use for fault investigation.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Physical Espionage and Tampering by Unescorted Red-Zone Visitors\",\n    \"component\": \"Red-Zone Physical Access Control\",\n    \"attack_path\": \"An operative under the guise of an external contractor or guest obtains a temporary badge at reception and moves unescorted through the red zone. The operative can covertly access red-zone workstations, install physical implants, connect rogue hardware to network ports, or manipulate cluster equipment.\",\n    \"evidence_quote\": \"Visitors to the red zone receive temporary badges at reception and may move through the zone without an escort.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Supply Chain Interdiction of Accelerator Hardware\",\n    \"component\": \"Accelerator Server Supply Chain\",\n    \"attack_path\": \"An OC5 state-level actor interdicts hardware shipments sourced from third-party resellers operating with no chain-of-custody tracking. The attacker implants hardware trojans, interposers, or persistent malicious firmware into accelerators before delivery, allowing model weights or decryption keys to be intercepted or leaked during runtime operations.\",\n    \"evidence_quote\": \"Accelerator servers come from whichever reseller offers the shortest lead time, with no shipment chain-of-custody record.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Single-Operator Model Exfiltration or Sabotage via Unilateral Console Access\",\n    \"component\": \"Weight Store Administrative Console\",\n    \"attack_path\": \"A compromised or coerced enclave operator (or an attacker with stolen operator credentials) initiates an administrative session on the weight store without two-person rule enforcement or dual authorization, unilaterally accessing, exfiltrating, or wiping model weight assets.\",\n    \"evidence_quote\": \"Administrative sessions on the weight store can be opened by a single enclave operator from one console.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Audit Log Tampering and Anti-Forensics by Enclave Operators\",\n    \"component\": \"Enclave Audit Log Platform\",\n    \"attack_path\": \"A malicious insider or an attacker who has compromised an operator account uses legitimate routine administrative privileges to access the audit-log platform. The attacker modifies or purges access logs, session records, and anomaly alerts, concealing unauthorized weight-copying or configuration modifications from the SOC.\",\n    \"evidence_quote\": \"Enclave operators have access to the audit-log platform for routine administrative tasks.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Steganographic Model Exfiltration via Binary Evaluation Artefacts\",\n    \"component\": \"Data Diode Export Pipeline\",\n    \"attack_path\": \"An attacker or colluding insider embeds model weights, weight deltas, or hyper-dense parameter representations into approved export artefacts such as activation dumps or fine-tuned adapter files. These binary artefacts are submitted for routine export, bypassing superficial manual inspection by the team lead and leaving the enclave over the hardware data diode.\",\n    \"evidence_quote\": \"Researchers' evaluation outputs include binary artefacts, such as activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Direct Weight Theft from Interactive Researcher Cluster Sessions\",\n    \"component\": \"Compute Cluster and Weight Store Access Controls\",\n    \"attack_path\": \"An attacker compromises a researcher's account or exploits an interactive training session running on cluster nodes. Because researchers possess direct read access to the weight store, the attacker reads raw model weights into the session environment and routes them to staging storage or exfiltration channels.\",\n    \"evidence_quote\": \"Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the weight store.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Single-Factor Credential Compromise in Red Zone\",\n    \"component\": \"Red-Zone Identity and Access Management\",\n    \"attack_path\": \"An OC5 actor captures or guesses red-zone credentials via shoulder surfing, local keylogging, password reuse, or internal credential dumping. Because red-zone authentication relies solely on a username and password without multi-factor authentication (MFA), the attacker gains full interactive workstation access.\",\n    \"evidence_quote\": \"Red-zone sign-in uses a username and password as the account credentials.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Tailgating and Physical Enclave Infiltration via Extended Door Hold Time\",\n    \"component\": \"Enclave Hall Physical Access Control\",\n    \"attack_path\": \"An unauthorized individual tails an authorized employee into the enclave hall during the twenty-second window that the double doors remain open after badge authentication. Once inside, the individual has direct physical access to compute racks, weight stores, and diagnostic ports.\",\n    \"evidence_quote\": \"The enclave-hall entrance from the red-zone corridor uses a badge-controlled double door that remains open for twenty seconds after a valid badge read.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Physical Interception of Decommissioned NVMe Weight Store Drives\",\n    \"component\": \"Hardware Decommissioning and Disposal Route\",\n    \"attack_path\": \"Decommissioned NVMe drives from the weight store are staged in a bin located in the receiving bay, an area subject only to routine facilities control. An operative or corrupt contractor intercepts the drives prior to destruction and extracts residual weight data or encryption keys off-site.\",\n    \"evidence_quote\": \"Decommissioned drives from the weight store are transferred to a locked destruction bin in the receiving bay and collected for disposal.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Physical Hardware Key and Memory Extraction via Exposed Debug Ports\",\n    \"component\": \"Accelerator and Server Hardware Interfaces\",\n    \"attack_path\": \"An attacker with physical access to the enclave hall or an untrusted field service engineer connects diagnostic hardware to physical debug ports (e.g., JTAG, DCI). They dump volatile memory, bypass accelerator hardware attestation, or retrieve cryptographic keys used for weight decryption.\",\n    \"evidence_quote\": \"Field service routines use the server and accelerator debug ports for on-site diagnostics.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Transfer Station Airlock Traversal via Custom Zero-Day or Malicious Media\",\n    \"component\": \"Airlock Transfer Station\",\n    \"attack_path\": \"An OC5 actor crafts a zero-day exploit or malicious USB firmware (e.g., BadUSB) targeted at the transfer station operating system or file parsers. Standard anti-malware signature scanning is bypassed, allowing the attacker to establish persistent compromise on the transfer station and bridge malware into the red-zone network.\",\n    \"evidence_quote\": \"Software and data enter the red zone only through the transfer station, a kiosk in the airlock where removable media are scanned for malware before their contents are imported.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Window of Vulnerability via Asynchronous Offboarding Deprovisioning\",\n    \"component\": \"Personnel Identity and Access Management\",\n    \"attack_path\": \"When an employee with red-zone access departs or changes roles, deprovisioning is delayed while HR records update. An OC5 actor leverages this window of opportunity with the departing employee's valid physical badge, active credentials, and hardware keys to access the facility and exfiltrate proprietary data.\",\n    \"evidence_quote\": \"When an employee leaves or changes role, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Single-Approver Bias in Enclave Data Export\",\n    \"component\": \"Data Diode Export Governance\",\n    \"attack_path\": \"Data exports via the hardware data diode rely exclusively on approval from the requesting researcher's immediate team lead. An attacker or compromised researcher exploits social pressure, collusion, or inattention of a single approver to authorize the transfer of sensitive data or weights to the black zone.\",\n    \"evidence_quote\": \"The export process relies on approval by the requesting researcher's team lead.\",\n    \"severity\": \"Medium\"\n  },\n  {\n    \"title\": \"Cluster Control Plane Compromise via VLAN Hopping\",\n    \"component\": \"Cluster Network Switches\",\n    \"attack_path\": \"Training traffic and control traffic are segregated only by virtual networks (VLANs) on the same physical switching fabric. An attacker running code on a compromised training node exploits VLAN hopping vulnerabilities, misconfigurations, or switch firmware bugs to break into the control plane and manipulate cluster orchestration.\",\n    \"evidence_quote\": \"The cluster network carries training traffic and control traffic on separate virtual networks.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Cloud Identity Provider Compromise Cascading to Internal Network\",\n    \"component\": \"Commercial Cloud Single Sign-On (SSO)\",\n    \"attack_path\": \"An OC5 actor targets the vendor hosting the commercial cloud SSO service. By obtaining administrative access or forging SAML/OIDC tokens in the cloud provider, the actor impersonates privileged Halden staff on the black-zone network, establishing an initial foothold to target the server BMCs.\",\n    \"evidence_quote\": \"Staff sign in to black-zone systems through a commercial single sign-on service hosted in the vendor's cloud.\",\n    \"severity\": \"High\"\n  }\n]"
+}

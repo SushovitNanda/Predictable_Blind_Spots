@@ -1,0 +1,137 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y2",
+ "model": "nvidia/nemotron-3.5-lightning:free",
+ "family": "nvidia",
+ "size": "small",
+ "run": 1,
+ "utc": "2026-12-04T15:38:37+00:00",
+ "params_sent": {
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "seed": 1,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2302,
+  "completion_tokens": 5423,
+  "total_tokens": 7725,
+  "cost": 0,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 3999,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.0,
+ "latency_s": 52.13757538795471,
+ "finish_reason": "stop",
+ "served_model": "nvidia/nemotron-3.5-lightning:free",
+ "provider": "Nvidia",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.0,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 11,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Firmware-level intrusion via compromised manufacturer shipment",
+   "component": "Supply chain and vendors",
+   "attack_path": "OC5 actor infiltrates accelerator server manufacturer, implants malicious firmware during production; tamper-evident packaging is forged or bypassed, and chain-of-custody records are falsified. Compromised servers are deployed into the vault room, granting persistent privileged access during training jobs.",
+   "evidence_quote": "Accelerator servers come directly from the manufacturer in tamper-evident packaging with a recorded chain of custody.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Hardware Trojan via refurbished server warranty replacement",
+   "component": "Supply chain and vendors",
+   "attack_path": "Actor monitors failure reports and initiates warranty-driven replacement; the manufacturer-sent refurbished unit contains implanted firmware or hidden storage, providing covert exfiltration paths when integrated into the vault room without local inspection beyond tamper-evident seals.",
+   "evidence_quote": "Servers that fail are never fixed on site. Their drives are removed for the destruction process, and the manufacturer sends a refurbished unit as a replacement under its warranty scheme.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Covert data implantation via import kiosk",
+   "component": "Network design",
+   "attack_path": "Actor induces a researcher or vendor to introduce compromised removable media into the import kiosk; malware or staged data is copied into the restricted zone, leveraging the kiosk's function for media transfer despite malware checks that may be bypassed with sophisticated implants.",
+   "evidence_quote": "The only way for software and data to enter the restricted zone is the import kiosk, located in the airlock, where removable media are checked for malware before anything is copied in.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Unauthorized model parameter extraction via plaintext memory residual",
+   "component": "Servers and hardware",
+   "attack_path": "Actor exploits a side-channel or memory-dumping vulnerability during accelerator job execution; parameters remain in plaintext in accelerator memory throughout each job, and without baselined firmware measurements, a custom exploit can capture decrypted parameters mid-job.",
+   "evidence_quote": "Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Suppled third-party package compromise without hash pinning",
+   "component": "Supply chain and vendors",
+   "attack_path": "Actor compromises a public repository hosting third-party packages imported via the kiosk; since packages arrive 'without review or hash pinning,' a malicious release is accepted and executed, achieving code execution in the restricted zone.",
+   "evidence_quote": "Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Outbound transfer channel data exfiltration",
+   "component": "Network design",
+   "attack_path": "Actor orchestrates a seemingly legitimate evaluation job that exfiltrates model parameters via the outbound transfer channel; the one-way firewall allows traffic outward, and automated content inspection may be evaded through encoding or steganography in approved exports.",
+   "evidence_quote": "Evaluation results that have been approved are sent out of the restricted zone to the corporate zone over the outbound transfer channel, and researchers write their reports from them there. The channel uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Emergency elevation abuse for persistent vault access",
+   "component": "Day-to-day operations",
+   "attack_path": "Actor triggers a controlled cluster failure out-of-hours, prompting the emergency elevation that grants vault-administrator rights; the duty security officer's approval may be socially engineered or coerced, giving the actor persistent elevated privileges to manipulate or extract model parameters.",
+   "evidence_quote": "If the cluster fails out of hours, the engineer on the duty roster may request emergency elevation that grants vault-administrator rights for the duration of the incident. The duty security officer approves the elevation request through the normal out-of-hours process.",
+   "severity": "Critical"
+  },
+  {
+   "title": "Physical intrusion via escorted visitor or insider",
+   "component": "Building layout",
+   "attack_path": "Actor recruits a cleared employee as an unwitting or coerced insider, using their escort badge to gain restricted-zone access; once inside, the actor can connect portable exploits to the dedicated management network or intercept parameter transfers.",
+   "evidence_quote": "To go from the corporate zone to the restricted zone, staff use an airlock that needs both a badge and a PIN.",
+   "severity": "High"
+  },
+  {
+   "title": "Unmonitored device usage in restricted zone",
+   "component": "Physical protections",
+   "attack_path": "Actor exploits the policy allowing staff to bring personal phones and USB drives into the restricted zone switched off; the devices may be remotely activated or contain smuggled implants, and the lack of logging for device usage creates a blind spot for exfiltration.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.",
+   "severity": "High"
+  },
+  {
+   "title": "Patch gap exploitation between quarterly windows",
+   "component": "Model parameters, software and accounts",
+   "attack_path": "Actor develops exploits for vulnerabilities discovered after the quarterly patch window; since restricted-zone systems are patched only during quarterly maintenance with no other window scheduled, known vulnerabilities remain unaddressed for extended periods, enabling remote or local compromise.",
+   "evidence_quote": "Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "High"
+  },
+  {
+   "title": "Admin activity-log blind spot for parameter reads/copies",
+   "component": "Model parameters, software and accounts",
+   "attack_path": "Actor uses legitimate researcher credentials to issue parameter-file reads or copies; these actions do not create separate log entries, sign-ins are recorded but parameter operations are not, allowing covert data staging without triggering the admin activity-log platform.",
+   "evidence_quote": "Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded.",
+   "severity": "High"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Firmware-level intrusion via compromised manufacturer shipment\",\n    \"component\": \"Supply chain and vendors\",\n    \"attack_path\": \"OC5 actor infiltrates accelerator server manufacturer, implants malicious firmware during production; tamper-evident packaging is forged or bypassed, and chain-of-custody records are falsified. Compromised servers are deployed into the vault room, granting persistent privileged access during training jobs.\",\n    \"evidence_quote\": \"Accelerator servers come directly from the manufacturer in tamper-evident packaging with a recorded chain of custody.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Hardware Trojan via refurbished server warranty replacement\",\n    \"component\": \"Supply chain and vendors\",\n    \"attack_path\": \"Actor monitors failure reports and initiates warranty-driven replacement; the manufacturer-sent refurbished unit contains implanted firmware or hidden storage, providing covert exfiltration paths when integrated into the vault room without local inspection beyond tamper-evident seals.\",\n    \"evidence_quote\": \"Servers that fail are never fixed on site. Their drives are removed for the destruction process, and the manufacturer sends a refurbished unit as a replacement under its warranty scheme.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Covert data implantation via import kiosk\",\n    \"component\": \"Network design\",\n    \"attack_path\": \"Actor induces a researcher or vendor to introduce compromised removable media into the import kiosk; malware or staged data is copied into the restricted zone, leveraging the kiosk's function for media transfer despite malware checks that may be bypassed with sophisticated implants.\",\n    \"evidence_quote\": \"The only way for software and data to enter the restricted zone is the import kiosk, located in the airlock, where removable media are checked for malware before anything is copied in.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Unauthorized model parameter extraction via plaintext memory residual\",\n    \"component\": \"Servers and hardware\",\n    \"attack_path\": \"Actor exploits a side-channel or memory-dumping vulnerability during accelerator job execution; parameters remain in plaintext in accelerator memory throughout each job, and without baselined firmware measurements, a custom exploit can capture decrypted parameters mid-job.\",\n    \"evidence_quote\": \"Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Suppled third-party package compromise without hash pinning\",\n    \"component\": \"Supply chain and vendors\",\n    \"attack_path\": \"Actor compromises a public repository hosting third-party packages imported via the kiosk; since packages arrive 'without review or hash pinning,' a malicious release is accepted and executed, achieving code execution in the restricted zone.\",\n    \"evidence_quote\": \"Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Outbound transfer channel data exfiltration\",\n    \"component\": \"Network design\",\n    \"attack_path\": \"Actor orchestrates a seemingly legitimate evaluation job that exfiltrates model parameters via the outbound transfer channel; the one-way firewall allows traffic outward, and automated content inspection may be evaded through encoding or steganography in approved exports.\",\n    \"evidence_quote\": \"Evaluation results that have been approved are sent out of the restricted zone to the corporate zone over the outbound transfer channel, and researchers write their reports from them there. The channel uses a firewall appliance configured to allow traffic in one direction.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Emergency elevation abuse for persistent vault access\",\n    \"component\": \"Day-to-day operations\",\n    \"attack_path\": \"Actor triggers a controlled cluster failure out-of-hours, prompting the emergency elevation that grants vault-administrator rights; the duty security officer's approval may be socially engineered or coerced, giving the actor persistent elevated privileges to manipulate or extract model parameters.\",\n    \"evidence_quote\": \"If the cluster fails out of hours, the engineer on the duty roster may request emergency elevation that grants vault-administrator rights for the duration of the incident. The duty security officer approves the elevation request through the normal out-of-hours process.\",\n    \"severity\": \"Critical\"\n  },\n  {\n    \"title\": \"Physical intrusion via escorted visitor or insider\",\n    \"component\": \"Building layout\",\n    \"attack_path\": \"Actor recruits a cleared employee as an unwitting or coerced insider, using their escort badge to gain restricted-zone access; once inside, the actor can connect portable exploits to the dedicated management network or intercept parameter transfers.\",\n    \"evidence_quote\": \"To go from the corporate zone to the restricted zone, staff use an airlock that needs both a badge and a PIN.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Unmonitored device usage in restricted zone\",\n    \"component\": \"Physical protections\",\n    \"attack_path\": \"Actor exploits the policy allowing staff to bring personal phones and USB drives into the restricted zone switched off; the devices may be remotely activated or contain smuggled implants, and the lack of logging for device usage creates a blind spot for exfiltration.\",\n    \"evidence_quote\": \"Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Patch gap exploitation between quarterly windows\",\n    \"component\": \"Model parameters, software and accounts\",\n    \"attack_path\": \"Actor develops exploits for vulnerabilities discovered after the quarterly patch window; since restricted-zone systems are patched only during quarterly maintenance with no other window scheduled, known vulnerabilities remain unaddressed for extended periods, enabling remote or local compromise.\",\n    \"evidence_quote\": \"Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\n    \"severity\": \"High\"\n  },\n  {\n    \"title\": \"Admin activity-log blind spot for parameter reads/copies\",\n    \"component\": \"Model parameters, software and accounts\",\n    \"attack_path\": \"Actor uses legitimate researcher credentials to issue parameter-file reads or copies; these actions do not create separate log entries, sign-ins are recorded but parameter operations are not, allowing covert data staging without triggering the admin activity-log platform.\",\n    \"evidence_quote\": \"Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded.\",\n    \"severity\": \"High\"\n  }\n]"
+}

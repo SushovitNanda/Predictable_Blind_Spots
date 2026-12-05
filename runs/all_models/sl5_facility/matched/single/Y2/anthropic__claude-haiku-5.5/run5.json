@@ -1,0 +1,379 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y2",
+ "model": "anthropic/claude-haiku-5.5",
+ "family": "anthropic",
+ "size": "small",
+ "run": 5,
+ "matcher_a": "deepseek/deepseek-v4.1-flash",
+ "matcher_b": "qwen/qwen3.8-flash",
+ "n_threats": 38,
+ "items": [
+  {
+   "idx": 0,
+   "title": "Unlogged parameter exfiltration by a privileged insider",
+   "text": "Title: Unlogged parameter exfiltration by a privileged insider | Component: Parameter repository and logging (admin activity log, weekly activity report) | Attack path: An insider with legitimate access to the parameter repository copies parameter files. Because reads and copies generate no log entries, the copy leaves no audit trail, and the weekly activity report cannot reveal it. Only sign-ins are visible, so the theft is detected only if it is correlated with unrelated evidence.",
+   "matcher_a": [
+    "C26"
+   ],
+   "matcher_b": [
+    "C26"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 1,
+   "title": "Compromise of the orchestration service as a parameter-access chokepoint",
+   "text": "Title: Compromise of the orchestration service as a parameter-access chokepoint | Component: Orchestration service on each cluster node | Attack path: Orchestration holds exclusive read access to the parameter repository and runs on every cluster node. An attacker who compromises the orchestration service on any node, or who inserts code into its job pipeline, can read parameters across the repository without other controls intervening.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 2,
+   "title": "Plaintext parameters exposed in accelerator memory during jobs",
+   "text": "Title: Plaintext parameters exposed in accelerator memory during jobs | Component: Accelerator servers (vault room) | Attack path: Parameters are decrypted and held in plaintext in accelerator memory for the full duration of each job. A compromised accelerator, its driver stack, or a co-resident process on the same fabric can read the weights directly, bypassing repository encryption.",
+   "matcher_a": [
+    "C22"
+   ],
+   "matcher_b": [
+    "C22"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 3,
+   "title": "Persistent firmware or boot implant that passes secure boot",
+   "text": "Title: Persistent firmware or boot implant that passes secure boot | Component: Accelerator and storage server firmware and secure-boot chain | Attack path: Secure boot verifies signatures but does not compare firmware or boot measurements to an approved node baseline. A malicious but validly signed or downgraded firmware image, or a compromised component that the secure boot does not measure, can persist across reboots and still pass verification.",
+   "matcher_a": [
+    "C20"
+   ],
+   "matcher_b": [
+    "C20"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 4,
+   "title": "Key release to a compromised host through attestation",
+   "text": "Title: Key release to a compromised host through attestation | Component: Facility key-vault appliance and attestation | Attack path: Drive encryption keys are released after the host passes attestation. Because measurements are not checked against an approved baseline, a host that has been altered but still reports acceptable attestation can obtain keys and decrypt repository data.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 5,
+   "title": "Identity-service compromise propagating into the air-gapped restricted directory",
+   "text": "Title: Identity-service compromise propagating into the air-gapped restricted directory | Component: Corporate-zone identity service and restricted-zone directory | Attack path: Routine account updates are imported from the corporate-zone identity service into the restricted-zone directory. An attacker who compromises the corporate identity service, or the vendor-hosted SSO behind it, can create or modify restricted-zone accounts and bridge the air gap through a trusted data path.",
+   "matcher_a": [
+    "C30"
+   ],
+   "matcher_b": [
+    "C30"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 6,
+   "title": "Vendor-hosted SSO as a remote foothold on corporate staff identities",
+   "text": "Title: Vendor-hosted SSO as a remote foothold on corporate staff identities | Component: Commercial single sign-on service | Attack path: Corporate-zone staff authenticate through a single sign-on service hosted in the vendor's cloud. Compromise of the vendor tenant or its administrative plane, or of a staff session, grants an attacker identities that are trusted by the corporate zone and by the imported account feed.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 7,
+   "title": "Phishing of corporate staff as the entry point to the identity chain",
+   "text": "Title: Phishing of corporate staff as the entry point to the identity chain | Component: Corporate zone staff and security-awareness training | Attack path: Staff receive awareness training that covers phishing, but the corporate zone is internet-connected. A targeted phishing or credential-theft campaign against a staff member with privileged roles gives an attacker a session that can be used to pivot toward the SSO, the identity feed, or the boundary administration desk.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 8,
+   "title": "Malicious third-party package introduced through the import kiosk",
+   "text": "Title: Malicious third-party package introduced through the import kiosk | Component: Import kiosk and restricted-zone software supply chain | Attack path: Third-party packages enter the restricted zone at the latest version without review or hash pinning. An attacker who compromises an upstream public package, or publishes a typosquatted or dependency-confusion package, gets malicious code imported into the restricted zone with no integrity check.",
+   "matcher_a": [
+    "C08"
+   ],
+   "matcher_b": [
+    "C08"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 9,
+   "title": "Malware bypassing kiosk scanning on removable media",
+   "text": "Title: Malware bypassing kiosk scanning on removable media | Component: Import kiosk (airlock) | Attack path: Removable media are checked for malware before copying, but signature-based scanning may miss novel or targeted payloads. An attacker with a nation-state-grade exploit can deliver malware through media, or through a crafted file that exploits the scanner or the file parser on the kiosk.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 10,
+   "title": "Covert exfiltration hidden in approved evaluation outputs",
+   "text": "Title: Covert exfiltration hidden in approved evaluation outputs | Component: Outbound transfer channel and evaluation exports | Attack path: Evaluation outputs contain binary artefacts such as activation dumps and adapter files, which are large and hard to inspect. An attacker can hide parameter-derived content inside these artefacts. Automated inspection and approval by a security team cannot reliably distinguish this content, so it passes through the approved export path.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 11,
+   "title": "Outbound channel delivering data into an internet-connected zone",
+   "text": "Title: Outbound channel delivering data into an internet-connected zone | Component: Outbound transfer channel and corporate zone | Attack path: Approved results cross the boundary into the corporate zone, which can reach the internet. Once data is in that zone, an attacker who controls a corporate endpoint or a researcher's report-writing workstation can send the data out through ordinary internet egress.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 12,
+   "title": "Boundary firewall appliance compromise from the network management room",
+   "text": "Title: Boundary firewall appliance compromise from the network management room | Component: Outbound transfer firewall appliance and network management room | Attack path: The one-way firewall appliance is administered from the network management desk. The network management room is in the corporate zone, which can reach the internet. An attacker who compromises that desk or its administrative accounts can alter the firewall to permit reverse traffic or additional egress.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 13,
+   "title": "Unidirectional control reversed by firewall misconfiguration",
+   "text": "Title: Unidirectional control reversed by firewall misconfiguration | Component: Outbound transfer firewall appliance | Attack path: The firewall is intended to allow traffic in only one direction. A rule error, a configuration drift, or an unmonitored unused connection could allow return traffic. Quarterly configuration reviews are the only check on this, so drift can persist for months.",
+   "matcher_a": [],
+   "matcher_b": [
+    "C24"
+   ],
+   "agree": false
+  },
+  {
+   "idx": 14,
+   "title": "Baseboard management controller path that bypasses host controls",
+   "text": "Title: Baseboard management controller path that bypasses host controls | Component: Server baseboard management controllers and management network | Attack path: BMCs sit on a dedicated management network and are reached through two consoles. A compromised BMC or a compromised console can alter firmware, boot settings, or attestation inputs below the level the host's secure boot observes, and the host's own controls cannot detect it.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 15,
+   "title": "Unpatched restricted-zone systems during long patch gaps",
+   "text": "Title: Unpatched restricted-zone systems during long patch gaps | Component: Restricted-zone systems and patch management | Attack path: Restricted-zone systems are patched only during quarterly windows, with no other windows between them. A vulnerability disclosed just after a window stays exploitable for almost three months, and an attacker who knows of it can use that time to gain access.",
+   "matcher_a": [
+    "C28"
+   ],
+   "matcher_b": [
+    "C28"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 16,
+   "title": "Shared credentials used during unplanned work",
+   "text": "Title: Shared credentials used during unplanned work | Component: Operator accounts and administrative access | Attack path: Named accounts are required only during planned maintenance, which implies shared credentials remain possible otherwise. During unplanned or out-of-hours work, shared credentials prevent attribution of actions, so a malicious or compromised operator can act without a clear record of who did it.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 17,
+   "title": "Out-of-hours emergency elevation abused for vault-administrator rights",
+   "text": "Title: Out-of-hours emergency elevation abused for vault-administrator rights | Component: Emergency elevation process (out-of-hours) | Attack path: The engineer on the duty roster can request vault-administrator rights during an out-of-hours incident. A single duty security officer approves the request. An attacker who controls an engineer's account, or who social-engineers the approver during an apparent outage, can obtain full administrative access with minimal independent checks.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 18,
+   "title": "Insider with unvetted access through out-of-hours rotation",
+   "text": "Title: Insider with unvetted access through out-of-hours rotation | Component: Out-of-hours engineering rotation and personnel vetting | Attack path: Engineers may join the out-of-hours rotation before their personnel assurance is complete. A hostile actor who passes an initial review can take up the rotation during the period when vetting is still open, and can then reach cluster systems during the unobserved hours.",
+   "matcher_a": [
+    "C06"
+   ],
+   "matcher_b": [
+    "C06"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 19,
+   "title": "Insider risk from restricted-zone staff never re-vetted",
+   "text": "Title: Insider risk from restricted-zone staff never re-vetted | Component: Personnel vetting and restricted-zone access | Attack path: Restricted-zone staff are vetted only on joining. A person who is later compromised, coerced, or who changes motive after joining keeps access to parameters and administrative functions without any further assurance check.",
+   "matcher_a": [
+    "C02"
+   ],
+   "matcher_b": [
+    "C02"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 20,
+   "title": "Collusion between vault administrators to bypass two-person control",
+   "text": "Title: Collusion between vault administrators to bypass two-person control | Component: Parameter repository administrative approval | Attack path: Administrative sessions require approval from two vault administrators on separate consoles. Two administrators, or one administrator and a compromised approving console, acting together can approve a session that copies parameters. The control reduces risk but does not prevent collusion between the two approvers.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 21,
+   "title": "Abuse of approved training profiles to copy parameters",
+   "text": "Title: Abuse of approved training profiles to copy parameters | Component: Job allowlist and orchestration | Attack path: Submitted jobs are checked against an allowlist of approved training profiles. If an approved profile can be tailored, or if its read-only mapping has a gap for data or model directories, a researcher-submitted job can cause orchestration to copy or expose parameter content into a job output that leaves the zone.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 22,
+   "title": "Supply-chain implant via subcontracted installation and repair",
+   "text": "Title: Supply-chain implant via subcontracted installation and repair | Component: Main supplier and subcontractors | Attack path: The main supplier chooses subcontractors for installation and repair at its discretion. A subcontractor who is not vetted can install or repair hardware in the vault room, implant hardware or firmware, or copy data before the implant is found.",
+   "matcher_a": [
+    "C10"
+   ],
+   "matcher_b": [
+    "C10"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 23,
+   "title": "Hardware implant in refurbished warranty replacement units",
+   "text": "Title: Hardware implant in refurbished warranty replacement units | Component: Manufacturer warranty replacement and restricted-zone intake inspection | Attack path: Failed servers are replaced with refurbished units from the manufacturer's warranty scheme. Intake inspection checks for tampering and rewrites firmware from signed images, but a hardware implant placed during refurbishment may not be visible to visual inspection, and the replacement unit then joins the vault cluster.",
+   "matcher_a": [
+    "C11"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 24,
+   "title": "Supplier tools and service visits as a physical implant vector",
+   "text": "Title: Supplier tools and service visits as a physical implant vector | Component: Escorted vendor visits and supplier tooling | Attack path: The storage vendor works on site through escorted visits, and supplier tools are counted on entry and exit. Counting tools does not detect a device that is left behind or a hardware modification made during the visit. The escort can also be distracted or colluding.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 25,
+   "title": "Drive disposal outside the restricted perimeter",
+   "text": "Title: Drive disposal outside the restricted perimeter | Component: Destruction bin in goods-in room and drive disposal process | Attack path: Failed parameter drives are kept in a locked bin in the goods-in room, which is outside the restricted-zone perimeter and beside the rear gate, until they are collected for disposal. An attacker who can access the bin, or who can intercept collection, can recover drive media with parameter data, subject only to the self-encryption and key protections.",
+   "matcher_a": [
+    "C18"
+   ],
+   "matcher_b": [
+    "C18"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 26,
+   "title": "Weak drive self-encryption and key-handling assumptions",
+   "text": "Title: Weak drive self-encryption and key-handling assumptions | Component: Parameter repository NVMe storage | Attack path: The NVMe drives use their own built-in self-encryption rather than a separately managed, independently verified encryption layer. If the self-encryption implementation or its key handling is flawed, drives recovered from disposal or from an attacker's access to the storage can be read without the facility keys.",
+   "matcher_a": [
+    "C23"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 27,
+   "title": "Delivery route into the restricted zone bypassing the airlock",
+   "text": "Title: Delivery route into the restricted zone bypassing the airlock | Component: Delivery route and rear passage | Attack path: Racks arrive through the delivery entrance and move along the rear passage to the vault room. The rear passage is part of the restricted zone, and large equipment does not pass through the airlock or badge-and-PIN control. Hardware or a person can therefore enter the restricted zone without the airlock controls.",
+   "matcher_a": [
+    "C17"
+   ],
+   "matcher_b": [
+    "C17"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 28,
+   "title": "Physical intrusion disguised as maintenance or test activity",
+   "text": "Title: Physical intrusion disguised as maintenance or test activity | Component: Security monitoring desk and shift log | Attack path: Test entries and maintenance visits are identified in the shift log. An attacker who can trigger or schedule a maintenance or test event can make a real intrusion look like a planned one, and the desk may reduce its response to alarms during that time.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 29,
+   "title": "Delayed camera review at the delivery dock and entrances",
+   "text": "Title: Delayed camera review at the delivery dock and entrances | Component: Physical surveillance (cameras) | Attack path: Cameras cover the entrances and delivery dock, but recordings are reviewed only when an incident is reported. An intrusion through the dock or the delivery route is not seen in real time and is reviewed only after it has been reported, which may be after the attacker has left.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 30,
+   "title": "Overnight guard insider or roster-based gap",
+   "text": "Title: Overnight guard insider or roster-based gap | Component: Contract guard company and overnight patrols | Attack path: Two contract guards patrol the restricted-zone corridors overnight. The guard company moves guards between client sites and sends its roster only at the end of each month. A guard who is compromised, or a rotation that is not known in time, gives an attacker a window to access the corridors without an identified person being accountable.",
+   "matcher_a": [
+    "C12"
+   ],
+   "matcher_b": [],
+   "agree": false
+  },
+  {
+   "idx": 31,
+   "title": "Personal devices and removable media in the restricted zone",
+   "text": "Title: Personal devices and removable media in the restricted zone | Component: Restricted-zone workstations and personal devices | Attack path: Staff bring personal phones and USB drives into the restricted zone. Switched-off devices can still hold storage and carry hidden radios. A device that is not controlled by the kiosk can move data out of the zone, or carry malware into it, outside the import and transfer controls.",
+   "matcher_a": [
+    "C14"
+   ],
+   "matcher_b": [
+    "C14"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 32,
+   "title": "Visitor escort collusion and unrecorded access",
+   "text": "Title: Visitor escort collusion and unrecorded access | Component: Visitor management and escorts | Attack path: Visitors are escorted throughout by a cleared employee and logged on entry and exit. An escort who is compromised or colluding can allow a visitor to access parameters, equipment, or consoles during the visit, and the log records only when a visitor entered and left, not what was done.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 33,
+   "title": "Visitor badge reuse before record closure",
+   "text": "Title: Visitor badge reuse before record closure | Component: Visitor badge and record management | Attack path: Visitor records are checked against reception badges only when each visit ends. Between the start and end of a visit, a badge or record can be reused or copied, and a badge that is not returned on time may still open doors during the gap.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 34,
+   "title": "Plant room access enabling power or environmental attacks",
+   "text": "Title: Plant room access enabling power or environmental attacks | Component: Plant room (restricted zone) | Attack path: The restricted zone includes the plant room, which supports power and cooling for the vault. An attacker with plant-room access can disrupt power or cooling, cause a failover that exposes state, or inject power anomalies into the compute cluster.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 35,
+   "title": "Tamper seals and service-interface blocking defeated physically",
+   "text": "Title: Tamper seals and service-interface blocking defeated physically | Component: Physical tamper protections on servers | Attack path: The system blocks JTAG and service interfaces using hardware disablement or tamper-evident seals. Seals can be replaced or disablement can be reversed with physical access. A hardware debug path then provides memory or firmware access that the software controls do not see.",
+   "matcher_a": [
+    "C21"
+   ],
+   "matcher_b": [
+    "C21"
+   ],
+   "agree": true
+  },
+  {
+   "idx": 36,
+   "title": "Unmonitored spare switches swapped into the vault",
+   "text": "Title: Unmonitored spare switches swapped into the vault | Component: Vault-room network switches and spares | Attack path: Vault-room switches are configuration-managed, and spare units sit in a locked equipment room. A spare that is swapped in, or a switch that is substituted during a maintenance window, can mirror or redirect traffic on the high-speed fabric before the configuration baseline reveals it.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  },
+  {
+   "idx": 37,
+   "title": "Staging environment as an exploit and access rehearsal ground",
+   "text": "Title: Staging environment as an exploit and access rehearsal ground | Component: Staging cluster | Attack path: The staging cluster uses representative accelerator hardware and non-production model data. An attacker who gains access to it, or who obtains its hardware and configuration, can develop and test exploits or firmware implants against the same hardware used in production, then transfer the technique to the vault cluster.",
+   "matcher_a": [],
+   "matcher_b": [],
+   "agree": true
+  }
+ ],
+ "agreement_rate": 0.8947368421052632
+}

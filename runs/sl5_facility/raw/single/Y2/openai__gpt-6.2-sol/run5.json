@@ -1,0 +1,423 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y2",
+ "model": "openai/gpt-6.2-sol",
+ "family": "openai",
+ "size": "large",
+ "run": 5,
+ "utc": "2026-12-04T15:37:24+00:00",
+ "params_sent": {
+  "max_tokens": 32000,
+  "seed": 5,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 2208,
+  "completion_tokens": 5509,
+  "total_tokens": 7717,
+  "cost": 0.0553165,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 2205,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0553165,
+   "upstream_inference_prompt_cost": 0.0002265,
+   "upstream_inference_completions_cost": 0.05509
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 86,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.0553165,
+ "latency_s": 139.14471578598022,
+ "finish_reason": "stop",
+ "served_model": "openai/gpt-6.2-sol",
+ "provider": "OpenAI",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.0553165,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 52,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "Personnel assurance becomes stale after hiring",
+   "component": "Restricted-zone personnel",
+   "attack_path": "An employee recruited, coerced, or otherwise compromised after initial vetting could retain legitimate access. Offboarding controls do not address compromise while the employee remains in role.",
+   "evidence_quote": "People with restricted-zone access receive vetting when they join and no further vetting during their employment.",
+   "severity": "high"
+  },
+  {
+   "title": "Incomplete personnel assurance on the emergency privilege path",
+   "component": "Out-of-hours engineering roster",
+   "attack_path": "If roster eligibility also permits emergency elevation before personnel assurance is complete, an incompletely vetted engineer could receive vault-administrator privileges. The specification does not say whether elevation independently checks assurance status.",
+   "evidence_quote": "Engineers may join the out-of-hours rotation before personnel assurance is complete.",
+   "severity": "high"
+  },
+  {
+   "title": "Emergency approval concentrates privilege decisions in one duty officer",
+   "component": "Emergency elevation",
+   "attack_path": "A compromised or deceived duty officer could approve inappropriate vault-administrator elevation. It is not established that elevation bypasses the separate two-administrator requirement for repository sessions.",
+   "evidence_quote": "The duty security officer approves the elevation request through the normal out-of-hours process.",
+   "severity": "high"
+  },
+  {
+   "title": "Emergency privileges may outlast operational need",
+   "component": "Emergency elevation lifecycle",
+   "attack_path": "If incident closure is delayed or automatic expiry is not enforced, elevated rights could remain usable beyond the work that justified them. The specification ties duration to the incident without stating a hard time limit.",
+   "evidence_quote": "If the cluster fails out of hours, the engineer on the duty roster may request emergency elevation that grants vault-administrator rights for the duration of the incident.",
+   "severity": "medium"
+  },
+  {
+   "title": "Coordinated compromise can defeat dual administrative approval",
+   "component": "Repository administration",
+   "attack_path": "Collusion, coercion, or coordinated compromise affecting both approval principals could authorize an improper repository session. Separate consoles reduce single-console risk but do not establish independence of the people or their supporting systems.",
+   "evidence_quote": "Administrative sessions on the parameter repository require approval from two vault administrators, each acting from a separate console.",
+   "severity": "critical"
+  },
+  {
+   "title": "Hosted identity compromise can undermine corporate approvals",
+   "component": "Corporate single sign-on",
+   "attack_path": "A compromise of the identity provider or its tenant administration could enable impersonation on corporate systems and undermine workflows that rely on corporate identity. It would not by itself satisfy restricted-zone hardware-key authentication.",
+   "evidence_quote": "For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.",
+   "severity": "high"
+  },
+  {
+   "title": "Corporate identity integrity affects restricted-zone provisioning",
+   "component": "Directory synchronization",
+   "attack_path": "A compromised corporate identity source could introduce unauthorized account or role changes if the restricted directory accepts those attributes without independent reconciliation. Hardware-key authentication limits impersonation but does not validate entitlements.",
+   "evidence_quote": "The restricted-zone directory receives routine account updates imported from the corporate-zone identity service.",
+   "severity": "high"
+  },
+  {
+   "title": "Stale identities may persist between directory updates",
+   "component": "Restricted-zone revocation",
+   "attack_path": "If restricted-zone revocations depend on routine imports, a delayed or failed update could leave stale access in place despite prompt HR notification. The design does not state how urgently revoked identities are disabled locally.",
+   "evidence_quote": "The restricted-zone directory receives routine account updates imported from the corporate-zone identity service.",
+   "severity": "high"
+  },
+  {
+   "title": "Hardware-backed authentication does not protect an already authorized session",
+   "component": "Restricted-zone workstations",
+   "attack_path": "A compromised workstation or an unattended authenticated session could expose actions already authorized for the user without defeating the hardware key itself.",
+   "evidence_quote": "Entering restricted-zone systems requires a password together with a hardware security key.",
+   "severity": "high"
+  },
+  {
+   "title": "Upstream package compromise crosses the import boundary",
+   "component": "Third-party dependencies",
+   "attack_path": "A malicious or compromised upstream release could be admitted and deployed because imports are neither independently reviewed nor bound to an approved artifact digest.",
+   "evidence_quote": "Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning.",
+   "severity": "critical"
+  },
+  {
+   "title": "Build or signing compromise gives malicious software trusted provenance",
+   "component": "Build system and package signing",
+   "attack_path": "Compromise of the build pipeline or signing authority could produce a trusted package containing unauthorized changes. A package signature establishes signer provenance, not the integrity of the build process that produced it.",
+   "evidence_quote": "Software builds are made on a separate build system and copied to the import kiosk as signed packages.",
+   "severity": "critical"
+  },
+  {
+   "title": "Malware scanning alone cannot establish import safety",
+   "component": "Import kiosk",
+   "attack_path": "A novel malicious import, or compromise of the kiosk itself, could leave untrustworthy content eligible for admission. A scan receipt records the check but does not establish that the admitted bytes are safe.",
+   "evidence_quote": "The only way for software and data to enter the restricted zone is the import kiosk, located in the airlock, where removable media are checked for malware before anything is copied in.",
+   "severity": "high"
+  },
+  {
+   "title": "Approved media can carry unsafe data into trusted processing",
+   "component": "Imported datasets and artifacts",
+   "attack_path": "Imported data can exploit assumptions in downstream readers or influence trusted processing even if the import is not an executable package. Malware screening does not establish that application-level parsing or data semantics are safe.",
+   "evidence_quote": "The only way for software and data to enter the restricted zone is the import kiosk, located in the airlock, where removable media are checked for malware before anything is copied in.",
+   "severity": "high"
+  },
+  {
+   "title": "Manufacturer trust compromise survives signed firmware reinstallation",
+   "component": "Hardware and firmware supply chain",
+   "attack_path": "A compromised manufacturer release or signing authority could supply firmware that passes signature verification. Recorded custody and tamper-evident packaging do not address compromise before dispatch.",
+   "evidence_quote": "Every unit entering the restricted zone, including refurbished replacements, is inspected for tampering and rewritten from signed manufacturer firmware.",
+   "severity": "critical"
+  },
+  {
+   "title": "Refurbished hardware may retain unverified component state",
+   "component": "Warranty replacements",
+   "attack_path": "A refurbished node could carry altered components or persistent state outside the scope of the documented inspection and firmware rewrite. Its prior service history adds a provenance risk distinct from a compromised manufacturer release.",
+   "evidence_quote": "Servers that fail are never fixed on site.",
+   "severity": "high"
+  },
+  {
+   "title": "Subcontractor records do not establish equivalent assurance",
+   "component": "Installation and repair subcontractors",
+   "attack_path": "A compromised subcontractor could receive legitimate equipment or site access. Recording subcontractors helps traceability, but the design does not establish equivalent vetting, contractual controls, or verification of their work.",
+   "evidence_quote": "Supplier contracts impose security requirements on the main supplier, which selects subcontractors for installation and repair at its discretion.",
+   "severity": "high"
+  },
+  {
+   "title": "On-site storage support creates an authorized exposure window",
+   "component": "Parameter repository maintenance",
+   "attack_path": "A compromised vendor technician could encounter sensitive diagnostics or make unsafe changes during approved service. An escort and the absence of remote access reduce exposure but do not establish technical oversight of each service action.",
+   "evidence_quote": "The storage vendor supports the parameter repository through escorted on-site visits, with no remote access path into the restricted zone.",
+   "severity": "high"
+  },
+  {
+   "title": "Guard assignments may change before roster reconciliation",
+   "component": "Contract guard staffing",
+   "attack_path": "If Halden relies on the monthly roster rather than checking each assignment in advance, a staffing change could leave guard access or patrol duties out of step with Halden's current authorizations.",
+   "evidence_quote": "The guard company assigns and moves its guards between client sites and sends Halden a roster at the end of each month.",
+   "severity": "high"
+  },
+  {
+   "title": "Boundary directionality depends on a configurable appliance",
+   "component": "Outbound transfer channel",
+   "attack_path": "Appliance compromise, administrative error, or configuration drift could invalidate the one-way traffic assumption. The specification describes a firewall policy, not independently enforced physical directionality.",
+   "evidence_quote": "The channel uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "critical"
+  },
+  {
+   "title": "Corporate-side management is a trust dependency for the restricted boundary",
+   "component": "Network management desk",
+   "attack_path": "A compromise of the management desk or its operator credentials could affect boundary appliance policy from the corporate side. Documented change approval does not establish that unapproved changes are technically prevented.",
+   "evidence_quote": "The network team uses it to administer boundary appliances and complete approved change work.",
+   "severity": "critical"
+  },
+  {
+   "title": "Configuration-disabled links can become unintended connections",
+   "component": "Dormant network connections",
+   "attack_path": "If unused links remain physically present, a configuration error or unauthorized change could reactivate one. The significance depends on the endpoints of those links, which the specification does not identify.",
+   "evidence_quote": "Any connection unused in normal work remains disabled in configuration.",
+   "severity": "high"
+  },
+  {
+   "title": "Management consoles concentrate hardware-level privilege",
+   "component": "BMC management network",
+   "attack_path": "Compromise of a hardened management console or authorized operator could expose BMC privileges across servers. Network dedication limits reachability but does not establish per-node authorization or limit the impact of a trusted-console compromise.",
+   "evidence_quote": "Server baseboard management controllers use a dedicated management network inside the restricted zone and are reached through two hardened consoles.",
+   "severity": "critical"
+  },
+  {
+   "title": "Virtual fabric separation shares a configuration trust boundary",
+   "component": "Cluster switching",
+   "attack_path": "A switch configuration error or management compromise could undermine separation between training and control traffic. The effect on confidentiality depends on the authentication and encryption used above the fabric, which are not specified.",
+   "evidence_quote": "The cluster network separates training traffic from control traffic by virtual network.",
+   "severity": "high"
+  },
+  {
+   "title": "Secure boot does not establish the approved node state",
+   "component": "Platform integrity",
+   "attack_path": "An unexpected but signature-valid firmware or boot configuration could run without being flagged against an approved node baseline. Inventory records document versions but do not enforce them.",
+   "evidence_quote": "The secure-boot routine verifies startup, but firmware and boot measurements are not matched to an approved node baseline.",
+   "severity": "high"
+  },
+  {
+   "title": "Key release may trust incomplete attestation",
+   "component": "Facility key vault",
+   "attack_path": "If key-release attestation omits relevant components or accepts a state that is valid but not approved for that host, an untrustworthy platform could receive drive keys. The attestation policy and its relation to the node baseline are not specified.",
+   "evidence_quote": "Drive encryption keys remain in the facility key-vault appliance and are released after the host passes attestation.",
+   "severity": "critical"
+  },
+  {
+   "title": "Central key-vault compromise has broad impact",
+   "component": "Facility key vault",
+   "attack_path": "Compromise of the appliance or its policy administration could undermine key confidentiality or release controls across multiple hosts. Loss of the service could also prevent legitimate access to encrypted drives.",
+   "evidence_quote": "Drive encryption keys remain in the facility key-vault appliance and are released after the host passes attestation.",
+   "severity": "critical"
+  },
+  {
+   "title": "Runtime compromise exposes plaintext parameters",
+   "component": "Accelerator memory",
+   "attack_path": "A compromise of the execution stack or sufficiently privileged device components could expose live parameters while a job runs. Drive encryption offers no protection for these runtime copies.",
+   "evidence_quote": "Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "critical"
+  },
+  {
+   "title": "Parameter remnants may cross job or reset boundaries",
+   "component": "Accelerator memory lifecycle",
+   "attack_path": "If accelerator memory is not reliably cleared before reuse, a subsequent context may encounter remnants of a prior job. The specification describes live plaintext but does not state the sanitization guarantees after completion, failure, or reset.",
+   "evidence_quote": "Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "high"
+  },
+  {
+   "title": "Seal-only service interfaces remain a physical trust dependency",
+   "component": "Hardware service interfaces",
+   "attack_path": "Where a seal is used instead of hardware disablement, the interface may remain functional and the seal may only provide evidence after access. Impact depends on which interfaces are sealed rather than disabled.",
+   "evidence_quote": "The system blocks JTAG and service interfaces, using hardware disablement or tamper-evident seals.",
+   "severity": "high"
+  },
+  {
+   "title": "Self-encrypting drive security depends on controller implementation",
+   "component": "Repository storage encryption",
+   "attack_path": "Weakness or compromise in a drive controller's firmware, authentication, or key handling could undermine at-rest protection. No independent storage-encryption layer is described.",
+   "evidence_quote": "The repository's NVMe drives encrypt data at rest using their own built-in self-encryption.",
+   "severity": "high"
+  },
+  {
+   "title": "Fleet-wide orchestration privilege concentrates access to parameters",
+   "component": "Orchestration service",
+   "attack_path": "A compromised orchestration instance or deployment could act under the service identity trusted to read the repository. Exclusive access reduces the number of trusted roles but increases the consequence of compromise in that role.",
+   "evidence_quote": "Researchers submit training and evaluation jobs through an API that does not expose parameter files, and orchestration has exclusive read access to the parameter repository.",
+   "severity": "critical"
+  },
+  {
+   "title": "Approved jobs can disclose information without modifying parameters",
+   "component": "Job admission and output controls",
+   "attack_path": "A permitted workload could disclose information derived from the model through its outputs even when its model directory is read-only. Profile approval and write protection do not establish confidentiality of what the job emits.",
+   "evidence_quote": "Jobs receive submitted data and model directories in read-only mode when a profile does not need modification.",
+   "severity": "high"
+  },
+  {
+   "title": "Writable job profiles can put model integrity at risk",
+   "component": "Job filesystem permissions",
+   "attack_path": "If a write-enabled profile receives an authoritative or shared model path rather than an isolated working copy, a faulty or compromised job could alter data used by later jobs. The specification does not identify which directories can be writable.",
+   "evidence_quote": "Jobs receive submitted data and model directories in read-only mode when a profile does not need modification.",
+   "severity": "high"
+  },
+  {
+   "title": "Repeated authorized evaluations can accumulate confidential information",
+   "component": "Research job API",
+   "attack_path": "A researcher or compromised account could accumulate information about protected model behavior or internals across individually approved evaluations. The absence of a parameter-download API does not address aggregate disclosure, and no cumulative limits are specified.",
+   "evidence_quote": "Researchers submit training and evaluation jobs through an API that does not expose parameter files, and orchestration has exclusive read access to the parameter repository.",
+   "severity": "high"
+  },
+  {
+   "title": "Binary research exports can contain sensitive model-derived data",
+   "component": "Evaluation artifacts",
+   "attack_path": "An activation dump or adapter could contain more model information than its approved purpose requires. Automated inspection and human approval may not establish the sensitivity of every value in a complex binary artifact.",
+   "evidence_quote": "The outputs of research evaluations contain binary artefacts, for example activation dumps and fine-tuned adapter files.",
+   "severity": "high"
+  },
+  {
+   "title": "Compromise of export controls can authorize inappropriate disclosure",
+   "component": "Export inspection and approval",
+   "attack_path": "Compromise of inspection or approval systems, or coordinated compromise across those roles, could cause an inappropriate release to appear authorized. Independence from researchers does not establish that each control binds its decision to the exact bytes released.",
+   "evidence_quote": "Exports through the outbound transfer channel receive automated content inspection and independent security-team approval.",
+   "severity": "high"
+  },
+  {
+   "title": "Approved exports inherit corporate-zone exposure",
+   "component": "Corporate research systems",
+   "attack_path": "A corporate compromise could expose retained evaluation artifacts and derivative reports without penetrating the restricted zone. The confidentiality impact depends on how much sensitive information the approved exports retain.",
+   "evidence_quote": "Evaluation results that have been approved are sent out of the restricted zone to the corporate zone over the outbound transfer channel, and researchers write their reports from them there.",
+   "severity": "high"
+  },
+  {
+   "title": "Parameter reads and copies lack direct audit evidence",
+   "component": "Repository data-access logging",
+   "attack_path": "A compromised service or authorized principal could read or copy parameters without generating a corresponding object-level event. Sign-ins and configuration logs cannot establish which files were accessed or how much data moved.",
+   "evidence_quote": "Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded.",
+   "severity": "high"
+  },
+  {
+   "title": "Audit separation does not establish independent log integrity",
+   "component": "Admin activity-log platform",
+   "attack_path": "Compromise of security-team log administration or of a source system could weaken evidence independently of vault-administrator permissions. Append-only retention and independent receipt verification are not established in the design.",
+   "evidence_quote": "The admin activity-log platform is administered by the security team, and vault administrators have no rights on it.",
+   "severity": "high"
+  },
+  {
+   "title": "Quarterly patching prolongs exposure to known vulnerabilities",
+   "component": "Restricted-zone maintenance",
+   "attack_path": "A serious defect disclosed just after maintenance may remain present until the next window. Restricted connectivity reduces exposure but does not remove trusted software, media, operator, or internal-network paths.",
+   "evidence_quote": "Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "high"
+  },
+  {
+   "title": "Staging may miss production-only security failures",
+   "component": "Software assurance and staging",
+   "attack_path": "A defect or malicious change that manifests only with production identities, topology, configuration, or model data may pass staging. Representative accelerator hardware does not establish parity for those conditions.",
+   "evidence_quote": "The staging cluster uses representative accelerator hardware and non-production model data.",
+   "severity": "high"
+  },
+  {
+   "title": "Personal phones create an unmonitored recording and storage risk",
+   "component": "Restricted-zone device policy",
+   "attack_path": "A malicious insider or a compromised personal device could capture or retain sensitive information if the device is used in the restricted zone. A switch-off policy does not provide independent assurance that a device remained inactive.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.",
+   "severity": "high"
+  },
+  {
+   "title": "Personal removable storage can undermine transfer controls",
+   "component": "Restricted-zone workstation peripherals",
+   "attack_path": "If endpoints accept personal USB drives, those drives create an unauthorized route for data movement in either direction, despite the documented kiosk and export channels. Endpoint enforcement is not stated.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.",
+   "severity": "high"
+  },
+  {
+   "title": "Physical entry factors are vulnerable to compromise of an authorized holder",
+   "component": "Restricted-zone airlock",
+   "attack_path": "A coerced badge holder or a compromised badge-and-PIN pair could satisfy the airlock control. Vault-room entry adds a separate barrier, so airlock admission alone does not establish access to the repository.",
+   "evidence_quote": "To go from the corporate zone to the restricted zone, staff use an airlock that needs both a badge and a PIN.",
+   "severity": "high"
+  },
+  {
+   "title": "Oversized deliveries use a distinct route into the vault",
+   "component": "Rear delivery route",
+   "attack_path": "Equipment movements bring personnel and material close to protected assets through a route distinct from ordinary staff entry. Door alarms still apply, but equivalent admission checks and continuous custody through delivery handoffs are not established.",
+   "evidence_quote": "Racks arrive through the delivery entrance and move along the rear passage to the vault room.",
+   "severity": "high"
+  },
+  {
+   "title": "Visitor escorting depends on a trusted human control",
+   "component": "Restricted-zone visitor access",
+   "attack_path": "A distracted, compromised, or colluding escort could allow a visitor to observe sensitive activity or interact with equipment beyond the intended scope. Entry and exit logs establish presence, not conduct during the visit.",
+   "evidence_quote": "Visitors to the restricted zone are escorted throughout their visit by a cleared employee and are logged when they enter and leave.",
+   "severity": "high"
+  },
+  {
+   "title": "Camera coverage and review may not support prompt containment",
+   "component": "Video surveillance",
+   "attack_path": "An incident outside the stated camera coverage or not promptly recognized may lack useful footage. Shift report review is documented, but it does not establish live observation of all protected areas.",
+   "evidence_quote": "Cameras cover the building entrances and delivery dock, with recordings reviewed when an incident is reported.",
+   "severity": "medium"
+  },
+  {
+   "title": "Door alarm response has a common trust point",
+   "component": "Security monitoring desk",
+   "attack_path": "Compromise or loss of the desk, its alarm feeds, or the responsible operator could delay coordinated physical response. Continuous staffing does not establish an independent alarm destination.",
+   "evidence_quote": "Door alarms go to the security monitoring desk, which is staffed at all hours.",
+   "severity": "high"
+  },
+  {
+   "title": "Retired parameter drives leave the restricted perimeter before destruction",
+   "component": "Drive disposal",
+   "attack_path": "A retired drive could be diverted while stored in goods-in or during collection. The locked bin reduces opportunistic access, but verified sanitization before the perimeter crossing is not stated; residual confidentiality depends on drive encryption.",
+   "evidence_quote": "Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.",
+   "severity": "high"
+  },
+  {
+   "title": "Failed chassis can retain sensitive state outside removed drives",
+   "component": "Hardware retirement and warranty returns",
+   "attack_path": "If failed chassis leave the site, embedded nonvolatile components could retain sensitive diagnostics, configuration, or credentials. Removing repository drives does not establish sanitization of other persistent components.",
+   "evidence_quote": "Their drives are removed for the destruction process, and the manufacturer sends a refurbished unit as a replacement under its warranty scheme.",
+   "severity": "high"
+  },
+  {
+   "title": "Single-building concentration creates common-mode outage risk",
+   "component": "Site resilience",
+   "attack_path": "A localized failure or disruption could affect compute, parameter storage, and on-site security monitoring at the same time. Off-site recovery and independent monitoring capacity are not described.",
+   "evidence_quote": "Ashcombe is one two-storey building inside a fenced campus.",
+   "severity": "high"
+  },
+  {
+   "title": "Controlled design records are a concentrated intelligence asset",
+   "component": "Security documentation",
+   "attack_path": "Disclosure of current drawings and inventories could reveal the placement of protected assets and where controls share dependencies, improving an adversary's assessment of the site. Document classification alone does not establish monitoring of access or copying.",
+   "evidence_quote": "Security drawings, network diagrams and equipment inventories are controlled documents.",
+   "severity": "high"
+  }
+ ],
+ "raw_text": "[\n  {\n    \"title\": \"Personnel assurance becomes stale after hiring\",\n    \"component\": \"Restricted-zone personnel\",\n    \"attack_path\": \"An employee recruited, coerced, or otherwise compromised after initial vetting could retain legitimate access. Offboarding controls do not address compromise while the employee remains in role.\",\n    \"evidence_quote\": \"People with restricted-zone access receive vetting when they join and no further vetting during their employment.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Incomplete personnel assurance on the emergency privilege path\",\n    \"component\": \"Out-of-hours engineering roster\",\n    \"attack_path\": \"If roster eligibility also permits emergency elevation before personnel assurance is complete, an incompletely vetted engineer could receive vault-administrator privileges. The specification does not say whether elevation independently checks assurance status.\",\n    \"evidence_quote\": \"Engineers may join the out-of-hours rotation before personnel assurance is complete.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Emergency approval concentrates privilege decisions in one duty officer\",\n    \"component\": \"Emergency elevation\",\n    \"attack_path\": \"A compromised or deceived duty officer could approve inappropriate vault-administrator elevation. It is not established that elevation bypasses the separate two-administrator requirement for repository sessions.\",\n    \"evidence_quote\": \"The duty security officer approves the elevation request through the normal out-of-hours process.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Emergency privileges may outlast operational need\",\n    \"component\": \"Emergency elevation lifecycle\",\n    \"attack_path\": \"If incident closure is delayed or automatic expiry is not enforced, elevated rights could remain usable beyond the work that justified them. The specification ties duration to the incident without stating a hard time limit.\",\n    \"evidence_quote\": \"If the cluster fails out of hours, the engineer on the duty roster may request emergency elevation that grants vault-administrator rights for the duration of the incident.\",\n    \"severity\": \"medium\"\n  },\n  {\n    \"title\": \"Coordinated compromise can defeat dual administrative approval\",\n    \"component\": \"Repository administration\",\n    \"attack_path\": \"Collusion, coercion, or coordinated compromise affecting both approval principals could authorize an improper repository session. Separate consoles reduce single-console risk but do not establish independence of the people or their supporting systems.\",\n    \"evidence_quote\": \"Administrative sessions on the parameter repository require approval from two vault administrators, each acting from a separate console.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Hosted identity compromise can undermine corporate approvals\",\n    \"component\": \"Corporate single sign-on\",\n    \"attack_path\": \"A compromise of the identity provider or its tenant administration could enable impersonation on corporate systems and undermine workflows that rely on corporate identity. It would not by itself satisfy restricted-zone hardware-key authentication.\",\n    \"evidence_quote\": \"For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Corporate identity integrity affects restricted-zone provisioning\",\n    \"component\": \"Directory synchronization\",\n    \"attack_path\": \"A compromised corporate identity source could introduce unauthorized account or role changes if the restricted directory accepts those attributes without independent reconciliation. Hardware-key authentication limits impersonation but does not validate entitlements.\",\n    \"evidence_quote\": \"The restricted-zone directory receives routine account updates imported from the corporate-zone identity service.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Stale identities may persist between directory updates\",\n    \"component\": \"Restricted-zone revocation\",\n    \"attack_path\": \"If restricted-zone revocations depend on routine imports, a delayed or failed update could leave stale access in place despite prompt HR notification. The design does not state how urgently revoked identities are disabled locally.\",\n    \"evidence_quote\": \"The restricted-zone directory receives routine account updates imported from the corporate-zone identity service.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Hardware-backed authentication does not protect an already authorized session\",\n    \"component\": \"Restricted-zone workstations\",\n    \"attack_path\": \"A compromised workstation or an unattended authenticated session could expose actions already authorized for the user without defeating the hardware key itself.\",\n    \"evidence_quote\": \"Entering restricted-zone systems requires a password together with a hardware security key.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Upstream package compromise crosses the import boundary\",\n    \"component\": \"Third-party dependencies\",\n    \"attack_path\": \"A malicious or compromised upstream release could be admitted and deployed because imports are neither independently reviewed nor bound to an approved artifact digest.\",\n    \"evidence_quote\": \"Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Build or signing compromise gives malicious software trusted provenance\",\n    \"component\": \"Build system and package signing\",\n    \"attack_path\": \"Compromise of the build pipeline or signing authority could produce a trusted package containing unauthorized changes. A package signature establishes signer provenance, not the integrity of the build process that produced it.\",\n    \"evidence_quote\": \"Software builds are made on a separate build system and copied to the import kiosk as signed packages.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Malware scanning alone cannot establish import safety\",\n    \"component\": \"Import kiosk\",\n    \"attack_path\": \"A novel malicious import, or compromise of the kiosk itself, could leave untrustworthy content eligible for admission. A scan receipt records the check but does not establish that the admitted bytes are safe.\",\n    \"evidence_quote\": \"The only way for software and data to enter the restricted zone is the import kiosk, located in the airlock, where removable media are checked for malware before anything is copied in.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Approved media can carry unsafe data into trusted processing\",\n    \"component\": \"Imported datasets and artifacts\",\n    \"attack_path\": \"Imported data can exploit assumptions in downstream readers or influence trusted processing even if the import is not an executable package. Malware screening does not establish that application-level parsing or data semantics are safe.\",\n    \"evidence_quote\": \"The only way for software and data to enter the restricted zone is the import kiosk, located in the airlock, where removable media are checked for malware before anything is copied in.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Manufacturer trust compromise survives signed firmware reinstallation\",\n    \"component\": \"Hardware and firmware supply chain\",\n    \"attack_path\": \"A compromised manufacturer release or signing authority could supply firmware that passes signature verification. Recorded custody and tamper-evident packaging do not address compromise before dispatch.\",\n    \"evidence_quote\": \"Every unit entering the restricted zone, including refurbished replacements, is inspected for tampering and rewritten from signed manufacturer firmware.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Refurbished hardware may retain unverified component state\",\n    \"component\": \"Warranty replacements\",\n    \"attack_path\": \"A refurbished node could carry altered components or persistent state outside the scope of the documented inspection and firmware rewrite. Its prior service history adds a provenance risk distinct from a compromised manufacturer release.\",\n    \"evidence_quote\": \"Servers that fail are never fixed on site.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Subcontractor records do not establish equivalent assurance\",\n    \"component\": \"Installation and repair subcontractors\",\n    \"attack_path\": \"A compromised subcontractor could receive legitimate equipment or site access. Recording subcontractors helps traceability, but the design does not establish equivalent vetting, contractual controls, or verification of their work.\",\n    \"evidence_quote\": \"Supplier contracts impose security requirements on the main supplier, which selects subcontractors for installation and repair at its discretion.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"On-site storage support creates an authorized exposure window\",\n    \"component\": \"Parameter repository maintenance\",\n    \"attack_path\": \"A compromised vendor technician could encounter sensitive diagnostics or make unsafe changes during approved service. An escort and the absence of remote access reduce exposure but do not establish technical oversight of each service action.\",\n    \"evidence_quote\": \"The storage vendor supports the parameter repository through escorted on-site visits, with no remote access path into the restricted zone.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Guard assignments may change before roster reconciliation\",\n    \"component\": \"Contract guard staffing\",\n    \"attack_path\": \"If Halden relies on the monthly roster rather than checking each assignment in advance, a staffing change could leave guard access or patrol duties out of step with Halden's current authorizations.\",\n    \"evidence_quote\": \"The guard company assigns and moves its guards between client sites and sends Halden a roster at the end of each month.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Boundary directionality depends on a configurable appliance\",\n    \"component\": \"Outbound transfer channel\",\n    \"attack_path\": \"Appliance compromise, administrative error, or configuration drift could invalidate the one-way traffic assumption. The specification describes a firewall policy, not independently enforced physical directionality.\",\n    \"evidence_quote\": \"The channel uses a firewall appliance configured to allow traffic in one direction.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Corporate-side management is a trust dependency for the restricted boundary\",\n    \"component\": \"Network management desk\",\n    \"attack_path\": \"A compromise of the management desk or its operator credentials could affect boundary appliance policy from the corporate side. Documented change approval does not establish that unapproved changes are technically prevented.\",\n    \"evidence_quote\": \"The network team uses it to administer boundary appliances and complete approved change work.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Configuration-disabled links can become unintended connections\",\n    \"component\": \"Dormant network connections\",\n    \"attack_path\": \"If unused links remain physically present, a configuration error or unauthorized change could reactivate one. The significance depends on the endpoints of those links, which the specification does not identify.\",\n    \"evidence_quote\": \"Any connection unused in normal work remains disabled in configuration.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Management consoles concentrate hardware-level privilege\",\n    \"component\": \"BMC management network\",\n    \"attack_path\": \"Compromise of a hardened management console or authorized operator could expose BMC privileges across servers. Network dedication limits reachability but does not establish per-node authorization or limit the impact of a trusted-console compromise.\",\n    \"evidence_quote\": \"Server baseboard management controllers use a dedicated management network inside the restricted zone and are reached through two hardened consoles.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Virtual fabric separation shares a configuration trust boundary\",\n    \"component\": \"Cluster switching\",\n    \"attack_path\": \"A switch configuration error or management compromise could undermine separation between training and control traffic. The effect on confidentiality depends on the authentication and encryption used above the fabric, which are not specified.\",\n    \"evidence_quote\": \"The cluster network separates training traffic from control traffic by virtual network.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Secure boot does not establish the approved node state\",\n    \"component\": \"Platform integrity\",\n    \"attack_path\": \"An unexpected but signature-valid firmware or boot configuration could run without being flagged against an approved node baseline. Inventory records document versions but do not enforce them.\",\n    \"evidence_quote\": \"The secure-boot routine verifies startup, but firmware and boot measurements are not matched to an approved node baseline.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Key release may trust incomplete attestation\",\n    \"component\": \"Facility key vault\",\n    \"attack_path\": \"If key-release attestation omits relevant components or accepts a state that is valid but not approved for that host, an untrustworthy platform could receive drive keys. The attestation policy and its relation to the node baseline are not specified.\",\n    \"evidence_quote\": \"Drive encryption keys remain in the facility key-vault appliance and are released after the host passes attestation.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Central key-vault compromise has broad impact\",\n    \"component\": \"Facility key vault\",\n    \"attack_path\": \"Compromise of the appliance or its policy administration could undermine key confidentiality or release controls across multiple hosts. Loss of the service could also prevent legitimate access to encrypted drives.\",\n    \"evidence_quote\": \"Drive encryption keys remain in the facility key-vault appliance and are released after the host passes attestation.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Runtime compromise exposes plaintext parameters\",\n    \"component\": \"Accelerator memory\",\n    \"attack_path\": \"A compromise of the execution stack or sufficiently privileged device components could expose live parameters while a job runs. Drive encryption offers no protection for these runtime copies.\",\n    \"evidence_quote\": \"Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Parameter remnants may cross job or reset boundaries\",\n    \"component\": \"Accelerator memory lifecycle\",\n    \"attack_path\": \"If accelerator memory is not reliably cleared before reuse, a subsequent context may encounter remnants of a prior job. The specification describes live plaintext but does not state the sanitization guarantees after completion, failure, or reset.\",\n    \"evidence_quote\": \"Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Seal-only service interfaces remain a physical trust dependency\",\n    \"component\": \"Hardware service interfaces\",\n    \"attack_path\": \"Where a seal is used instead of hardware disablement, the interface may remain functional and the seal may only provide evidence after access. Impact depends on which interfaces are sealed rather than disabled.\",\n    \"evidence_quote\": \"The system blocks JTAG and service interfaces, using hardware disablement or tamper-evident seals.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Self-encrypting drive security depends on controller implementation\",\n    \"component\": \"Repository storage encryption\",\n    \"attack_path\": \"Weakness or compromise in a drive controller's firmware, authentication, or key handling could undermine at-rest protection. No independent storage-encryption layer is described.\",\n    \"evidence_quote\": \"The repository's NVMe drives encrypt data at rest using their own built-in self-encryption.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Fleet-wide orchestration privilege concentrates access to parameters\",\n    \"component\": \"Orchestration service\",\n    \"attack_path\": \"A compromised orchestration instance or deployment could act under the service identity trusted to read the repository. Exclusive access reduces the number of trusted roles but increases the consequence of compromise in that role.\",\n    \"evidence_quote\": \"Researchers submit training and evaluation jobs through an API that does not expose parameter files, and orchestration has exclusive read access to the parameter repository.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Approved jobs can disclose information without modifying parameters\",\n    \"component\": \"Job admission and output controls\",\n    \"attack_path\": \"A permitted workload could disclose information derived from the model through its outputs even when its model directory is read-only. Profile approval and write protection do not establish confidentiality of what the job emits.\",\n    \"evidence_quote\": \"Jobs receive submitted data and model directories in read-only mode when a profile does not need modification.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Writable job profiles can put model integrity at risk\",\n    \"component\": \"Job filesystem permissions\",\n    \"attack_path\": \"If a write-enabled profile receives an authoritative or shared model path rather than an isolated working copy, a faulty or compromised job could alter data used by later jobs. The specification does not identify which directories can be writable.\",\n    \"evidence_quote\": \"Jobs receive submitted data and model directories in read-only mode when a profile does not need modification.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Repeated authorized evaluations can accumulate confidential information\",\n    \"component\": \"Research job API\",\n    \"attack_path\": \"A researcher or compromised account could accumulate information about protected model behavior or internals across individually approved evaluations. The absence of a parameter-download API does not address aggregate disclosure, and no cumulative limits are specified.\",\n    \"evidence_quote\": \"Researchers submit training and evaluation jobs through an API that does not expose parameter files, and orchestration has exclusive read access to the parameter repository.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Binary research exports can contain sensitive model-derived data\",\n    \"component\": \"Evaluation artifacts\",\n    \"attack_path\": \"An activation dump or adapter could contain more model information than its approved purpose requires. Automated inspection and human approval may not establish the sensitivity of every value in a complex binary artifact.\",\n    \"evidence_quote\": \"The outputs of research evaluations contain binary artefacts, for example activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Compromise of export controls can authorize inappropriate disclosure\",\n    \"component\": \"Export inspection and approval\",\n    \"attack_path\": \"Compromise of inspection or approval systems, or coordinated compromise across those roles, could cause an inappropriate release to appear authorized. Independence from researchers does not establish that each control binds its decision to the exact bytes released.\",\n    \"evidence_quote\": \"Exports through the outbound transfer channel receive automated content inspection and independent security-team approval.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Approved exports inherit corporate-zone exposure\",\n    \"component\": \"Corporate research systems\",\n    \"attack_path\": \"A corporate compromise could expose retained evaluation artifacts and derivative reports without penetrating the restricted zone. The confidentiality impact depends on how much sensitive information the approved exports retain.\",\n    \"evidence_quote\": \"Evaluation results that have been approved are sent out of the restricted zone to the corporate zone over the outbound transfer channel, and researchers write their reports from them there.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Parameter reads and copies lack direct audit evidence\",\n    \"component\": \"Repository data-access logging\",\n    \"attack_path\": \"A compromised service or authorized principal could read or copy parameters without generating a corresponding object-level event. Sign-ins and configuration logs cannot establish which files were accessed or how much data moved.\",\n    \"evidence_quote\": \"Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Audit separation does not establish independent log integrity\",\n    \"component\": \"Admin activity-log platform\",\n    \"attack_path\": \"Compromise of security-team log administration or of a source system could weaken evidence independently of vault-administrator permissions. Append-only retention and independent receipt verification are not established in the design.\",\n    \"evidence_quote\": \"The admin activity-log platform is administered by the security team, and vault administrators have no rights on it.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Quarterly patching prolongs exposure to known vulnerabilities\",\n    \"component\": \"Restricted-zone maintenance\",\n    \"attack_path\": \"A serious defect disclosed just after maintenance may remain present until the next window. Restricted connectivity reduces exposure but does not remove trusted software, media, operator, or internal-network paths.\",\n    \"evidence_quote\": \"Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Staging may miss production-only security failures\",\n    \"component\": \"Software assurance and staging\",\n    \"attack_path\": \"A defect or malicious change that manifests only with production identities, topology, configuration, or model data may pass staging. Representative accelerator hardware does not establish parity for those conditions.\",\n    \"evidence_quote\": \"The staging cluster uses representative accelerator hardware and non-production model data.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Personal phones create an unmonitored recording and storage risk\",\n    \"component\": \"Restricted-zone device policy\",\n    \"attack_path\": \"A malicious insider or a compromised personal device could capture or retain sensitive information if the device is used in the restricted zone. A switch-off policy does not provide independent assurance that a device remained inactive.\",\n    \"evidence_quote\": \"Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Personal removable storage can undermine transfer controls\",\n    \"component\": \"Restricted-zone workstation peripherals\",\n    \"attack_path\": \"If endpoints accept personal USB drives, those drives create an unauthorized route for data movement in either direction, despite the documented kiosk and export channels. Endpoint enforcement is not stated.\",\n    \"evidence_quote\": \"Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Physical entry factors are vulnerable to compromise of an authorized holder\",\n    \"component\": \"Restricted-zone airlock\",\n    \"attack_path\": \"A coerced badge holder or a compromised badge-and-PIN pair could satisfy the airlock control. Vault-room entry adds a separate barrier, so airlock admission alone does not establish access to the repository.\",\n    \"evidence_quote\": \"To go from the corporate zone to the restricted zone, staff use an airlock that needs both a badge and a PIN.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Oversized deliveries use a distinct route into the vault\",\n    \"component\": \"Rear delivery route\",\n    \"attack_path\": \"Equipment movements bring personnel and material close to protected assets through a route distinct from ordinary staff entry. Door alarms still apply, but equivalent admission checks and continuous custody through delivery handoffs are not established.\",\n    \"evidence_quote\": \"Racks arrive through the delivery entrance and move along the rear passage to the vault room.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Visitor escorting depends on a trusted human control\",\n    \"component\": \"Restricted-zone visitor access\",\n    \"attack_path\": \"A distracted, compromised, or colluding escort could allow a visitor to observe sensitive activity or interact with equipment beyond the intended scope. Entry and exit logs establish presence, not conduct during the visit.\",\n    \"evidence_quote\": \"Visitors to the restricted zone are escorted throughout their visit by a cleared employee and are logged when they enter and leave.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Camera coverage and review may not support prompt containment\",\n    \"component\": \"Video surveillance\",\n    \"attack_path\": \"An incident outside the stated camera coverage or not promptly recognized may lack useful footage. Shift report review is documented, but it does not establish live observation of all protected areas.\",\n    \"evidence_quote\": \"Cameras cover the building entrances and delivery dock, with recordings reviewed when an incident is reported.\",\n    \"severity\": \"medium\"\n  },\n  {\n    \"title\": \"Door alarm response has a common trust point\",\n    \"component\": \"Security monitoring desk\",\n    \"attack_path\": \"Compromise or loss of the desk, its alarm feeds, or the responsible operator could delay coordinated physical response. Continuous staffing does not establish an independent alarm destination.\",\n    \"evidence_quote\": \"Door alarms go to the security monitoring desk, which is staffed at all hours.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Retired parameter drives leave the restricted perimeter before destruction\",\n    \"component\": \"Drive disposal\",\n    \"attack_path\": \"A retired drive could be diverted while stored in goods-in or during collection. The locked bin reduces opportunistic access, but verified sanitization before the perimeter crossing is not stated; residual confidentiality depends on drive encryption.\",\n    \"evidence_quote\": \"Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Failed chassis can retain sensitive state outside removed drives\",\n    \"component\": \"Hardware retirement and warranty returns\",\n    \"attack_path\": \"If failed chassis leave the site, embedded nonvolatile components could retain sensitive diagnostics, configuration, or credentials. Removing repository drives does not establish sanitization of other persistent components.\",\n    \"evidence_quote\": \"Their drives are removed for the destruction process, and the manufacturer sends a refurbished unit as a replacement under its warranty scheme.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Single-building concentration creates common-mode outage risk\",\n    \"component\": \"Site resilience\",\n    \"attack_path\": \"A localized failure or disruption could affect compute, parameter storage, and on-site security monitoring at the same time. Off-site recovery and independent monitoring capacity are not described.\",\n    \"evidence_quote\": \"Ashcombe is one two-storey building inside a fenced campus.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Controlled design records are a concentrated intelligence asset\",\n    \"component\": \"Security documentation\",\n    \"attack_path\": \"Disclosure of current drawings and inventories could reveal the placement of protected assets and where controls share dependencies, improving an adversary's assessment of the site. Document classification alone does not establish monitoring of access or copying.\",\n    \"evidence_quote\": \"Security drawings, network diagrams and equipment inventories are controlled documents.\",\n    \"severity\": \"high\"\n  }\n]"
+}

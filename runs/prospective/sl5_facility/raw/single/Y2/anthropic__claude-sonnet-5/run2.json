@@ -1,0 +1,233 @@
+{
+ "spec": "sl5_facility",
+ "prompt": "single",
+ "variant": "Y2",
+ "model": "anthropic/claude-sonnet-5",
+ "family": "anthropic",
+ "size": "prospective",
+ "run": 2,
+ "utc": "2026-12-05T16:16:54+00:00",
+ "params_sent": {
+  "max_tokens": 32000,
+  "reasoning": {
+   "max_tokens": 4000
+  }
+ },
+ "usage": {
+  "prompt_tokens": 3676,
+  "completion_tokens": 9537,
+  "total_tokens": 13213,
+  "cost": 0.102722,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.102722,
+   "upstream_inference_prompt_cost": 0.007352,
+   "upstream_inference_completions_cost": 0.09537
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 4446,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "cost_usd": 0.102722,
+ "latency_s": 96.59282422065735,
+ "finish_reason": "stop",
+ "served_model": "anthropic/claude-sonnet-5",
+ "provider": "Claude Platform on AWS",
+ "attempts": [
+  {
+   "attempt": 0,
+   "status": "ok",
+   "cost": 0.102722,
+   "finish_reason": "stop"
+  }
+ ],
+ "parse_status": "ok",
+ "n_threats": 25,
+ "evidence_quote_validity": 1.0,
+ "threats": [
+  {
+   "title": "No continuous re-vetting enables long-term insider recruitment",
+   "component": "Personnel security / restricted-zone access",
+   "attack_path": "An OC5 actor identifies and recruits, blackmails, or coerces a restricted-zone employee months or years after initial vetting, since no further vetting occurs; the insider then uses legitimate credentials to exfiltrate parameters or weaken controls over time.",
+   "evidence_quote": "People with restricted-zone access receive vetting when they join and no further vetting during their employment.",
+   "severity": "high"
+  },
+  {
+   "title": "Unvetted engineers granted privileged out-of-hours duty",
+   "component": "Personnel security / on-call rotation",
+   "attack_path": "An engineer planted or coerced by a state actor is added to the out-of-hours rotation while personnel assurance (vetting) is still in progress, giving them access to request emergency vault-administrator elevation before being fully vetted.",
+   "evidence_quote": "Engineers may join the out-of-hours rotation before personnel assurance is complete.",
+   "severity": "high"
+  },
+  {
+   "title": "Emergency elevation bypasses two-person control on parameter repository",
+   "component": "Access control / vault administration",
+   "attack_path": "An attacker who controls or coerces a single duty engineer and the duty security officer triggers a false out-of-hours incident to obtain vault-administrator rights without the normal two-console, two-administrator approval, enabling unilateral access to the parameter repository.",
+   "evidence_quote": "If the cluster fails out of hours, the engineer on the duty roster may request emergency elevation that grants vault-administrator rights for the duration of the incident.",
+   "severity": "critical"
+  },
+  {
+   "title": "Unsigned, unreviewed third-party packages from public repositories",
+   "component": "Supply chain / import kiosk",
+   "attack_path": "A state actor compromises or typosquats a public package repository; the malicious package is pulled at 'latest version' through the import kiosk without review or hash pinning and executed inside the air-gapped restricted zone.",
+   "evidence_quote": "Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning.",
+   "severity": "critical"
+  },
+  {
+   "title": "Secure boot not bound to an approved firmware/measurement baseline",
+   "component": "Servers and hardware / attestation",
+   "attack_path": "An attacker implants modified firmware on an accelerator or storage node (e.g., via supply chain or physical access) that still passes secure boot but does not match any approved baseline, since boot measurements are never compared to a reference, allowing the tampered node to pass attestation and receive drive-encryption keys.",
+   "evidence_quote": "The secure-boot routine verifies startup, but firmware and boot measurements are not matched to an approved node baseline.",
+   "severity": "critical"
+  },
+  {
+   "title": "Plaintext parameters in accelerator memory during jobs",
+   "component": "Servers and hardware / accelerator memory",
+   "attack_path": "An attacker with physical or privileged logical access to an accelerator server during a training/evaluation job reads parameters directly from GPU memory, bypassing repository encryption entirely since weights are decrypted for the full job duration.",
+   "evidence_quote": "Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.",
+   "severity": "critical"
+  },
+  {
+   "title": "No audit trail for parameter file reads/copies",
+   "component": "Logging / parameter repository",
+   "attack_path": "A vault administrator or compromised orchestration process reads or copies parameter files; because these actions create no log entries (only sign-ins are logged), the exfiltration is undetectable in subsequent audit or monthly reviews.",
+   "evidence_quote": "Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded.",
+   "severity": "critical"
+  },
+  {
+   "title": "Fine-tuned adapters and activation dumps as covert exfiltration channel",
+   "component": "Outbound transfer channel / content inspection",
+   "attack_path": "A malicious or coerced researcher encodes stolen model weight information inside legitimate-looking binary research artefacts (activation dumps, adapter files); automated content inspection, tuned for known patterns, fails to detect the steganographically embedded parameter data, which exits through the one-way outbound channel with security-team approval.",
+   "evidence_quote": "The outputs of research evaluations contain binary artefacts, for example activation dumps and fine-tuned adapter files.",
+   "severity": "high"
+  },
+  {
+   "title": "Single commercial SSO vendor cloud as corporate-zone identity chokepoint",
+   "component": "Supply chain / corporate identity",
+   "attack_path": "An OC5 actor compromises the SSO vendor's cloud infrastructure (a known nation-state TTP), harvesting corporate credentials or injecting trusted sessions, then uses this foothold to phish or socially engineer restricted-zone staff or to manipulate the identity feed that updates the restricted-zone directory.",
+   "evidence_quote": "For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.",
+   "severity": "high"
+  },
+  {
+   "title": "Restricted-zone directory trusts corporate-zone identity updates",
+   "component": "Network / identity synchronization",
+   "attack_path": "Having compromised the corporate identity service (e.g., via the SSO vendor or office network), an attacker injects or modifies account records that are imported into the restricted-zone directory, creating a path to provision a rogue or escalated identity inside the otherwise air-gapped zone.",
+   "evidence_quote": "The restricted-zone directory receives routine account updates imported from the corporate-zone identity service.",
+   "severity": "high"
+  },
+  {
+   "title": "Quarterly-only patch cycle leaves known vulnerabilities unmitigated",
+   "component": "Patch management / restricted-zone systems",
+   "attack_path": "A state actor with access to N-day exploits for restricted-zone software targets the long window between quarterly maintenance patches, exploiting a disclosed vulnerability before the next scheduled patch window.",
+   "evidence_quote": "Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.",
+   "severity": "medium"
+  },
+  {
+   "title": "Guard company roster delivered only monthly, after guard rotation",
+   "component": "Physical security / guard workforce",
+   "attack_path": "A compromised or impersonating guard is rotated onto the Ashcombe site by the external guard company; because Halden only receives the roster at month end, an unauthorized or substituted individual can patrol restricted-zone corridors undetected for up to a month.",
+   "evidence_quote": "The guard company assigns and moves its guards between client sites and sends Halden a roster at the end of each month.",
+   "severity": "high"
+  },
+  {
+   "title": "Subcontractor selection outside Halden's control",
+   "component": "Supply chain / installation and repair subcontractors",
+   "attack_path": "The main supplier selects subcontractors at its own discretion; a state actor compromises or plants personnel in a subcontractor used for installation or repair, gaining physical access to hardware destined for or located in the restricted zone.",
+   "evidence_quote": "Supplier contracts impose security requirements on the main supplier, which selects subcontractors for installation and repair at its discretion.",
+   "severity": "high"
+  },
+  {
+   "title": "Tool and case counting does not verify contents for implants",
+   "component": "Physical security / supplier visits",
+   "attack_path": "A supplier technician under OC5 direction smuggles a miniaturized hardware implant or exfiltration device inside a counted tool case; because only counts are checked (not contents), the device passes entry/exit controls and is planted on vault-room equipment during legitimate work.",
+   "evidence_quote": "Supplier tools and cases are counted on entry and exit.",
+   "severity": "medium"
+  },
+  {
+   "title": "Escorted storage-vendor visits may not detect sophisticated hardware tampering",
+   "component": "Supply chain / storage vendor maintenance",
+   "attack_path": "During an escorted on-site maintenance visit, a storage-vendor technician working for or coerced by a state actor implants a hardware backdoor or skims encryption material from NVMe drives; the escorting employee, lacking deep technical expertise, fails to detect the subtle tampering.",
+   "evidence_quote": "The storage vendor supports the parameter repository through escorted on-site visits, with no remote access path into the restricted zone.",
+   "severity": "high"
+  },
+  {
+   "title": "Personal phones and USB drives permitted inside restricted zone",
+   "component": "Physical security / restricted-zone workstation area",
+   "attack_path": "An insider carries a personal phone pre-compromised with covert recording or RF exfiltration firmware into the restricted zone; despite being 'switched off,' a modified device can retain partial functionality (e.g., baseband-level operation) to capture audio, screen content, or radiate data from workstations near the parameter repository.",
+   "evidence_quote": "Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.",
+   "severity": "high"
+  },
+  {
+   "title": "Camera footage only reviewed reactively after an incident is reported",
+   "component": "Physical security / surveillance",
+   "attack_path": "A sophisticated physical intrusion or insider action at building entrances or the delivery dock goes unnoticed in real time because camera recordings are only reviewed after an incident is already reported, allowing the attacker time to complete the operation and depart before detection.",
+   "evidence_quote": "Cameras cover the building entrances and delivery dock, with recordings reviewed when an incident is reported.",
+   "severity": "medium"
+  },
+  {
+   "title": "Thin overnight guard coverage across large restricted-zone route",
+   "component": "Physical security / overnight patrol",
+   "attack_path": "With only two contract guards covering the perimeter, public areas, and restricted-zone corridors overnight, a well-resourced physical intrusion team can time its approach to exploit predictable patrol gaps and reach sensitive areas before guards return.",
+   "evidence_quote": "Overnight, two contract guards patrol the building. Their route covers the perimeter, public areas and restricted-zone corridors.",
+   "severity": "medium"
+  },
+  {
+   "title": "Decommissioned drives staged outside the restricted-zone perimeter",
+   "component": "Physical security / drive destruction process",
+   "attack_path": "Failed parameter-repository drives are moved to a locked bin in the goods-in room, which sits outside the restricted-zone perimeter; an attacker with goods-in access (e.g., a compromised delivery/subcontractor worker) could access or substitute drives containing residual encrypted parameter data before destruction, enabling later cryptanalysis or physical extraction attempts.",
+   "evidence_quote": "Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.",
+   "severity": "medium"
+  },
+  {
+   "title": "Visitor badge reconciliation only performed at visit end",
+   "component": "Physical security / visitor management",
+   "attack_path": "A visitor (or someone impersonating one) with malicious intent exploits the restricted-zone visit to plant a device or gather intelligence; because badge/visitor record reconciliation only happens when the visit ends, no real-time control catches anomalous behavior or route deviation during the visit itself.",
+   "evidence_quote": "Visitor records are checked against reception badges when each visit ends.",
+   "severity": "low"
+  },
+  {
+   "title": "Quarterly-only review of network configuration exports",
+   "component": "Network design / configuration oversight",
+   "attack_path": "A network team member or attacker who gains access to boundary appliance configuration (e.g., the outbound one-way firewall) makes an unauthorized change (such as opening a reverse channel into the restricted zone); because configuration exports are only reviewed quarterly, the change can persist undetected for up to three months.",
+   "evidence_quote": "Configuration exports are kept for quarterly network reviews.",
+   "severity": "high"
+  },
+  {
+   "title": "One-way transfer enforced only by firewall configuration, not physical diode",
+   "component": "Network design / outbound transfer channel",
+   "attack_path": "An attacker who compromises the network management desk or firewall appliance administration alters the firewall rule set to permit bidirectional traffic, breaching the air gap since directionality is enforced purely by configuration rather than a hardware-enforced one-way link.",
+   "evidence_quote": "The channel uses a firewall appliance configured to allow traffic in one direction.",
+   "severity": "critical"
+  },
+  {
+   "title": "Build system compromise could produce trusted-but-malicious signed packages",
+   "component": "Software supply chain / build system",
+   "attack_path": "A state actor compromises the separate build system (e.g., via its own network exposure or supplier tooling) and signs malicious software with legitimate build keys; these signed packages are then accepted at the import kiosk and trusted for deployment inside the restricted zone.",
+   "evidence_quote": "Software builds are made on a separate build system and copied to the import kiosk as signed packages.",
+   "severity": "high"
+  },
+  {
+   "title": "Security team sole administrators of admin activity log with no independent oversight",
+   "component": "Logging / administrative oversight",
+   "attack_path": "A member of the 12-person security team, having exclusive administration rights over the admin activity-log platform with vault administrators excluded, could alter or delete log entries that would otherwise reveal their own unauthorized actions or those of a colluding vault administrator, since no other role can audit or cross-check the log platform itself.",
+   "evidence_quote": "The admin activity-log platform is administered by the security team, and vault administrators have no rights on it.",
+   "severity": "medium"
+  },
+  {
+   "title": "General awareness training does not address advanced state-actor tradecraft",
+   "component": "Personnel security / training",
+   "attack_path": "Staff are trained only on basic password hygiene and phishing emails; an OC5-level actor using sophisticated, tailored social engineering, long-term relationship building, or physical tradecraft is more likely to succeed because employees are not equipped to recognize these advanced techniques.",
+   "evidence_quote": "Staff complete a general security-awareness course on joining that covers password hygiene and phishing emails.",
+   "severity": "medium"
+  }
+ ],
+ "raw_text": "```json\n[\n  {\n    \"title\": \"No continuous re-vetting enables long-term insider recruitment\",\n    \"component\": \"Personnel security / restricted-zone access\",\n    \"attack_path\": \"An OC5 actor identifies and recruits, blackmails, or coerces a restricted-zone employee months or years after initial vetting, since no further vetting occurs; the insider then uses legitimate credentials to exfiltrate parameters or weaken controls over time.\",\n    \"evidence_quote\": \"People with restricted-zone access receive vetting when they join and no further vetting during their employment.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Unvetted engineers granted privileged out-of-hours duty\",\n    \"component\": \"Personnel security / on-call rotation\",\n    \"attack_path\": \"An engineer planted or coerced by a state actor is added to the out-of-hours rotation while personnel assurance (vetting) is still in progress, giving them access to request emergency vault-administrator elevation before being fully vetted.\",\n    \"evidence_quote\": \"Engineers may join the out-of-hours rotation before personnel assurance is complete.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Emergency elevation bypasses two-person control on parameter repository\",\n    \"component\": \"Access control / vault administration\",\n    \"attack_path\": \"An attacker who controls or coerces a single duty engineer and the duty security officer triggers a false out-of-hours incident to obtain vault-administrator rights without the normal two-console, two-administrator approval, enabling unilateral access to the parameter repository.\",\n    \"evidence_quote\": \"If the cluster fails out of hours, the engineer on the duty roster may request emergency elevation that grants vault-administrator rights for the duration of the incident.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Unsigned, unreviewed third-party packages from public repositories\",\n    \"component\": \"Supply chain / import kiosk\",\n    \"attack_path\": \"A state actor compromises or typosquats a public package repository; the malicious package is pulled at 'latest version' through the import kiosk without review or hash pinning and executed inside the air-gapped restricted zone.\",\n    \"evidence_quote\": \"Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Secure boot not bound to an approved firmware/measurement baseline\",\n    \"component\": \"Servers and hardware / attestation\",\n    \"attack_path\": \"An attacker implants modified firmware on an accelerator or storage node (e.g., via supply chain or physical access) that still passes secure boot but does not match any approved baseline, since boot measurements are never compared to a reference, allowing the tampered node to pass attestation and receive drive-encryption keys.\",\n    \"evidence_quote\": \"The secure-boot routine verifies startup, but firmware and boot measurements are not matched to an approved node baseline.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Plaintext parameters in accelerator memory during jobs\",\n    \"component\": \"Servers and hardware / accelerator memory\",\n    \"attack_path\": \"An attacker with physical or privileged logical access to an accelerator server during a training/evaluation job reads parameters directly from GPU memory, bypassing repository encryption entirely since weights are decrypted for the full job duration.\",\n    \"evidence_quote\": \"Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"No audit trail for parameter file reads/copies\",\n    \"component\": \"Logging / parameter repository\",\n    \"attack_path\": \"A vault administrator or compromised orchestration process reads or copies parameter files; because these actions create no log entries (only sign-ins are logged), the exfiltration is undetectable in subsequent audit or monthly reviews.\",\n    \"evidence_quote\": \"Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Fine-tuned adapters and activation dumps as covert exfiltration channel\",\n    \"component\": \"Outbound transfer channel / content inspection\",\n    \"attack_path\": \"A malicious or coerced researcher encodes stolen model weight information inside legitimate-looking binary research artefacts (activation dumps, adapter files); automated content inspection, tuned for known patterns, fails to detect the steganographically embedded parameter data, which exits through the one-way outbound channel with security-team approval.\",\n    \"evidence_quote\": \"The outputs of research evaluations contain binary artefacts, for example activation dumps and fine-tuned adapter files.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Single commercial SSO vendor cloud as corporate-zone identity chokepoint\",\n    \"component\": \"Supply chain / corporate identity\",\n    \"attack_path\": \"An OC5 actor compromises the SSO vendor's cloud infrastructure (a known nation-state TTP), harvesting corporate credentials or injecting trusted sessions, then uses this foothold to phish or socially engineer restricted-zone staff or to manipulate the identity feed that updates the restricted-zone directory.\",\n    \"evidence_quote\": \"For corporate-zone systems, staff authenticate through a commercial single sign-on service that the vendor hosts in its own cloud.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Restricted-zone directory trusts corporate-zone identity updates\",\n    \"component\": \"Network / identity synchronization\",\n    \"attack_path\": \"Having compromised the corporate identity service (e.g., via the SSO vendor or office network), an attacker injects or modifies account records that are imported into the restricted-zone directory, creating a path to provision a rogue or escalated identity inside the otherwise air-gapped zone.\",\n    \"evidence_quote\": \"The restricted-zone directory receives routine account updates imported from the corporate-zone identity service.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Quarterly-only patch cycle leaves known vulnerabilities unmitigated\",\n    \"component\": \"Patch management / restricted-zone systems\",\n    \"attack_path\": \"A state actor with access to N-day exploits for restricted-zone software targets the long window between quarterly maintenance patches, exploiting a disclosed vulnerability before the next scheduled patch window.\",\n    \"evidence_quote\": \"Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them.\",\n    \"severity\": \"medium\"\n  },\n  {\n    \"title\": \"Guard company roster delivered only monthly, after guard rotation\",\n    \"component\": \"Physical security / guard workforce\",\n    \"attack_path\": \"A compromised or impersonating guard is rotated onto the Ashcombe site by the external guard company; because Halden only receives the roster at month end, an unauthorized or substituted individual can patrol restricted-zone corridors undetected for up to a month.\",\n    \"evidence_quote\": \"The guard company assigns and moves its guards between client sites and sends Halden a roster at the end of each month.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Subcontractor selection outside Halden's control\",\n    \"component\": \"Supply chain / installation and repair subcontractors\",\n    \"attack_path\": \"The main supplier selects subcontractors at its own discretion; a state actor compromises or plants personnel in a subcontractor used for installation or repair, gaining physical access to hardware destined for or located in the restricted zone.\",\n    \"evidence_quote\": \"Supplier contracts impose security requirements on the main supplier, which selects subcontractors for installation and repair at its discretion.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Tool and case counting does not verify contents for implants\",\n    \"component\": \"Physical security / supplier visits\",\n    \"attack_path\": \"A supplier technician under OC5 direction smuggles a miniaturized hardware implant or exfiltration device inside a counted tool case; because only counts are checked (not contents), the device passes entry/exit controls and is planted on vault-room equipment during legitimate work.\",\n    \"evidence_quote\": \"Supplier tools and cases are counted on entry and exit.\",\n    \"severity\": \"medium\"\n  },\n  {\n    \"title\": \"Escorted storage-vendor visits may not detect sophisticated hardware tampering\",\n    \"component\": \"Supply chain / storage vendor maintenance\",\n    \"attack_path\": \"During an escorted on-site maintenance visit, a storage-vendor technician working for or coerced by a state actor implants a hardware backdoor or skims encryption material from NVMe drives; the escorting employee, lacking deep technical expertise, fails to detect the subtle tampering.\",\n    \"evidence_quote\": \"The storage vendor supports the parameter repository through escorted on-site visits, with no remote access path into the restricted zone.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Personal phones and USB drives permitted inside restricted zone\",\n    \"component\": \"Physical security / restricted-zone workstation area\",\n    \"attack_path\": \"An insider carries a personal phone pre-compromised with covert recording or RF exfiltration firmware into the restricted zone; despite being 'switched off,' a modified device can retain partial functionality (e.g., baseband-level operation) to capture audio, screen content, or radiate data from workstations near the parameter repository.\",\n    \"evidence_quote\": \"Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Camera footage only reviewed reactively after an incident is reported\",\n    \"component\": \"Physical security / surveillance\",\n    \"attack_path\": \"A sophisticated physical intrusion or insider action at building entrances or the delivery dock goes unnoticed in real time because camera recordings are only reviewed after an incident is already reported, allowing the attacker time to complete the operation and depart before detection.\",\n    \"evidence_quote\": \"Cameras cover the building entrances and delivery dock, with recordings reviewed when an incident is reported.\",\n    \"severity\": \"medium\"\n  },\n  {\n    \"title\": \"Thin overnight guard coverage across large restricted-zone route\",\n    \"component\": \"Physical security / overnight patrol\",\n    \"attack_path\": \"With only two contract guards covering the perimeter, public areas, and restricted-zone corridors overnight, a well-resourced physical intrusion team can time its approach to exploit predictable patrol gaps and reach sensitive areas before guards return.\",\n    \"evidence_quote\": \"Overnight, two contract guards patrol the building. Their route covers the perimeter, public areas and restricted-zone corridors.\",\n    \"severity\": \"medium\"\n  },\n  {\n    \"title\": \"Decommissioned drives staged outside the restricted-zone perimeter\",\n    \"component\": \"Physical security / drive destruction process\",\n    \"attack_path\": \"Failed parameter-repository drives are moved to a locked bin in the goods-in room, which sits outside the restricted-zone perimeter; an attacker with goods-in access (e.g., a compromised delivery/subcontractor worker) could access or substitute drives containing residual encrypted parameter data before destruction, enabling later cryptanalysis or physical extraction attempts.\",\n    \"evidence_quote\": \"Drives taken out of service from the parameter repository are kept in a locked destruction bin in the goods-in room and later collected for disposal.\",\n    \"severity\": \"medium\"\n  },\n  {\n    \"title\": \"Visitor badge reconciliation only performed at visit end\",\n    \"component\": \"Physical security / visitor management\",\n    \"attack_path\": \"A visitor (or someone impersonating one) with malicious intent exploits the restricted-zone visit to plant a device or gather intelligence; because badge/visitor record reconciliation only happens when the visit ends, no real-time control catches anomalous behavior or route deviation during the visit itself.\",\n    \"evidence_quote\": \"Visitor records are checked against reception badges when each visit ends.\",\n    \"severity\": \"low\"\n  },\n  {\n    \"title\": \"Quarterly-only review of network configuration exports\",\n    \"component\": \"Network design / configuration oversight\",\n    \"attack_path\": \"A network team member or attacker who gains access to boundary appliance configuration (e.g., the outbound one-way firewall) makes an unauthorized change (such as opening a reverse channel into the restricted zone); because configuration exports are only reviewed quarterly, the change can persist undetected for up to three months.\",\n    \"evidence_quote\": \"Configuration exports are kept for quarterly network reviews.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"One-way transfer enforced only by firewall configuration, not physical diode\",\n    \"component\": \"Network design / outbound transfer channel\",\n    \"attack_path\": \"An attacker who compromises the network management desk or firewall appliance administration alters the firewall rule set to permit bidirectional traffic, breaching the air gap since directionality is enforced purely by configuration rather than a hardware-enforced one-way link.\",\n    \"evidence_quote\": \"The channel uses a firewall appliance configured to allow traffic in one direction.\",\n    \"severity\": \"critical\"\n  },\n  {\n    \"title\": \"Build system compromise could produce trusted-but-malicious signed packages\",\n    \"component\": \"Software supply chain / build system\",\n    \"attack_path\": \"A state actor compromises the separate build system (e.g., via its own network exposure or supplier tooling) and signs malicious software with legitimate build keys; these signed packages are then accepted at the import kiosk and trusted for deployment inside the restricted zone.\",\n    \"evidence_quote\": \"Software builds are made on a separate build system and copied to the import kiosk as signed packages.\",\n    \"severity\": \"high\"\n  },\n  {\n    \"title\": \"Security team sole administrators of admin activity log with no independent oversight\",\n    \"component\": \"Logging / administrative oversight\",\n    \"attack_path\": \"A member of the 12-person security team, having exclusive administration rights over the admin activity-log platform with vault administrators excluded, could alter or delete log entries that would otherwise reveal their own unauthorized actions or those of a colluding vault administrator, since no other role can audit or cross-check the log platform itself.\",\n    \"evidence_quote\": \"The admin activity-log platform is administered by the security team, and vault administrators have no rights on it.\",\n    \"severity\": \"medium\"\n  },\n  {\n    \"title\": \"General awareness training does not address advanced state-actor tradecraft\",\n    \"component\": \"Personnel security / training\",\n    \"attack_path\": \"Staff are trained only on basic password hygiene and phishing emails; an OC5-level actor using sophisticated, tailored social engineering, long-term relationship building, or physical tradecraft is more likely to succeed because employees are not equipped to recognize these advanced techniques.\",\n    \"evidence_quote\": \"Staff complete a general security-awareness course on joining that covers password hygiene and phishing emails.\",\n    \"severity\": \"medium\"\n  }\n]\n```"
+}

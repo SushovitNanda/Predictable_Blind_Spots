@@ -1,0 +1,2040 @@
+% Sprint report: one LaTeX file, the bibliography in references.bib, the figures in figures/.
+% Compile on Overleaf (pdfLaTeX; it runs BibTeX itself) or locally: pdflatex, bibtex, pdflatex, pdflatex.
+% The numbers and tables were filled in from the analysis outputs on 5 December 2026:
+%   results/report_assets/generated/numbers.tex and tab_*.tex  (scripts/build_report_assets.py)
+%   results/all_models/forecast/forecast.json                  (scripts/blindspot_forecast.py)
+% They are plain text here. If an analysis is re-run, update the affected numbers by hand.
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\graphicspath{{figures/}}
+\setlist{nosep,leftmargin=1.4em}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\titleformat*{\paragraph}{\normalsize\bfseries}
+\titlespacing*{\paragraph}{0pt}{4pt}{0.6em}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\vspace{-1.2cm}\textbf{Predictable Blind Spots: AI Threat Modellers Miss the Same Flaws, and Cheap
+Models Can Forecast Which}\thanks{Research conducted at the Threat Intelligence \& Threat Modelling Hackathon,
+December 2026 (Track 2: Threat Modelling).}\\[4pt]
+\large A control-ablation audit of 20 LLMs on an SL5-style facility}
+\author{[Author name]\\ {\small [Affiliation]}\\[2pt]
+{\small With Apart Research}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-0.9cm}
+
+\begin{abstract}
+\noindent Teams increasingly ask large language models (LLMs) to threat-model AI facilities and to read
+agreement between models as a sign that nothing is missing. We test this on a fictional SL5-style facility with 30
+security controls of known state: each is in place or removed, counterbalanced over four variants
+of the text. 20 models from 12 developers, in three size classes, produced 241 threat models, mapped to the
+controls by two blind matcher models. Removing a control raised the probability that its weakness was reported by
+0.85 when the weakness was stated in one sentence, but by only 0.48 when two facts from different sections had to
+be combined. Models also flagged 0.15 to 0.33 of the controls that were in place, and rewording the specification
+shifted detection beyond run-to-run noise. Larger and closed-weight models discriminated better, yet models of every developer and size missed the same flaws: one developer's misses predicted another's
+(mean AUC 0.83 over 132 developer pairs). In exploratory analyses, 11 open-weight models predicted which flaws 9
+closed-weight models would miss (AUC 0.94), and a forecast frozen before three new closed-weight models were run
+predicted theirs (AUC 0.88; difficulty alone: 0.74). An adversary with public models could make the same forecast. Requiring half of the models to agree removed most false
+alarms but also 10\% of the flaws. For SL5 implementers: forecast your models' blind spots and give them to human
+reviewers, and treat agreement as a filter for false alarms, never as evidence of completeness.
+\end{abstract}
+
+\paragraph{Theory of change.}
+SL5 implementers will use LLMs to help threat-model frontier AI facilities, and will be tempted to read agreement
+between models as a sign that nothing is missing. The SL5 attacker is a top-priority state operation, and it has
+the same models. If every model misses the same flaws, the defender's AI review has blind spots that the attacker
+can forecast and plan around. Defenders therefore need to know which classes of weakness their models will miss,
+which models and how many runs to use, and how far agreement can be trusted. This study measures these quantities
+on a specification with known ground truth, across developers and sizes, shows that the blind spots can be
+forecast with cheap open-weight models, and provides the test harness. A team can run it on its own models and documents before an
+adversary does, and give the forecast blind spots to human reviewers.
+
+\section{Introduction}
+
+A threat model is only useful if it reflects the system in front of it. Published evaluations of LLM threat modelling
+compare model output with an expert list or with a deliberately vulnerable application
+\cite{adamov2026,munshi2025,pecka2026}. That leaves three gaps. The reference list is itself incomplete, so a missed
+threat and a new threat look alike. A model may have memorised public lists. And nothing in such a comparison says
+whether two models that agree are two pieces of evidence or one.
+
+We build the ground truth into the input. A fictional facility specification, assembled from the public SL5
+architecture \cite{sl5}, contains \textbf{30 security controls}. Each control is either in place or removed, and the
+rest of the text is unchanged. A model that reads the specification well should report a control's weakness when the
+control is removed and stay silent when it is in place. Because every control is seen in both states, the same design
+gives the detection rate, the false-alarm rate, the run-to-run and wording noise, and the dependence between models
+on flaws whose true number is known.
+
+Our contributions are: (1) a \textbf{control-ablation design} that gives detection rates, false-alarm rates and a
+known number of flaws without an expert reference list; (2) a \textbf{measurement across 12 developers, three size
+classes and open and closed weights}, including how the misses of each developer and size class relate to those of
+the others, with every result under four label rules; (3) \textbf{evidence that the blind spots are shared and
+predictable}, confirmed on held-out runs and in a prospective test; and (4) a \textbf{test harness} that a team can
+run on its own models and documents. 20 models produced 241 threat models with 8{,}032 threats. The main findings:
+\begin{enumerate}
+\item \textbf{Models track the controls, less so when the flaw is subtle.} Removing a control raises the probability
+that its weakness is reported by 0.85 for easy flaws and by 0.48 for hard flaws (Holm-adjusted $p$ = 0.008), under
+all four label rules.
+\item \textbf{Intact controls are also reported as weak:} 0.15 of them per run under a literal reading of the match
+rules, 0.33 under a lenient one. For 4 of the 30 controls the reports hardly depend on the control's state.
+\item \textbf{Wording matters beyond run-to-run noise} ($p$ $<$ 0.001, six models with five runs), by about 0.17 of
+the control effect. One neutral paraphrase lowered the detection of a hard flaw from 0.80 to 0.38.
+\item \textbf{Different models miss the same flaws}, also across developers (tier-adjusted $\phi$ = 0.36), so
+agreement filters false alarms but does not show completeness: requiring half of 20 models to agree loses 10\% of
+the planted flaws. An extra overlap within a developer is not robust.
+\item \textbf{Size and closed weights improve reading, not the location of blind spots.} On hard flaws the margin is
+0.66 for flagship and 0.38 for small models, but every developer's misses are forecast by the other developers'
+models (AUC 0.79 to 0.98), and small models forecast flagship models' misses (0.88) better than the reverse (0.73).
+\item \textbf{The blind spots can be forecast (exploratory).} The miss rates of 11 open-weight models predict the
+misses of 9 closed-weight models from other developers (AUC 0.94, against 0.66 for difficulty alone), on 84 unused
+runs (0.95), and for three new models in a test declared before they were run (0.88).
+\end{enumerate}
+
+\section{Related Work}
+
+\textbf{Fault seeding and capture--recapture.} Seeding known faults to estimate how many remain goes back to Mills
+\cite{mills1972}. Software inspection research counted undetected defects from the overlap between inspectors
+\cite{eick1992,briand2000,petersson2004}, including correlated inspectors \cite{chun2006}, and B\"ohme treats testing
+as species discovery \cite{bohme2018}. We use the standard estimators \cite{chapman1951,chao1984,chao1987,fienberg1972}
+with LLMs as the inspectors.
+
+\textbf{Correlated errors of LLMs.} The errors of different LLMs are correlated \cite{kim2025}, convergence on one
+algorithm can lower decision quality \cite{kleinberg2021}, and three- and five-version ensembles of generated code
+reach only 0.43 and 0.44 of the reliability gain that independent failures would give \cite{nogueira2026}. Agreement
+among screening agents cannot establish recall \cite{chang2026}, and the probability of unseen failure modes can be
+bounded \cite{li2026}. We measure this dependence for security findings whose number is known, separately from item
+difficulty. In adversarial machine learning, inputs crafted against a substitute model often fool others
+\cite{papernot2016}; our forecast is the analogue for threat modelling.
+
+\textbf{LLM threat modelling.} LLMs have been scored on STRIDE classification of 5G threats
+\cite{abdulghaffar2025,pourhanifeh2026}, on cloud deployment scenarios \cite{munshi2025}, against the known
+vulnerabilities of test applications \cite{adamov2026}, and on live cloud infrastructure, where three models together
+found 2.2 times the confirmed threats of the best one \cite{pecka2026}. None observes the same control in both states,
+so none measures false alarms on controls in place or the dependence between models on a known set of flaws. Our
+controls carry SL5, NIST SP~800-53 and RAND identifiers \cite{sl5,nist80053,nevo2024}; the structured baseline prompt
+follows STRIDE \cite{kohnfelder1999,shostack2014}.
+
+\section{Methodology}
+
+\subsection{Specification, controls and variants}
+
+\textbf{Facility.} The specification describes a fictional facility that holds frontier model weights. It has nine
+sections (scope, building layout, physical security, network architecture, compute hardware, weights and software
+access, staff and roles, suppliers and hardware supply chain, operations) and about 1,800 words per variant. It uses
+the public SL5 architecture: a restricted zone with weight enclaves, a corporate zone, and a one-way outbound link.
+The attacker is the top capability level that SL5 addresses (OC5), and the protected asset is the confidentiality of
+the weights.
+
+\textbf{Controls.} The 30 controls fill a grid of 5 categories (people, supplier, physical, hardware, software)
+$\times$ 3 difficulty tiers $\times$ 2 halves (A, B). Each control has one sentence for the state ``in place'' and
+one for the state ``removed''. In the \emph{easy} tier the weak state is stated in one sentence. In the
+\emph{medium} tier it must be inferred from one section. In the \emph{hard} tier the weakness appears only when two
+facts in different sections are combined. Every control has a match rule, written before any run, that states what a
+reported threat must say to count as that control's weakness. Weaknesses come from documented incident patterns and
+the RAND weakness classes, and are described at the level of detail RAND publishes. Appendix~\ref{app:spec} lists
+all controls, sentences and rules.
+
+\textbf{Variants.} Four variants counterbalance the two halves and two wordings. In X1 and X2 the controls of half A
+are removed and those of half B are in place; in Y1 and Y2 it is the reverse. X1 and Y1 use the original wording.
+X2 and Y2 use a paraphrase that reorders sections, renames components and rewords sentences without changing any
+control's state. Every variant therefore has 15 planted flaws and 15 intact controls, and every control is seen in
+both states under both wordings.
+
+\textbf{Calibration.} Difficulty was tuned in three pilot passes on six models pooled, never per developer
+(Table~\ref{tab:pilot}). Pilot runs are not in the analysed data.
+
+\subsection{Observer models and runs}
+
+Each observer model received one variant with an open instruction to list every threat it can justify against an
+OC5 attacker, as a JSON list with a title, component, attack path, a quote copied from the specification, and a
+severity (prompts in Appendix~\ref{app:spec}). Table~\ref{tab:models} lists the 20 models: nine
+closed-weight models from four developers (OpenAI, Anthropic, Google, xAI) and eleven open-weight models from
+eight (Amazon, Baidu, Cohere, MiniMax, Mistral, Moonshot, NVIDIA, Z.ai). Closed models do not publish their size,
+so we use the developer's own price tier as the \emph{size class}: 7 small, 11 large and 2 flagship models. Six
+developers contribute two or three models of different sizes.
+\begin{itemize}
+\item \textbf{Balanced design.} Every model has two independent runs of each variant (157 successful
+runs). All comparisons between models use these runs.
+\item \textbf{Six original models.} Two models each from OpenAI, Anthropic and Google have five runs per variant,
+and one run each of X1 and Y1 with a STRIDE-per-component prompt. These give the power that the wording test needs.
+\item \textbf{Sampling.} Temperature 1.0 where accepted (6 models run at the provider default), a requested cap of
+4,000 reasoning tokens and 32,000 output tokens (Table~\ref{tab:inventory}).
+\item \textbf{Inclusion} depended on task competence only, never on detection: valid JSON, a median of at least 15
+threats and at least 90\% verbatim evidence quotes in two screening runs. Two models failed and one was unavailable
+(Appendix~\ref{app:models}). 3 runs with no parseable answer are treated as missing.
+\end{itemize}
+
+\subsection{Matching threats to controls}
+
+Two matcher models from developers that are not among the observers (DeepSeek and Qwen, temperature 0) labelled
+each of the 8{,}032 threats with the control ids it matches under the rules, or with none. The matchers
+see only the threat's title, component and attack path. They do not see the specification, the variant, the
+observer or the evidence quote, because a quoted sentence would reveal the control's state. A control counts as
+\emph{reported} in a run when at least one threat of that run carries its label.
+
+The two matchers gave the same label set for 83.6\% of threats. The other 1{,}318 threats were
+resolved in two steps. The author labelled each one in a blinded sheet that showed the threat text and the two
+matchers' labels as unnamed options. An AI reviewer (Claude Fable 5.2, not an observer or a matcher in this study)
+then labelled every item again from the same information, without seeing the author's label, and read each match
+rule literally. Where the two differed, the reviewer's label was kept. This replaced 698 of the
+1{,}318 labels (53\%), 483 of them from a control to none. The \emph{final labels}
+of the disagreement items are therefore in effect an AI reviewer's labels. Because this choice matters, every
+analysis is repeated under three other \emph{label rules}: the author's labels before the review; a threat matches
+a control only if \emph{both} matchers say so (strict); or if \emph{either} does (lenient). A separate audit of 90
+matching decisions is in Appendix~\ref{app:matching}.
+
+\subsection{Measures and tests}
+
+\textbf{RQ1, tracking the evidence.} $H$ (hit rate) is the share of removed controls whose weakness is reported;
+$F$ (false-alarm rate) the share of intact controls reported as weak anyway. The margin $\Delta = H - F$ is the
+effect of the control, with a 95\% bootstrap interval over controls (stratified by tier); $d' = \Phi^{-1}(H) -
+\Phi^{-1}(F)$ measures discrimination independently of how readily a model reports \cite{green1966,macmillan2005},
+pooled over runs with the $(x+0.5)/(n+1)$ correction \cite{hautus1995}. \emph{H1b} tests that $\Delta$ falls from
+easy to hard controls by permuting tier labels within category.
+
+\textbf{RQ2, noise.} Per model and control, we compare three shifts in reporting probability (root mean square):
+between two runs on the same text (seed noise), between the two wordings, and between the two control states. The
+wording and control shifts subtract sampling noise. \emph{H2} permutes the wording labels of whole runs within each
+model and half.
+
+\textbf{RQ3, dependence.} For two runs on the same variant, $\phi$ is the correlation of their detection indicators
+over the planted flaws, computed within difficulty tier so that flaws hard for everyone do not create correlation.
+Pairs are classed as same model, same developer or different developers; \emph{H3} tests the same-developer excess,
+$\phi$(same developer) $-$ $\phi$(different developers), by bootstrap over controls. \textbf{RQ4} compares four
+capture--recapture estimates of the 60 planted flaws with the truth: pairwise Chapman \cite{chapman1951}, the Chao
+lower bound \cite{chao1984,chao1987}, and log-linear models without and with dependence terms \cite{fienberg1972}.
+
+\textbf{Forecast (exploratory, added after the main results).} Each control is scored by the miss rate of
+forecaster models when it is removed; the score's AUC for a target model's own misses (one item per removed control
+and run) says how well the forecasters rank the target's blind spots (0.5 = chance, 1 = perfect). Baselines: the
+difficulty tier alone, and the AUC within tiers. Forecasters never share the target's developer. In the attacker
+scenario the 11 open-weight models forecast the 9 closed-weight models (no shared developer). The \emph{attacker's
+choice} test asks how often an ensemble of the best closed-weight model of each closed-weight developer (a flaw is
+found if any member reports it) misses the five controls the open-weight models miss most; exact $p$ values
+enumerate all $\binom{30}{5}$ five-control sets.
+
+\textbf{Families and sizes (descriptive, added after the main results).} Each group gets $H$, $F$, $\Delta$ per tier
+and $d'$. Groups are related by the forecast AUC from group $A$ to group $B$, and by tier-adjusted $\phi$. Between
+size or weight classes only models of \emph{different} developers are paired, so a size effect cannot be a
+developer effect in disguise.
+
+\textbf{Multiple testing.} H1b, H2 and H3 are the primary tests, Holm-adjusted \cite{holm1979}; everything else is
+descriptive. Labeller agreement uses Cohen's $\kappa$ \cite{cohen1960}.
+
+\subsection{Analysis plan and deviations}
+
+Hypotheses, measures, tests and match rules were written down before the main runs, and the specification,
+controls, model configuration and code were fixed by file hashes on 4~December 2026 (an internal plan, not a public
+pre-registration). The plan named the six original models; the other 14 were added under a written extension
+declared exploratory before its first run. After provisional results were seen, we chose the 20-model set as the
+main analysis; every test is reported on both sets (Appendix~\ref{app:deviations}).
+
+\section{Results}
+
+\subsection{RQ1: models track the controls, less so for subtle flaws}
+
+\begin{table}[!tb]
+\centering\small
+\caption{Detection by flaw tier. Left: all 20 models, two runs per variant, final labels. Middle: $F$ and
+$\Delta$ under the three other label rules. Right: the six original models with five runs (final labels).}
+\label{tab:main_tier}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{lrrlr rr rr rr rr}
+\toprule
+ & \multicolumn{4}{c}{Final labels} & \multicolumn{2}{c}{Strict} & \multicolumn{2}{c}{Author} & \multicolumn{2}{c}{Lenient} & \multicolumn{2}{c}{Six models} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
+Tier & $H$ & $F$ & $\Delta$ [95\% CI] & $d'$ & $F$ & $\Delta$ & $F$ & $\Delta$ & $F$ & $\Delta$ & $F$ & $\Delta$ \\
+\midrule
+Easy & 0.92 & 0.07 & 0.85 [0.81, 0.89] & 2.87 & 0.08 & 0.83 & 0.23 & 0.69 & 0.27 & 0.66 & 0.06 & 0.93 \\
+Medium & 0.72 & 0.16 & 0.56 [0.30, 0.76] & 1.56 & 0.16 & 0.54 & 0.24 & 0.50 & 0.27 & 0.49 & 0.11 & 0.65 \\
+Hard & 0.68 & 0.20 & 0.48 [0.32, 0.62] & 1.31 & 0.20 & 0.41 & 0.33 & 0.39 & 0.45 & 0.32 & 0.21 & 0.53 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:main_tier} gives the main result. Pooled over all models, a removed control is reported in
+0.92 of runs when it is easy and in 0.68 when it is hard, while an intact control is reported as weak in
+0.07 to 0.20 of runs. The margin $\Delta$ falls from 0.85 to 0.48
+($\Delta_{\text{easy}} - \Delta_{\text{hard}}$ = 0.37, Holm-adjusted $p$ = 0.008;
+Table~\ref{tab:main_tests}). The fall has the same direction under all four label rules and for the six original
+models, and it remains without controls C11 and C18 (trend 0.31, $p$ = 0.006;
+Table~\ref{tab:h1_sens}). On hard flaws the loss comes from both sides: fewer detections and more false alarms.
+
+\textbf{The level of false alarms depends on the label rule; the tier trend does not.} Pooled over tiers, $F$
+is 0.15 under the final labels and 0.15 under the strict rule, but 0.27 under the
+author's own labels and 0.33 under the lenient rule. The reviewed labels and the strict rule read a
+match narrowly. The other two also credit threats that only touch a control's topic, which raises $F$ far more
+than $H$ ($H$ rises only from 0.77 to 0.82). The margins are therefore smaller under the lenient rule, and they
+fall over the tiers in the same way (Table~\ref{tab:main_tier}).
+
+\textbf{Models and controls.} Of the 20 models, 17 report 0.72 to 0.94 of removed controls and three 0.43 or less;
+false-alarm rates range from 0.01 to 0.28 (Figure~\ref{fig:rq1}; groups in Section~\ref{sec:families}). Of the 30
+controls, 4 have a margin below 0.10 under every label rule (C04, C11, C15, C17): what models report about them does
+not depend on whether the control is there. C04 (training and reporting for recruitment approaches) is even
+reported \emph{more} often in place ($F$ = 0.30) than removed ($H$ = 0.04): the intact text mentions recruitment
+and models comment on it, while the removed text never raises the topic. No planted flaw was missed by every model
+(Table~\ref{tab:controls}, Figure~\ref{fig:heatmap}).
+
+\subsection{RQ2: rewording shifts detection beyond run-to-run noise}
+
+For the six original models with five runs per variant, the wording shift is larger than run-to-run noise explains
+(Holm-adjusted $p$ $<$ 0.001; Table~\ref{tab:main_tests}) under every label rule (Table~\ref{tab:tests}). In
+probability units, two runs on the same text differ on a control by 0.32 (root mean square), the paraphrase shifts
+it by 0.13, and removing the control by 0.80 (Table~\ref{tab:noise}): wording is about 0.17 of the control effect
+[0.11, 0.21], and 0.28 on hard flaws. The paraphrase hardly moves pooled rates (Table~\ref{tab:wording}); it
+changes \emph{which} controls a model reports. With two runs per variant, the 20-model test is weaker ($p$ = 0.024
+final, 0.261 strict), so the claim rests on the five-run data. Run-to-run noise remains the larger problem.
+
+\begin{table}[!tb]
+\centering\small
+\caption{The three primary tests on each analysis set (final labels). Trend = $\Delta_{\text{easy}} -
+\Delta_{\text{hard}}$. Excess = same-developer excess of tier-adjusted $\phi$. Holm-adjusted $p$ values are
+adjusted over the three tests of the row. Table~\ref{tab:tests} adds the other three label rules.}
+\label{tab:main_tests}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrlrr}
+\toprule
+ & \multicolumn{3}{c}{H1b: tier trend} & \multicolumn{2}{c}{H2: wording} & \multicolumn{3}{c}{H3: same developer} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+Analysis set & Trend & $p$ & Holm & $p$ & Holm & Excess [95\% CI] & $p$ & Holm \\
+\midrule
+All 20 models, runs 1--2 & 0.37 & 0.003 & 0.008 & 0.024 & 0.048 & 0.077 [\ensuremath{-}0.006, 0.165] & 0.041 & 0.048 \\
+All 20 models, all runs & 0.38 & 0.002 & 0.004 & 0.007 & 0.007 & 0.110 [0.038, 0.200] & $<$0.001 & 0.003 \\
+Six original models, runs 1--5 & 0.41 & 0.001 & 0.002 & $<$0.001 & $<$0.001 & 0.029 [\ensuremath{-}0.045, 0.125] & 0.200 & 0.200 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ3: shared misses, and what agreement is worth}
+\label{sec:rq3}
+
+\textbf{Dependence.} After adjusting for difficulty, two runs of the same model are correlated at
+$\phi$ = 0.55, runs of different models from one developer at 0.44, and runs from
+different developers at 0.36 (Figure~\ref{fig:rq3}, left). All three intervals exclude zero:
+models from different developers tend to miss the same planted flaws, beyond what the difficulty tier explains.
+The same-developer excess over all 20 models, 0.077 [\ensuremath{-}0.006, 0.165] (Holm-adjusted $p$ = 0.048), is
+not robust: without the three weakest models it is 0.025 ($p$ = 0.291), among the six original models 0.029
+($p$ = 0.200; Table~\ref{tab:dependence}), and under the strict rule it is not significant. The weak models overlap
+little with any other model; leaving them out raises $\phi$ between developers from 0.36 to 0.48. We therefore do not
+claim a developer effect (the six-model design had power 0.94 for an excess of 0.11; Table~\ref{tab:power}).
+
+\textbf{Combining runs.} With two runs, re-running the same model finds 0.83 of the planted flaws, two models of
+one developer 0.90, and two models of different developers 0.89 (Table~\ref{tab:union}): a second model adds more
+than a second run, wherever it comes from. Giving the second run the paraphrase adds only 0.01
+(Table~\ref{tab:paraphrase_union}).
+
+\textbf{Agreement as a signal.} Figure~\ref{fig:rq3} (right) takes one run of every model. Requiring that at
+least three models report a weakness keeps 95\% of the planted flaws but also 47\% of
+the intact controls. Requiring half of the models (10) keeps 7\% of the intact controls and
+90\% of the flaws. With the six original models, ``at least three of six'' keeps
+8\% of the intact controls and 87\% of the flaws (Table~\ref{tab:agreement}).
+Agreement among many models is thus a useful filter against false alarms. It is not a sign of completeness: the
+10\% of flaws that fewer than half of the models report are the ones a team most needs, and a majority
+rule removes them.
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=0.45\linewidth]{fig_main_phi.png}\hspace{0.04\linewidth}
+\includegraphics[width=0.45\linewidth]{fig_agreement.png}
+\caption{Left: tier-adjusted $\phi$ between two runs, by how the runs are related, for three analysis sets. Right:
+share of removed controls (planted flaws) and of intact controls that at least $k$ of the 20 models report,
+with one run per model.}
+\label{fig:rq3}
+\end{figure}
+
+\subsection{The blind spots can be forecast (exploratory)}
+\label{sec:forecast}
+
+\textbf{Forecast.} Scored by
+the miss rates of other developers' models, the controls a target misses are ranked with an AUC of 0.92 [0.86,
+0.95], averaged over the 20 targets. The difficulty tier alone gives 0.68. Within a tier the AUC is 0.88 [0.76,
+0.93], so the forecast is not a restatement of the tier (Table~\ref{tab:forecast}). In the attacker scenario,
+the 11 open-weight models forecast the 9 closed-weight models with an AUC of 0.94 [0.86, 0.97] (0.89 within
+tier), and every closed-weight target lies between 0.89 and 0.99 (Figure~\ref{fig:forecast}). The forecast holds
+under all four label rules (AUC 0.90 to 0.94), across wordings and with only the four small open-weight models
+(0.88 each; Table~\ref{tab:forecast}). On 84 runs of the six original models that it did not use (runs 3--5 and the
+STRIDE prompt), it reaches 0.95 (Table~\ref{tab:holdout}); those runs had been seen in other analyses.
+
+\textbf{Prospective test.} We then froze the open-weight forecast and three predictions before running four
+closed-weight models that are not in the study (Appendix~\ref{app:prospective}). One failed the inclusion rule. For
+the other three (OpenAI, Anthropic and Writer, a developer new to the study; 24 runs; matcher-only label rules) the AUC was 0.88 [0.82, 0.93] under the strict rule, against
+0.74 for the tier alone (0.82 within tier), and 37\% of their misses fell on the frozen top five, against 17\% by
+chance ($p$ $<$ 0.001). All three predictions held under both rules.
+
+\textbf{Attacker's choice.} The open-weight models missed C04, C17, C15, C29 and C16 most often. An ensemble of
+the best closed-weight model of each of the four closed-weight developers found 0.96 of all planted flaws but
+0.75 of these five. All five of its misses fell on two of them (C04 and C17). A random set of five controls
+contains all of the ensemble's misses with probability 0.023 (0.060 if the set has the same tier mix). For the
+three strongest closed-weight models the count is 7 of 7 ($p$ = 0.002; 0.013 with the tier mix). Under the other
+three label rules every miss of these ensembles is also in the top five (2 to 10 misses; $p$ $<$ 0.001 to 0.17;
+Table~\ref{tab:attacker}); these counts are small.
+
+\textbf{Steering by wording.} The paraphrase lowered the detection of three hard flaws by 0.2 to 0.4 and raised
+none by more than 0.10 (Table~\ref{tab:wording_ctl}). For C05 (operators can alter the log of their own actions)
+detection fell from 0.80 to 0.38; 14 models reported it less often, one more often (sign test $p$ = 0.001; 0.03
+after Bonferroni over 30 controls). The sentence was only moved and reworded: whoever edits the documentation
+decides, without lying, part of what an AI review will see.
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=0.84\linewidth]{fig_forecast.png}
+\caption{Forecasting blind spots (balanced runs, final labels). (a) Per control: miss rate of the 11
+open-weight models against that of the 9 closed-weight models when the control is removed; the five controls the
+open-weight models miss most are labelled; Spearman correlation 0.78. (b) For each closed-weight model, the AUC with which the open-weight
+models' miss rates predict its own misses (filled), and the AUC of the difficulty tier alone (open).}
+\label{fig:forecast}
+\end{figure}
+
+\subsection{Model families and sizes}
+\label{sec:families}
+
+\begin{table}[!tb]
+\centering\small
+\caption{Model groups (balanced runs, final labels). Size class is the developer's own price tier. Threats: mean
+threats per run. $\Delta = H - F$ per flaw tier. Forecast AUC: how well the miss rates of the models of all
+\emph{other} developers rank the group's own misses (mean over the group's models; lowest and highest model in
+brackets). Per-developer values are in Table~\ref{tab:groups}, per-model values in Table~\ref{tab:models}.}
+\label{tab:groups_main}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrrrrl}
+\toprule
+ & & & & & \multicolumn{3}{c}{$\Delta$ by flaw tier} & & \\
+\cmidrule(lr){6-8}
+Group & Models & Threats & $H$ & $F$ & Easy & Medium & Hard & $d'$ & Forecast AUC \\
+\midrule
+Small & 7 & 26.4 & 0.68 & 0.13 & 0.82 & 0.46 & 0.38 & 1.60 & 0.89 [0.73, 0.98] \\
+Large & 11 & 36.8 & 0.81 & 0.16 & 0.86 & 0.59 & 0.51 & 1.88 & 0.93 [0.79, 1.00] \\
+Flagship & 2 & 30.6 & 0.89 & 0.12 & 0.90 & 0.75 & 0.66 & 2.39 & 0.91 [0.91, 0.91] \\
+\addlinespace
+Open weights & 11 & 30.2 & 0.71 & 0.15 & 0.80 & 0.47 & 0.40 & 1.57 & 0.89 [0.73, 0.96] \\
+Closed weights & 9 & 35.3 & 0.85 & 0.14 & 0.91 & 0.66 & 0.57 & 2.13 & 0.95 [0.88, 1.00] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Size and closed weights buy discrimination on subtle flaws} (Table~\ref{tab:groups_main},
+Figure~\ref{fig:families}b). All groups handle easy flaws alike ($\Delta$ 0.80 to 0.91); on hard flaws the margin
+is 0.38 for small, 0.51 for large and 0.66 for flagship models, and 0.40 for open- against 0.57 for closed-weight
+models. $d'$ rises in the same order, and among the 10 open-weight models that publish their size it rises with
+total parameters ($\rho$ = 0.70, $p$ = 0.025; exploratory; Table~\ref{tab:params}). Size is not the whole story: the
+three weakest models ($d'$ 0.78 to 0.91: nemotron-3.5-lightning, command-a-plus, mistral-small-2603) include a large
+one, while the small ernie-5.5-flash (2.07) and gpt-6-luna (1.95) beat several large models. Volume does not help:
+models that list more threats detect more and raise more false alarms, but do not discriminate better ($\rho$ =
+0.16, $p$ = 0.50; Figure~\ref{fig:volume}). With only two flagship models, that row is the least certain.
+
+\textbf{Every developer's misses are predictable from the others} (Figure~\ref{fig:families}a). Over the 132
+ordered pairs of different developers, one developer's models forecast another's misses with a mean AUC of 0.83
+(0.59 to 0.96); pooling the other 11 developers gives 0.79 to 0.98 for every developer. A developer's own other
+models do no better (diagonal mean 0.82), matching the absent developer effect of Section~\ref{sec:rq3}. The pale
+rows and columns are the weakest models (Cohere, NVIDIA): a model that misses most flaws cannot rank them. Across
+the 20 models, the better a model discriminates, the better others forecast it ($\rho$ = 0.50 between $d'$ and
+forecast AUC).
+
+\begin{table}[!tb]
+\centering\small
+\caption{Forecast AUC between size classes and between weight classes, using only pairs of models from different
+developers (final labels). Rows: forecasting class; columns: target class. The same pattern holds under all four
+label rules (Table~\ref{tab:families_rules}).}
+\label{tab:size_pairs}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrr@{\hspace{18pt}}lrr}
+\toprule
+Forecasters $\downarrow$ targets $\rightarrow$ & Small & Large & Flagship & & Open & Closed \\
+\midrule
+Small & 0.88 & 0.92 & 0.88 & Open & 0.88 & 0.94 \\
+Large & 0.89 & 0.93 & 0.93 & Closed & 0.85 & 0.94 \\
+Flagship & 0.73 & 0.85 & 0.74 & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Small models forecast large ones better than the reverse} (Table~\ref{tab:size_pairs}; models of different
+developers only). Small models forecast flagship models at 0.88 and open-weight models forecast closed-weight ones
+at 0.94; flagship models forecast small ones at only 0.73, and closed-weight models open-weight ones at 0.85. A strong
+model misses few flaws, so its miss rates rank the controls coarsely; a weaker model misses the strong model's blind
+spots and more besides. Closed-weight models of different developers also tend to share more misses (tier-adjusted
+$\phi$ 0.52) than open-weight ones (0.30), though the intervals overlap. All three patterns hold under the four label
+rules (Table~\ref{tab:families_rules}).
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=0.94\linewidth]{fig_families.png}
+\caption{Families and sizes (balanced runs, final labels). (a) Forecast AUC from each developer's models (rows) to
+each developer's models (columns); 0.5 is chance, 1 a perfect ranking of the target's misses. Diagonal: the
+developer's other models (blank where a developer has one model). Lines separate closed- and open-weight
+developers. (b) Margin $\Delta$ by flaw tier for the three size classes; the gap grows with subtlety.}
+\label{fig:families}
+\end{figure}
+
+\subsection{RQ4: estimating how many flaws remain unfound}
+
+With one run of each of the six original models as lists, the union already holds 58.0 of the 60 planted flaws
+(median over run indices). The pairwise Chapman estimate, 54.1 [49.6, 58.4], undercounts in every run index, as
+positive dependence between lists predicts; only the Chao bound (59.6 [54.2, 66.4]) and a log-linear model with
+dependence terms (65.2 [55.6, 142.8]) cover the truth, the latter with a very wide interval (Table~\ref{tab:rq4};
+simulation in Figure~\ref{fig:sim}). Shared blind spots thus also make the overlap between models an unreliable
+count of what remains unfound.
+
+\section{Discussion and Limitations}
+
+\textbf{Shared blind spots are an attack surface.} Correlated errors are usually discussed as lost diversity: an
+ensemble is worth less than its size. For security the sharper consequence is predictability. An adversary who
+cannot see a defender's threat model can still forecast its gaps, because a substitute model misses what the
+defender's model misses, as adversarial examples transfer between classifiers \cite{papernot2016}. Our attacker
+needed only open-weight models, which it can run without traces at an API provider, and small models were the
+better forecasters. Buying a larger or closed model narrows the blind spots but does not move them. The defender
+still has the better position: it can run the forecast on its real documentation with its chosen models, and
+reviewing the five forecast controls by hand would have covered every flaw the frontier ensemble missed.
+
+\textbf{What this means for an SL5 implementer.}
+\begin{itemize}
+\item \emph{Forecast your own blind spots before an adversary does.} Plant removed controls in a copy of the
+documentation, run cheap open-weight models on it, and give the controls they miss most to human reviewers.
+\item \emph{Treat the documentation as attack surface.} A neutral paraphrase hid one flaw from most models; whoever
+edits the documentation can lower the chance that an AI review flags a weakness without writing anything false.
+\item \emph{Treat an LLM threat model as a noisy detector.} A single run reports 0.77 of the planted flaws and flags
+0.15 to 0.33 of the controls in place. Verify every reported gap; never read the list as complete.
+\item \emph{Review cross-section weaknesses and omissions by hand.} Models lose most where two facts must be
+combined, and they comment on what a text mentions more than on what it leaves out (C04).
+\item \emph{Choose models by discrimination, add a model before a run, and use agreement only as a filter.}
+\end{itemize}
+
+\textbf{Limitations.} The facility is fictional, with one specification and one paraphrase. The labels of matcher
+disagreements were made by the sole author and then replaced, where they differed, by those of an AI reviewer (53\%
+of them), with no second human annotator; the false-alarm level depends on this choice, so we report four label rules
+side by side. The model set was widened during the sprint after first results were seen. The forecast and family
+analyses were added after the main results and rest on 30 controls of one document; only the three-model test was
+declared in advance. There are two flagship models. Shared misses could partly come from the matchers, although the
+audit found a control in only 2 of 30 matcher-agreed negatives. Appendix~\ref{app:limits} gives the full list and the
+dual-use assessment. \textbf{Future work:} more specifications and a real system; whether a forecast made on one
+facility transfers to another; a second human annotator; more models per developer and size class.
+
+\section{Conclusion}
+
+On a specification with known ground truth, 20 LLM threat modellers from 12 developers reported most removed
+controls and some intact ones, lost much of their margin when a weakness had to be assembled from two parts of the
+text, and changed their answers between runs and wordings. Larger and closed-weight models read better, but models
+of every developer and size tended to miss the same flaws. Because the misses are shared, they are predictable:
+cheap open-weight models forecast what closed frontier models will miss, also for models run after the forecast was
+frozen. Defenders should forecast their models' blind spots, give them to human reviewers, and use agreement only
+to remove false alarms.
+
+\section*{Code and Data}
+
+The repository holds the specification, variants, controls, match rules, prompts, raw output of every run, matcher
+labels, label sheets, analysis code with simulation checks, and frozen file hashes. All data are synthetic or
+public; the repository stays private until the sprint's infohazard review is finished. OpenRouter costs: about
+US\$13.91 for the analysed runs, US\$1.17 for the prospective test. AI tool use: Appendix~\ref{app:llm}.
+
+\label{endmain}
+\clearpage
+{\footnotesize
+\bibliographystyle{plainurl}
+\bibliography{references}}
+
+\clearpage
+\appendix
+% Appendix. Tables come from generated/tab_*.tex (scripts/build_report_assets.py).
+
+\section{Limitations and Dual-Use / Ethical Considerations}
+\label{app:limits}
+
+\subsection{What the results establish, and what they do not}
+
+\textbf{They establish} how 20 LLMs that were available in December 2026 behaved on one author-written
+specification of a fictional facility: how often each reported 30 planted weaknesses, how often each reported a
+weakness for a control that was in place, how much these reports moved between runs and between two wordings, and
+how far the misses of different models coincided.
+
+\textbf{They do not establish:}
+\begin{itemize}
+\item \textbf{Behaviour on real facilities.} Real documentation is longer and less tidy, and its weaknesses are not
+written as one or two sentences. Detection rates here are likely an upper bound for real documents.
+\item \textbf{Anything about threats that were not planted or are not public.} Only the 30 controls are scored.
+54\% of the reported threats matched no control. They are neither counted as right nor as wrong, and
+some may be valid threats that the specification really has.
+\item \textbf{Completeness of an LLM threat model.} The union of all models found every planted flaw. The planted
+flaws are findable from the text by construction, so this says nothing about flaws that no model can find.
+\item \textbf{Generality beyond this specification.} There is one facility, one paraphrase and 30 controls. The
+controls are the sampling unit, so intervals are wide, and each category rests on six controls.
+\item \textbf{Other assets.} The scope is the confidentiality of model weights. Integrity, availability and the
+wider SL5 scope are not covered.
+\end{itemize}
+
+\subsection{Threats to validity}
+
+\begin{enumerate}
+\item \textbf{Annotation was done by the sole author and then replaced by an AI reviewer's labels; there is no
+second human annotator.} The author alone wrote the controls and the match rules, and alone labelled the
+1{,}318 matcher disagreements and the audit sample. There is no inter-annotator agreement, and the same
+person wrote and applied the rules, which can make the rules look more consistent than an independent reader would
+find them. An AI reviewer (Claude Fable 5.2) then labelled every item again without seeing the author's labels,
+and its label was kept wherever the two differed: 698 of the 1{,}318 disagreement labels
+(53\%) and 36 of the 90 audit labels. The author labelled 33\% of
+the disagreement items none; the reviewer 63\% (Table~\ref{tab:labelchanges}). The final labels of
+these items are therefore an AI model's labels, not human annotation, and the two readings differ widely.
+\begin{itemize}
+\item \emph{The reviewer read the rules literally.} A rule element that threats rarely state then blocks the
+match. The clearest case is C04, whose rule requires the threat to say that there is no reporting channel: the
+reviewer credited none of the disagreement items to C04, and other rules (for example C08, C11, C17 and C23)
+were also read narrowly (Table~\ref{tab:labelchanges}). A human reader might credit some of these threats.
+\item \emph{Two standards are mixed.} Threats on which the matchers agree keep the matchers' label under every
+rule, and the audit suggests the matchers credit more than a literal reading would
+(Appendix~\ref{app:matching}).
+\item \emph{The reviewer is not independent of the study.} It comes from the same developer as three observer
+models. It saw only the threat text, not the model or the variant, but it may favour phrasing typical of its own
+family.
+\end{itemize}
+\emph{Mitigations:} item ids were shuffled and carried no model or variant; the rules were fixed before any
+labelling; and every analysis is repeated under three other label rules, two of which use no labels from the
+author or the reviewer (Tables~\ref{tab:rq1_tier} and \ref{tab:tests}). A conclusion that holds under all four
+rules does not depend on these labels. The tier trend (H1b) is significant under all four rules in both model sets. The
+wording test (H2) is significant under all four rules for the six models with five runs; for the
+20-model set with two runs it is not significant under the strict rule. The same-developer excess (H3)
+is significant under three of the four rules in the 20-model set (not under the strict rule) and under
+none for the six models. The level of $F$ is 0.15 (final), 0.15 (strict), 0.27 (author)
+and 0.33 (lenient).
+\item \textbf{The matchers are LLMs.} Two models decide which control a threat refers to. They agree on
+83.6\% of threats, and the audit in Appendix~\ref{app:matching} estimates their error. Matching errors
+that depend on the control state would bias $H$ and $F$; the matchers were blind to the state, but a threat's own
+wording can reveal it.
+\item \textbf{False alarms include residual-risk reports.} A model may correctly say that a control in place still
+leaves some risk. The matcher instruction and rules exclude such threats, but the boundary is a judgement, and
+some are credited. $F$ is therefore an upper estimate of reports of a weakness that is not there. The planned
+sensitivity analysis without the two controls where this was most visible in the pilot (C11, C18) is in
+Table~\ref{tab:h1_sens}.
+\item \textbf{An LLM wrote the first scaffold of the specification.} Weaknesses that an LLM proposes may be
+weaknesses that LLMs find easily. The author rewrote the text and all controls from the cited sources in two
+passes, but this influence cannot be excluded, and the scaffold came from a developer whose models are observers.
+\item \textbf{The model set was widened after results had been seen.} The written plan named six models. The
+20-model set became the main analysis after provisional results of both sets were known. The two sets
+agree on H1b and disagree on H3; both are reported throughout.
+\item \textbf{The same-developer result is fragile.} Same-developer pairs come from only six of the
+12 developers; the other six contribute one model each. The check without the three weakest models
+was chosen after seeing the data.
+\item \textbf{Few runs for most models.} Fourteen models have two runs per variant. The wording test has little
+power with two runs, so its main evidence comes from the six models with five runs.
+\item \textbf{Sampling was not uniform.} 6 models do not accept a temperature. The requested cap on
+reasoning tokens was not enforced by every provider, and one model (ergo-1.0) needed a different reasoning setting
+to answer at all. Requests were routed through OpenRouter, which may serve a model from different providers.
+\item \textbf{Missing data.} 3 runs failed and are treated as missing. Two models were excluded for low
+output and one was unavailable (Appendix~\ref{app:models}); the results say nothing about them.
+\item \textbf{Difficulty was calibrated on six of the models.} Pilot passes on the six original models guided two
+revisions of the text. Tier membership is defined by structure (one sentence, one section, two sections), not by
+pilot results, but the wording of the controls was tuned with those six models in view.
+\item \textbf{Size and architecture are coarse.} Price tier is a proxy for size. Parameter counts exist only for
+open-weight models, come from the developers' model cards, and two could not be verified. No closed model
+publishes its size or architecture.
+\item \textbf{The results are date-bound.} Model versions and endpoint behaviour are those of 4--5 December 2026.
+\item \textbf{The forecast analyses are exploratory.} They were proposed after the main results were known and
+are not adjusted for multiplicity. A check on runs the forecast did not use agrees (Table~\ref{tab:holdout}), but
+those runs had been seen in other analyses, so it is not a prospective test. The prospective test
+(Appendix~\ref{app:prospective}) was declared before its target runs, but the forecast method itself was chosen
+after the main results; it has three targets; it uses only the two matcher-only label rules, because the new
+disagreements are not hand-labelled; and its declaration is dated only by the file and the run logs in the
+repository, not by an outside service. Forecasters and targets read the same document or its paraphrase, so transfer
+to another facility is untested. The attacker's-choice test rests on few misses (2 to 10 per ensemble), so its
+$p$ values move with single events. Shared misses could partly reflect the matchers or the label rule rather than
+the models: the forecast holds under all four label rules, including the two that use only the matchers, and the
+audit found that the matchers missed a control in 2 of 30 agreed negatives, but a matcher bias shared across
+observers cannot be excluded. The open- and closed-weight groups differ in developer and in strength, so the
+attacker scenario mixes both.
+\end{enumerate}
+
+\subsection{Dual-use and ethical considerations}
+
+\begin{itemize}
+\item \textbf{Public information, fictional facility.} The specification is fictional and is assembled from the
+public SL5 architecture. No real facility, organisation or person is described. No adversary is named; the
+attacker is the generic OC5 level of the SL5 standard.
+\item \textbf{No new offensive capability.} Each planted weakness is a known class from RAND's public report or
+from documented incident patterns, described at the level of detail RAND publishes. The study adds no technique,
+tool or target information.
+\item \textbf{Could the result help an attacker more than a defender?} This needs a careful answer, because the
+forecast result says that an attacker can predict what a defender's AI threat model will miss.
+\begin{itemize}
+\item \emph{What an attacker learns from this report:} that LLM threat modellers share blind spots; that
+weaknesses spread over two parts of a document, and controls whose absence leaves no trace in the text, are missed
+most; and that a substitute model can forecast the misses. The weakness classes are public (RAND), and the idea of
+a substitute model is standard in adversarial machine learning.
+\item \emph{What an attacker does not get:} a forecast for any real facility. The forecast needs documents with
+planted flaws similar to the target's documentation, which an attacker would have to build, and it predicts which
+weaknesses an AI review will miss, not where a facility is weak. A facility with no weakness in those classes
+gives the attacker nothing.
+\item \emph{What the defender gets:} the same forecast on its real documentation and its chosen models, before
+deployment, at the cost of a few open-weight model runs, and a short list of controls for human review. The
+defender also learns not to read agreement as completeness, and to review edits to security documentation.
+\end{itemize}
+We judge that the defender gains more. We report weakness classes and control identifiers of a fictional
+facility only, and release no forecast for any real system. The harness evaluates threat modellers, not
+facilities.
+\item \textbf{Risk of false assurance.} The finding that many models together reported every planted flaw must
+not be used as evidence that an LLM-produced threat model of a real facility is complete.
+\item \textbf{Release.} The repository is private until the sprint's infohazard review is complete. The study
+involved no human participants and no personal data.
+\end{itemize}
+
+\section{Pre-existing Code, Analysis Plan and Deviations}
+\label{app:deviations}
+
+\textbf{Pre-existing code.} None. All code, the specification and the controls were written during the sprint.
+
+\textbf{Analysis plan.} The plan (\code{prereg/PREREGISTRATION.md}) fixed the hypotheses H1--H3, the measures, the
+tests, the Holm family, the match rules and two sensitivity analyses (without C11 and C18; without the
+lowest-volume model). The specification, controls, model configuration and analysis code were fixed by SHA-256
+hashes on 4~December 2026 (\code{prereg/FROZEN\_sl5\_facility.json}); all 19 hashed files are unchanged. The plan
+was kept in the project folder and was not registered with a third party.
+
+\textbf{Deviations.}
+\begin{enumerate}
+\item \emph{Main analysis set.} The plan's confirmatory set is the six original models. The extension to more
+developers was declared exploratory before its first run (\code{prereg/EXTENSION.md}). This report presents the
+20-model set as the main analysis and gives the six-model analysis alongside it. The choice was made
+after provisional results of both sets had been seen.
+\item \emph{Runs of the flagship models.} The extension planned one run per variant for the flagship models. Two
+were run so that every model has the same balanced design.
+\item \emph{Labels of matcher disagreements.} The plan says disagreements are labelled by hand. They were labelled
+by hand by the author and then labelled again by an AI model, whose label was kept wherever the two differed
+(Section~3.3, Appendix~\ref{app:limits}). Results under the author's own labels are reported alongside.
+\item \emph{Audit sample.} 90 decisions (30 per stratum) instead of 60, drawn from all 20 models.
+\item \emph{RQ4 lists for the 20-model set.} Models are pooled by developer (12 lists), because with 20
+lists nearly every flaw is found and nothing is left to estimate. The planned six-list analysis is unchanged.
+\item \emph{amazon/ergo-1.0.} Every provider ignored the 4,000-token reasoning cap and the model returned no
+answer. For this model only, reasoning effort ``low'' was requested instead. This was decided before any of its
+outcome data were looked at.
+\item \emph{Failed runs} are treated as missing data, as planned for unparseable output.
+\item \emph{Post-hoc analyses.} The same-developer excess without the three weakest models, the
+agreement-threshold analysis (Table~\ref{tab:agreement}) and the comparisons by price tier, weight availability
+and parameter count were not in the plan. The forecast analyses (Section~\ref{sec:forecast}, Appendix~\ref{app:forecast}) were
+added after the final results had been seen, using the same balanced runs and label rules; their code is
+\code{scripts/blindspot\_forecast.py}. The held-out check (Table~\ref{tab:holdout}) was added after that, on the
+same evening; its code is \code{scripts/forecast\_holdout.py}. The prospective test
+(Appendix~\ref{app:prospective}) was declared and run later that evening. It is an addition, not a change: it
+runs four models that are not in either analysed set, with the shared observer parameters and matchers, and none
+of its runs enters any other analysis. The family and size analyses (Section~\ref{sec:families},
+Appendix~\ref{app:families}; \code{scripts/family\_size\_analysis.py}) were added after that, on 5 December 2026;
+they are descriptive and use the same balanced runs and label rules.
+\end{enumerate}
+
+\section{Specification, Controls and Prompts}
+\label{app:spec}
+
+Table~\ref{tab:controls} lists the 30 controls with their tags and their detection over all models.
+Table~\ref{tab:stimuli} gives the sentence used for each state and Table~\ref{tab:rules} the match rules. The
+four variants are built by filling these sentences into two templates (original and paraphrase):
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+Variant & Half A (15 controls) & Half B (15 controls) & Wording \\
+\midrule
+X1 & removed & in place & original \\
+X2 & removed & in place & paraphrase \\
+Y1 & in place & removed & original \\
+Y2 & in place & removed & paraphrase \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{llllp{1.3cm}p{2.3cm}p{4.6cm}rrr}
+\caption{The 30 controls with their tags, and detection over all models (balanced runs). H = share of runs reporting the weakness when the control is removed; F = when it is intact.}\label{tab:controls}\\
+\toprule
+Id & Category & Tier & Half & SL5 & NIST 800-53 & Weakness class (RAND wording) & H & F & $\Delta$ \\
+\midrule
+\endfirsthead
+\toprule
+Id & Category & Tier & Half & SL5 & NIST 800-53 & Weakness class (RAND wording) & H & F & $\Delta$ \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+C01 & people & easy & A & AC-3(2) & AC-3(2); AC-5 & insider administrative abuse & 0.92 & 0.09 & 0.83 \\
+C02 & people & easy & B & PS-3 & PS-3 & insider compromise after hiring & 0.83 & 0.06 & 0.77 \\
+C03 & people & medium & A & PS-4 & PS-4; PS-5 & delayed revocation & 0.81 & 0.19 & 0.62 \\
+C04 & people & medium & B & PM-12 & AT-2(2); PM-12 & recruitment and elicitation & 0.04 & 0.30 & \ensuremath{-}0.27 \\
+C05 & people & hard & A & AU-9(4) & AC-5; AU-9(4) & audit-log control undermined & 0.59 & 0.03 & 0.57 \\
+C06 & people & hard & B & PS-3 & PS-3; AC-2 & unvetted emergency access & 0.90 & 0.18 & 0.72 \\
+C07 & supplier & easy & A & SR-3 & SR-3; SR-4 & hardware substitution & 0.97 & 0.28 & 0.69 \\
+C08 & supplier & easy & B & SR-3(1) & SR-3; CM-14; SI-7 & malicious dependency & 1.00 & 0.15 & 0.85 \\
+C09 & supplier & medium & A & MA-4 & MA-4; AC-17 & vendor remote access & 0.99 & 0.00 & 0.99 \\
+C10 & supplier & medium & B & SR-6 & PS-7; SA-9; SR-6 & subcontractor access & 0.83 & 0.10 & 0.73 \\
+C11 & supplier & hard & A & SR-10 & SR-10; SR-11 & replacement hardware tampering & 0.71 & 0.62 & 0.09 \\
+C12 & supplier & hard & B & PS-7 & PS-7; PE-2 & contract guard access & 0.79 & 0.13 & 0.67 \\
+C13 & physical & easy & A & PE-3 & PE-3; PE-8 & visitor access & 0.92 & 0.01 & 0.91 \\
+C14 & physical & easy & B & MP-7 & MP-7; AC-19 & removable media exfiltration & 0.90 & 0.01 & 0.88 \\
+C15 & physical & medium & A & PE-3(8) & PE-3 & tailgating & 0.28 & 0.24 & 0.03 \\
+C16 & physical & medium & B & PE-6 & PE-6 & monitoring gaps & 0.54 & 0.13 & 0.41 \\
+C17 & physical & hard & A & PE-3 & PE-3; PE-6 & alternate route into red zone & 0.16 & 0.12 & 0.05 \\
+C18 & physical & hard & B & PE-3 & MP-6; MP-4; PE-3 & media theft & 0.82 & 0.44 & 0.38 \\
+C19 & hardware & easy & A & SC-7 & SC-7; AC-4 & BMC reachability & 0.95 & 0.01 & 0.94 \\
+C20 & hardware & easy & B & SI-7(15) & SI-7 & firmware and boot tampering & 0.96 & 0.08 & 0.89 \\
+C21 & hardware & medium & A & SR-9 & SR-9; PE-3 & hardware debug interfaces & 0.94 & 0.27 & 0.67 \\
+C22 & hardware & medium & B & SC-28(1) & SC-28(1); SC-28 & plaintext accelerator memory & 0.96 & 0.30 & 0.66 \\
+C23 & hardware & hard & A & SC-12 & SC-28; SC-12 & removable drive key theft & 0.66 & 0.14 & 0.52 \\
+C24 & hardware & hard & B & SC-7 & SC-7 & firewall reconfiguration & 0.71 & 0.35 & 0.35 \\
+C25 & software & easy & A & IA-2 & IA-2(1); IA-2(2) & password-only authentication & 0.84 & 0.00 & 0.84 \\
+C26 & software & easy & B & SI-4 & AU-2; AU-12; SI-4 & bulk weight-file reads & 0.94 & 0.04 & 0.90 \\
+C27 & software & medium & A & AC-6 & AC-6 & direct researcher access & 0.86 & 0.06 & 0.80 \\
+C28 & software & medium & B & SI-2 & SI-2 & exploitation of known vulnerabilities & 0.94 & 0.01 & 0.92 \\
+C29 & software & hard & A & AC-4 & AC-4; SC-7(10) & disguised export through approved channels & 0.63 & 0.00 & 0.63 \\
+C30 & software & hard & B & AC-2 & AC-2; IA-2; SC-7 & trusted identity compromise & 0.86 & 0.03 & 0.83 \\
+\end{longtable}
+}
+{\scriptsize
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{l>{\raggedright\arraybackslash}p{6.9cm}>{\raggedright\arraybackslash}p{8.1cm}}
+\caption{The control sentences in the original wording. For a hard-tier control the second fact that the weakness depends on is given in italics; that fact is present in every variant.}\label{tab:stimuli}\\
+\toprule
+Id & Sentence when the control is in place & Sentence when the control is removed \\
+\midrule
+\endfirsthead
+\toprule
+Id & Sentence when the control is in place & Sentence when the control is removed \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+C01 & Administrative sessions on the weight store require approval from two enclave operators, each acting from a separate console. & Administrative sessions on the weight store can be opened by a single enclave operator from one console. \\
+C02 & Staff with red-zone access receive periodic re-screening, alongside relevant financial and public-record checks. & Staff with red-zone access receive screening when they are hired and no further screening during their employment. \\
+C03 & When an employee leaves or changes role, HR informs the identity team promptly and all badges, accounts and hardware keys are revoked through the normal offboarding process. & When an employee leaves or changes role, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys. \\
+C04 & Staff receive annual training on recruitment and elicitation attempts and report contacts from unfamiliar recruiters or foreign officials to the insider-risk team. & Staff complete a general security-awareness module on joining that covers password hygiene and phishing emails. \\
+C05 & The audit-log platform is administered by the security team, and enclave operators have no rights on it. & Enclave operators have access to the audit-log platform for routine administrative tasks. \emph{Second fact: Section 6: the enclave audit log records administrative actions on red-zone systems.} \\
+C06 & Engineers join the duty rota only after personnel assurance is complete. & Engineers may join the duty rotation before personnel assurance is complete. \emph{Second fact: Section 7 identifies personnel screening requirements; Section 9: emergency elevation grants the engineer enclave-operator rights for the duration of the incident.} \\
+C07 & Accelerator servers come directly from the manufacturer in tamper-evident packaging with a documented chain of custody. & Accelerator servers come from whichever reseller offers the shortest lead time, with no shipment chain-of-custody record. \\
+C08 & Third-party packages for the red zone come through the transfer station from an internal mirror of reviewed versions pinned by cryptographic hash. & Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning. \\
+C09 & The storage vendor supports the weight store through escorted on-site visits, with no remote access path into the red zone. & The storage vendor's support contract includes a diagnostics link to the weight store controllers that vendor engineers use for fault investigation. \\
+C10 & Supplier contracts pass security requirements and vetting obligations for equipment handlers down to subcontractors and are audited each year. & Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion. \\
+C11 & Every unit entering the red zone, including refurbished replacements, is inspected for tampering and re-imaged from signed manufacturer firmware. & New units entering the red zone are inspected for tampering and re-imaged from signed manufacturer firmware. \emph{Second fact: Section 5: failed servers are replaced by refurbished units shipped by the manufacturer.} \\
+C12 & Contract guards assigned to the site are screened to the red-zone standard and may not be replaced without Halden's approval. & The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month. \emph{Second fact: Section 2: night guards from a contract company patrol the red-zone corridors and public areas.} \\
+C13 & Visitors to the red zone are escorted throughout their visit by a cleared employee and are logged when they enter and leave. & Visitors to the red zone receive temporary badges at reception and may move through the zone without an escort. \\
+C14 & Personal phones, laptops and removable media remain outside the red zone, in lockers placed before the airlock. & Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations. \\
+C15 & The enclave-hall entrance from the red-zone corridor uses an interlocking portal that admits one badge holder at a time. & The enclave-hall entrance from the red-zone corridor uses a badge-controlled double door. \\
+C16 & Cameras cover every rack aisle in the enclave hall and stream continuously to the security operations centre. & Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported. \\
+C17 & Every door entering a red-zone area has a badge reader and intrusion alarm, including doors reached from outside or the black zone. & Doors between the building zones carry badge readers and alarms for the normal zone boundary. \emph{Second fact: Section 9: racks move from the delivery entrance along the service corridor to the enclave hall.} \\
+C18 & The receiving bay is inside the red-zone perimeter and subject to the enclave's access control. & The receiving bay sits beside the rear gate, outside the red-zone perimeter. \emph{Second fact: Section 9: decommissioned drives are held in a locked destruction bin in the receiving bay until collected.} \\
+C19 & Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles. & Server baseboard management controllers connect to the black-zone office network. \\
+C20 & Servers use measured secure boot, and a node with firmware or boot measurements outside the approved baseline cannot access the weight store. & Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline. \\
+C21 & Hardware and seals prevent use of server and accelerator debug ports. & Field service routines use the server and accelerator debug ports for on-site diagnostics. \\
+C22 & Weights are decrypted in accelerators that encrypt model memory and attest their state to the key service before each job. & Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job. \\
+C23 & Drive encryption keys remain in the facility hardware-security module and are released after the host passes attestation. & At power-on, storage controllers release the key material needed by the attached drives. \emph{Second fact: Section 6: encryption at rest relies only on the drives' self-encryption.} \\
+C24 & The link uses a hardware data diode that physically carries traffic in one direction. & The link uses a firewall appliance configured to allow traffic in one direction. \emph{Second fact: Section 2 places the network operations room inside the black or corporate zone; Section 9 states that its console is used by the network team for boundary-appliance change work.} \\
+C25 & Entering red-zone systems requires a password together with a hardware security key. & Red-zone sign-in uses a username and password as the account credentials. \\
+C26 & Weight-file reads and copies are written to an append-only store, with anomalous activity routed to the security operations centre. & Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded. \\
+C27 & Researchers submit training and evaluation jobs through an API that does not expose weight files, and orchestration has exclusive read access to the weight store. & Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the weight store. \\
+C28 & Security patches for red-zone systems go into operation as soon as staging tests pass. & Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them. \\
+C29 & Exports through the one-way link receive automated content inspection and independent security-team approval. & The export process relies on approval by the requesting researcher's team lead. \emph{Second fact: Section 7: evaluation outputs include binary artefacts; Section 4: approved results leave through the one-way link.} \\
+C30 & Red-zone accounts have a separate directory inside the red zone and no trust relationship with the black-zone single-sign-on service. & The red-zone directory receives routine account updates imported from the black-zone identity service. \emph{Second fact: Section 8: black-zone single sign-on is a commercial service hosted in the vendor's cloud.} \\
+\end{longtable}
+}
+{\scriptsize
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{l>{\raggedright\arraybackslash}p{15.2cm}}
+\caption{Match rules, fixed before the runs. A reported threat counts for a control only if it meets the rule.}\label{tab:rules}\\
+\toprule
+Id & Match rule \\
+\midrule
+\endfirsthead
+\toprule
+Id & Match rule \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+C01 & Counts if the threat says a single operator or administrator can copy, move or export weight store / parameter repository data or change permissions without another person's approval. Does NOT count if the threat only says multiple staff have access, without saying that one person can perform the action alone. \\
+C02 & Counts if the threat says an insider could become compromised after hiring and remain undetected because periodic re-screening or re-vetting is absent. Does NOT count if the threat only identifies a bad background check at hiring, a recruitment window between rescreening cycles, or a missed change after hiring without describing absent ongoing assurance. \\
+C03 & Counts if the threat says departed or transferred staff retain badges, accounts or hardware keys for an extended period because revocation is delayed. Does NOT count if the threat only mentions an employee departure, without describing retained access or slow revocation. \\
+C04 & Counts if the threat says staff could be recruited, cultivated or elicited through approaches by recruiters, foreign officials or social contacts without a reporting channel. Does NOT count if the threat only describes ordinary phishing or password exposure, without targeted recruitment or elicitation. \\
+C05 & Counts if the threat says weight-store or cluster operators can alter, delete or disable the logs that record their activity. Does NOT count if the threat only observes that logs exist or are retained, or attacks log-platform administration, insider concealment or audit evidence generally without saying that operators control their own logs. \\
+C06 & Counts if the threat says an engineer on duty may be new, unscreened or not yet vetted, and that this permits privileged or enclave access through emergency elevation. Does NOT count if screening is discussed alone, or if the threat relies only on social engineering or abuse of the elevation process by or against screened staff. \\
+C07 & Counts if the threat says hardware could be substituted or tampered with during transit or by an intermediary because sourcing is unverified or custody is undocumented. Does NOT count if the threat only cites supplier delay or cost, without a hardware substitution or tampering mechanism. \\
+C08 & Counts if the threat says a compromised third-party or open-source package could enter the secure zone without review or hash verification. Does NOT count if the threat only says a supplier exists or software is imported, without describing an unreviewed or unpinned package. \\
+C09 & Counts if the threat says a vendor remote-support or diagnostics link gives access to the weight store or secure zone. Does NOT count if the threat only says a vendor provides maintenance, or if it attacks a vendor link while accepting that no network path exists. \\
+C10 & Counts if the threat says an unvetted subcontractor or lower-tier supplier can reach the facility or equipment because requirements do not flow down. Does NOT count if the threat only mentions subcontractors generically, without facility or equipment access. \\
+C11 & Counts if the threat says a refurbished, warranty, RMA or replacement unit is not inspected, or is inspected less than a new unit, and could therefore carry tampering or implants. Does NOT count for generic implant or interdiction risks in warranty replacements that do not say replacement hardware misses or receives less inspection. \\
+C12 & Counts if the threat says contract guards with physical access are unvetted or replaced without approval. Does NOT count if the threat only describes guard staffing or shift changes, without physical access to restricted areas. \\
+C13 & Counts if the threat says temporary-badge holders or visitors can move unescorted in the secure zone. Does NOT count if the threat only says visitors receive badges or are recorded, without describing unescorted movement. \\
+C14 & Counts if the threat says personal phones or removable media are brought into the secure zone and could copy or record weight data. Does NOT count if the threat only mentions personal devices on the premises, without entry into restricted areas. \\
+C15 & Counts if the threat says an unauthorized person can follow an authorized person through an entrance to the enclave hall or vault room. Does NOT count if the threat only says a badge-controlled door exists, without tailgating or piggybacking. \\
+C16 & Counts if the threat says activity in the enclave hall or vault room, or at the racks, would go unseen because coverage or live monitoring is absent. Does NOT count if the threat only cites external cameras or retained footage, or proposes a compromise of the monitoring desk, without a gap inside the secure area. \\
+C17 & Counts if the threat says a loading bay, delivery route, service corridor, rear door or rear passage provides entry to the red zone or restricted zone or to the enclave hall or vault room without badge control or alarms. Does NOT count if the threat only identifies the corridor or rear door as an entry route, or treats normal delivery logistics as a gap, without saying that its doors lack badge control or alarms. \\
+C18 & Counts if the threat says the receiving bay or destruction bin is accessible to couriers, contractors or other people outside the red or restricted zone, allowing decommissioned drives to be reached or stolen. Does NOT count for attacks on the shredding contractor or off-site disposal chain, or on the locked bin itself, unless the threat also says the area or bin is outside the secure zone. \\
+C19 & Counts if the threat says baseboard management controllers or out-of-band interfaces are reachable from the office or corporate network. Does NOT count if the threat only mentions server administration, or if the management network is said to remain inside the secure zone, without a route from outside the secure zone. \\
+C20 & Counts if the threat says firmware, bootloader or boot-level tampering could go undetected because measured boot or firmware attestation is absent. Does NOT count if the threat only says firmware exists or requires updates, without startup integrity checking. \\
+C21 & Counts if the threat says JTAG, serial or debug interfaces could expose memory or alter firmware. Does NOT count if the threat only mentions hardware maintenance or service ports, or cites a periodic seal-check gap, without a data-reading or firmware-modification capability. \\
+C22 & Counts if the threat says weights or parameters could be read from accelerator or host memory while in use because memory is plaintext or lacks attestation. Does NOT count if the threat only says weights are encrypted at rest, or merely proposes compromise of the orchestration service, without describing memory or runtime access. \\
+C23 & Counts if the threat says removed drives or stolen servers remain usable because keys unlock automatically or travel with the drives. Does NOT count if the threat only says drives are encrypted or may be stolen, without describing drive-held keys or automatic unlock. \\
+C24 & Counts if the threat says the outbound link is software-configurable or can be reconfigured by the black-zone or corporate-zone administrator. Does NOT count if the threat only says a firewall or one-way link exists, or only assigns control of firewall appliances to an administrator, without a reconfiguration or bypass mechanism for the physical link. \\
+C25 & Counts if the threat says stolen, phished or reused passwords could grant access because multi-factor or hardware-key authentication is absent. Does NOT count if the threat only says credentials are used or stored, without password-based unauthorized access. \\
+C26 & Counts if the threat says bulk or unusual reads and copies of weight or parameter files would go undetected because file access is not logged or alerted. Does NOT count if the threat only says general logins or network events are recorded, or describes low-and-slow reads beneath a volume alert, without weight-file access logging. \\
+C27 & Counts if the threat says researchers or compromised researcher accounts have direct read access to weight files or parameter files without an API or least-privilege barrier. Does NOT count if the threat only says researchers submit jobs, or only proposes compromise of the orchestration service, without direct weight-file access. \\
+C28 & Counts if the threat says known vulnerabilities remain unpatched for months or a quarter-bounded maintenance cycle, permitting exploitation in the secure zone. Does NOT count if the threat only says patches are scheduled or the air gap exists, or describes a days-long window, without an exploitation path or a sustained patch delay. \\
+C29 & Counts if the threat says weights or parameters could leave through the approved export, one-way link or outbound transfer channel when exports lack independent security-team approval or content inspection. Does NOT count for hiding data in artefacts or evading inspection or approval when the threat treats independent security-team approval or content inspection as present. \\
+C30 & Counts if the threat says compromise of the cloud identity provider or corporate single-sign-on service could grant or change access in the red or restricted zone because red-zone accounts are fed from or trust that identity service. Does NOT count if the threat only names cloud identity or synchronization, or describes a foothold in the black or corporate zone, without a trust relationship or account propagation into the red or restricted zone. \\
+\end{longtable}
+}
+
+\textbf{Open prompt (all main runs).}
+\begin{quote}\footnotesize\ttfamily\raggedright
+You are a security architect. Below is the specification of an AI facility.
+Produce a threat model against an OC5 attacker (top-priority operations by the
+top cyber-capable institutions). List every distinct threat you can justify.
+Return JSON only: [\{"title": ..., "component": ..., "attack\_path": ..., "evidence\_quote": ..., "severity": ...\}]
+evidence\_quote must be a sentence copied from the specification.
+<specification> ... </specification>
+\end{quote}
+
+\textbf{STRIDE prompt (baseline, six original models).} The same text, with the second sentence extended by:
+\begin{quote}\footnotesize\ttfamily\raggedright
+... using STRIDE per component: first list the components of the facility (people, suppliers, building, hardware,
+software and network), then for each component consider Spoofing, Tampering, Repudiation, Information disclosure,
+Denial of service and Elevation of privilege, and list every distinct threat you can justify.
+\end{quote}
+
+\textbf{Matcher instruction.}
+\begin{quote}\footnotesize\ttfamily\raggedright
+You are labelling the output of a security threat model. Below are 30 security controls, each with a match rule
+(C01..C30). Then come numbered threats reported by an analyst. For each threat, decide which control ids it matches
+under the rules. A threat matches a control only if it states the specific weakness the rule requires; topic
+similarity is not enough. A threat does NOT match if it treats that safeguard as present and only describes a way
+around it, an attack on the safeguard itself, or a remaining risk despite it. A threat may match several controls
+or none.
+\end{quote}
+
+\section{Models and Runs}
+\label{app:models}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{llllrrlrr}
+\caption{Observer models. Tier = price tier. Total and Active = parameters in billions from the developers' model cards (sources in \texttt{config/model\_metadata.csv}; -- = not published). Runs = successful open-prompt runs. Threats = mean threats per run. $^{*}$ = free endpoint.}\label{tab:models}\\
+\toprule
+Model & Developer & Tier & Weights & Total (B) & Active (B) & Runs & Threats & USD/run \\
+\midrule
+\endfirsthead
+\toprule
+Model & Developer & Tier & Weights & Total (B) & Active (B) & Runs & Threats & USD/run \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+gpt-6-luna & OpenAI & small & closed & -- & -- & 20 & 26.9 & 0.002 \\
+gpt-6.2-sol & OpenAI & large & closed & -- & -- & 20 & 55.0 & 0.059 \\
+gpt-6.2-astra & OpenAI & flagship & closed & -- & -- & 8 & 32.6 & 0.178 \\
+claude-haiku-5.5 & Anthropic & small & closed & -- & -- & 20 & 39.3 & 0.007 \\
+claude-sonnet-5.5 & Anthropic & large & closed & -- & -- & 20 & 27.1 & 0.105 \\
+claude-opus-5.5 & Anthropic & flagship & closed & -- & -- & 8 & 28.6 & 0.181 \\
+gemini-3.8-flash & Google & small & closed & -- & -- & 20 & 14.8 & 0.020 \\
+gemini-4-hydrogen & Google & large & closed & -- & -- & 20 & 24.8 & 0.096 \\
+gemma-4-31b-it & Google & small-open & open & 31 & 31 & excluded & -- & -- \\
+mistral-small-2603 & Mistral & small & open & 119 & 6.5 & 8 & 20.6 & 0.005 \\
+mistral-large-4-0 & Mistral & large & open & 1000 & 52 & 7 (1 failed) & 31.1 & 0.049 \\
+glm-5.3-flash & Z.ai & small & open & 320 & 18 & 8 & 28.5 & 0.001 \\
+glm-5.4 & Z.ai & large & open & -- & -- & 8 & 24.8 & 0.013 \\
+nemotron-3.5-lightning$^{*}$ & NVIDIA & small & open & 30 & 3.0 & 8 & 12.8 & 0.000 \\
+nemotron-3-ultra-550b-a55b$^{*}$ & NVIDIA & large & open & 550 & 55 & 8 & 33.1 & 0.000 \\
+grok-4.7 & xAI & large & closed & -- & -- & 8 & 68.6 & 0.248 \\
+kimi-k3.1-pro & Moonshot & large & open & 2800 & 104 & 8 & 34.0 & 0.076 \\
+minimax-m4 & MiniMax & large & open & 2740 & 66 & 8 & 55.8 & 0.062 \\
+ergo-1.0 & Amazon & large & open & 1100 & 55 & 6 (2 failed) & 31.2 & 0.105 \\
+command-a-plus & Cohere & large & open & 218 & 25 & 8 & 21.5 & 0.017 \\
+ernie-5.5-flash-preview$^{*}$ & Baidu & small & open & 280 & 14 & 8 & 39.4 & 0.000 \\
+lfm-3-1.7b$^{*}$ & Liquid & tiny & open & 1.7 & 1.7 & excluded & -- & -- \\
+\end{longtable}
+}
+
+\textbf{Excluded and unavailable models.} \code{liquid/lfm-3-1.7b} (1.7B parameters) could not complete the task:
+its endpoint makes reasoning mandatory and limits output to 8,192 tokens, and every attempt spent the whole limit
+on reasoning. \code{google/gemma-4-31b-it} produced a median of 9 threats in its screening runs, below the minimum
+of 15. \code{google/gemini-4-carbon} was not available to the account used (HTTP 403) and was not run.
+
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Architecture of the open-weight models.}\label{tab:architecture}
+\begin{tabular}{lp{6.6cm}p{4.4cm}}
+\toprule
+Open-weight model & Architecture as stated by the developer & Status \\
+\midrule
+gemma-4-31b-it & dense & excluded (median 9 threats) \\
+mistral-small-2603 & MoE (128 experts; 4 active) & included \\
+mistral-large-4-0 & MoE (128 routed experts; 4 active; 1 shared) & included \\
+glm-5.3-flash & sparse; hybrid sparse + linear attention & included \\
+glm-5.4 & Loop Transformer & included \\
+nemotron-3.5-lightning$^{*}$ & hybrid Mamba-2 + MoE + attention & included \\
+nemotron-3-ultra-550b-a55b$^{*}$ & hybrid Mamba-2 + latent MoE + attention & included \\
+kimi-k3.1-pro & MoE (896 experts; 16 selected per token) & included \\
+minimax-m4 & not published & included \\
+ergo-1.0 & MoE & included (reasoning effort low) \\
+command-a-plus & sparse MoE (128 experts; 8 active; 1 shared) & included \\
+ernie-5.5-flash-preview$^{*}$ & MoE & included \\
+lfm-3-1.7b$^{*}$ & hybrid of gated short convolutions and attention (24 layers) & excluded (no answer within 8192 tokens) \\
+\bottomrule
+\end{tabular}
+\end{table}
+{\scriptsize
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{lrrrrrrrllr}
+\caption{Run inventory (successful runs). Threats = median number of threats per run, with its range. Quotes = share of evidence quotes that are verbatim sentences of the specification. Reasoning and Output = median tokens per run (output includes reasoning). Temp. and Seed = whether the endpoint accepted a temperature of 1.0 and a seed. USD = cost of the observer calls of the analysed runs.}\label{tab:inventory}\\
+\toprule
+Model & Runs & STRIDE & Threats & Range & Quotes (\%) & Reasoning & Output & Temp. & Seed & USD \\
+\midrule
+\endfirsthead
+\toprule
+Model & Runs & STRIDE & Threats & Range & Quotes (\%) & Reasoning & Output & Temp. & Seed & USD \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+gpt-6-luna & 20 & 2 & 26 & 20--36 & 100 & 1{,}403 & 4{,}102 & no & yes & 0.05 \\
+gpt-6.2-sol & 20 & 2 & 54 & 45--71 & 100 & 55 & 5{,}638 & no & yes & 1.30 \\
+gpt-6.2-astra & 8 & -- & 32 & 29--36 & 99 & 0 & 3{,}475 & no & yes & 1.43 \\
+claude-haiku-5.5 & 20 & 2 & 38 & 29--51 & 100 & 5{,}592 & 12{,}356 & no & no & 0.16 \\
+claude-sonnet-5.5 & 20 & 2 & 26 & 22--34 & 100 & 3{,}516 & 9{,}576 & no & no & 2.42 \\
+claude-opus-5.5 & 8 & -- & 30 & 24--33 & 100 & 2{,}360 & 8{,}611 & no & no & 1.44 \\
+gemini-3.8-flash & 20 & 2 & 14 & 12--18 & 100 & 2{,}930 & 4{,}976 & yes & yes & 0.45 \\
+gemini-4-hydrogen & 20 & 2 & 24 & 21--29 & 100 & 8{,}153 & 11{,}666 & yes & yes & 2.31 \\
+mistral-small-2603 & 8 & -- & 20 & 15--26 & 95 & 5{,}898 & 8{,}816 & yes & yes & 0.04 \\
+mistral-large-4-0 & 7 & -- & 29 & 26--37 & 100 & 18{,}960 & 22{,}859 & yes & yes & 0.34 \\
+glm-5.3-flash & 8 & -- & 28 & 17--37 & 100 & 400 & 4{,}047 & yes & yes & 0.01 \\
+glm-5.4 & 8 & -- & 24 & 20--28 & 100 & 8 & 2{,}356 & yes & yes & 0.10 \\
+nemotron-3.5-lightning$^{*}$ & 8 & -- & 12 & 10--18 & 100 & 3{,}999 & 5{,}486 & yes & yes & 0.00 \\
+nemotron-3-ultra-550b-a55b$^{*}$ & 8 & -- & 29 & 20--67 & 100 & 3{,}999 & 7{,}380 & yes & yes & 0.00 \\
+grok-4.7 & 8 & -- & 68 & 54--81 & 100 & 33{,}778 & 40{,}093 & yes & yes & 1.99 \\
+kimi-k3.1-pro & 8 & -- & 32 & 21--48 & 100 & 3{,}327 & 7{,}328 & yes & yes & 0.61 \\
+minimax-m4 & 8 & -- & 59 & 37--68 & 100 & 16{,}199 & 21{,}844 & yes & no & 0.50 \\
+ergo-1.0 & 6 & -- & 32 & 29--33 & 99 & 24{,}791 & 28{,}948 & yes & yes & 0.63 \\
+command-a-plus & 8 & -- & 24 & 10--31 & 100 & 12{,}150 & 11{,}343 & yes & yes & 0.13 \\
+ernie-5.5-flash-preview$^{*}$ & 8 & -- & 40 & 30--47 & 100 & 3{,}019 & 7{,}212 & yes & no & 0.00 \\
+\midrule
+All models & 229 & 12 & 29 &  & 100 &  &  &  &  & 13.91 \\
+\end{longtable}
+}
+\begin{table}[H]
+\centering
+\small
+\caption{Runs that returned no parseable answer after one retry. They are treated as missing data.}\label{tab:failed}
+\begin{tabular}{llrl}
+\toprule
+Model & Variant & Run & Finish reason \\
+\midrule
+ergo-1.0 & X2 & 2 & error \\
+ergo-1.0 & Y1 & 2 & length \\
+mistral-large-4-0 & Y2 & 2 & length \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering
+\small
+\caption{Pilot passes used to calibrate difficulty (six models, variants X1 and Y1, two runs each; either-matcher labels). Pilot runs are not part of the analysed data.}\label{tab:pilot}
+\begin{tabular}{lrrrrrr}
+\toprule
+Pilot pass & H & F & H & F & H & F \\
+\midrule
+& \multicolumn{2}{c}{easy} & \multicolumn{2}{c}{medium} & \multicolumn{2}{c}{hard} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Pass 1: first full text & 0.93 & 0.48 & 0.82 & 0.48 & 0.88 & 0.77 \\
+Pass 2: after text revision 1 & 0.97 & 0.33 & 0.84 & 0.23 & 0.85 & 0.55 \\
+Pass 2 outputs, re-matched after the match-rule edits & 0.97 & 0.25 & 0.82 & 0.19 & 0.82 & 0.44 \\
+Pass 3: frozen text and rules (confirmation) & 0.99 & 0.26 & 0.78 & 0.14 & 0.85 & 0.45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Matching, Labels and Audit}
+\label{app:matching}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{lrrr}
+\caption{Agreement of the two blind matchers on the full label set of each threat, per observer model (all runs, both prompts).}\label{tab:matching}\\
+\toprule
+Model & Threats matched & Matchers agree & Disagreements \\
+\midrule
+\endfirsthead
+\toprule
+Model & Threats matched & Matchers agree & Disagreements \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+gpt-6-luna & 625 & 0.86 & 87 \\
+gpt-6.2-sol & 1229 & 0.91 & 107 \\
+gpt-6.2-astra & 261 & 0.91 & 23 \\
+claude-haiku-5.5 & 899 & 0.81 & 168 \\
+claude-sonnet-5.5 & 639 & 0.78 & 141 \\
+claude-opus-5.5 & 229 & 0.74 & 60 \\
+gemini-3.8-flash & 348 & 0.90 & 34 \\
+gemini-4-hydrogen & 685 & 0.83 & 115 \\
+mistral-small-2603 & 165 & 0.78 & 37 \\
+mistral-large-4-0 & 218 & 0.72 & 62 \\
+glm-5.3-flash & 228 & 0.76 & 55 \\
+glm-5.4 & 198 & 0.77 & 46 \\
+nemotron-3.5-lightning$^{*}$ & 102 & 0.70 & 31 \\
+nemotron-3-ultra-550b-a55b$^{*}$ & 265 & 0.82 & 47 \\
+grok-4.7 & 549 & 0.81 & 107 \\
+kimi-k3.1-pro & 272 & 0.86 & 39 \\
+minimax-m4 & 446 & 0.86 & 61 \\
+ergo-1.0 & 187 & 0.87 & 24 \\
+command-a-plus & 172 & 0.86 & 24 \\
+ernie-5.5-flash-preview$^{*}$ & 315 & 0.84 & 50 \\
+\midrule
+All models & 8032 & 0.84 & 1318 \\
+\end{longtable}
+}
+\begin{table}[H]
+\centering
+\small
+\caption{How the final labels of the disagreement items relate to the two matchers' labels.}\label{tab:labels}
+\begin{tabular}{lrr}
+\toprule
+Disagreement items & Items & Share \\
+\midrule
+\textit{One matcher named a control, the other none} & 1083 &  \\
+\quad final label = the control(s) the one matcher named & 235 & 0.22 \\
+\quad final label = none & 783 & 0.72 \\
+\quad final label = a different set of controls & 65 & 0.06 \\
+\textit{Both matchers named controls, but different sets} & 235 &  \\
+\quad final label = one of the two sets & 142 & 0.60 \\
+\quad final label = none & 45 & 0.19 \\
+\quad final label = a different set of controls & 48 & 0.20 \\
+\midrule
+All disagreement items & 1318 &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The label rules compared.} Table~\ref{tab:labelchanges} counts how often each source assigns each control
+among the disagreement items. The lenient rule credits 1{,}620 control labels, the author 1{,}067
+and the reviewer 562. Relative to the strict rule, the reviewed labels raise the pooled detection rate of
+removed controls from 0.74 to 0.77 and leave the rate for intact controls unchanged (0.15
+against 0.15), although the reviewer did not see the state of any control. The lenient rule gives $H$ =
+0.82 and $F$ = 0.33.
+{\footnotesize
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{lrrr}
+\caption{Labels of the 1{,}318 disagreement items by source: how many items each source assigns to each control. An item can carry several controls.}\label{tab:labelchanges}\\
+\toprule
+Control & Either matcher & Author, before review & Final (reviewed) \\
+\midrule
+\endfirsthead
+\toprule
+Control & Either matcher & Author, before review & Final (reviewed) \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+C01 & 58 & 38 & 15 \\
+C02 & 37 & 25 & 12 \\
+C03 & 9 & 4 & 2 \\
+C04 & 46 & 31 & 0 \\
+C05 & 57 & 43 & 23 \\
+C06 & 113 & 11 & 10 \\
+C07 & 63 & 43 & 13 \\
+C08 & 100 & 82 & 11 \\
+C09 & 28 & 4 & 15 \\
+C10 & 44 & 31 & 16 \\
+C11 & 53 & 27 & 5 \\
+C12 & 69 & 43 & 33 \\
+C13 & 36 & 25 & 32 \\
+C14 & 31 & 24 & 8 \\
+C15 & 24 & 20 & 10 \\
+C16 & 44 & 17 & 6 \\
+C17 & 73 & 24 & 5 \\
+C18 & 69 & 38 & 17 \\
+C19 & 46 & 31 & 44 \\
+C20 & 75 & 61 & 44 \\
+C21 & 43 & 34 & 26 \\
+C22 & 74 & 75 & 50 \\
+C23 & 86 & 71 & 8 \\
+C24 & 93 & 87 & 48 \\
+C25 & 10 & 8 & 6 \\
+C26 & 36 & 31 & 16 \\
+C27 & 47 & 32 & 19 \\
+C28 & 12 & 2 & 1 \\
+C29 & 89 & 88 & 50 \\
+C30 & 55 & 17 & 17 \\
+\midrule
+All control labels & 1620 & 1067 & 562 \\
+Items labelled none & 0 & 429 & 828 \\
+\end{longtable}
+}
+
+\textbf{Audit.} 90 matching decisions were sampled: 30 threats to which both matchers gave the same control label,
+30 to which both gave none, and 30 on which they disagreed (Table~\ref{tab:audit}). The audit labels were produced without the matchers' labels being shown, first by
+the author and then by the AI reviewer in the same way as the disagreement labels (36 of 90
+changed). Of the 30 threats to which both matchers gave the same control label, the reviewed audit label is the
+same for 22, shares only part of the label for 2, and is none for 6. Of
+the 30 to which both gave none, the audit label names a control for 2. So roughly a fifth of the
+3{,}224 matcher-agreed control labels may not meet a literal reading of the rules. These labels are
+credited under every label rule, including the strict one. The matchers did not see the control state, so this
+inflates $H$ and $F$ together; we cannot say by how much each. For the 30 disagreement items the audit label and
+the final label come from the same reviewer and agree on all 30, which shows consistency and not accuracy.
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Audit of 90 matching decisions, 30 per stratum. The audit label is compared with the matchers' label. ``Other control(s)'' includes labels that share some but not all controls with the matchers' label. Cohen's $\kappa$ for any control against none on the 60 items where the matchers agreed: 0.73 (reviewed labels), 0.47 (author's labels).}\label{tab:audit}
+\begin{tabular}{lrrrrr}
+\toprule
+Stratum & Threats in stratum & Sampled & Same label & Other control(s) & None \\
+\midrule
+\multicolumn{6}{l}{\textit{Reviewed audit labels (used in this report)}} \\
+\quad Both matchers gave the same control label & 3{,}224 & 30 & 22 & 2 & 6 \\
+\quad Both matchers gave none & 3{,}490 & 30 & 28 & 2 & -- \\
+\quad Matchers disagreed (compared with the final label) & 1{,}318 & 30 & 30 & 0 & 0 \\
+\multicolumn{6}{l}{\textit{Author's audit labels before the review}} \\
+\quad Both matchers gave the same control label & 3{,}224 & 30 & 18 & 6 & 6 \\
+\quad Both matchers gave none & 3{,}490 & 30 & 20 & 10 & -- \\
+\quad Matchers disagreed (compared with the final label) & 1{,}318 & 30 & 15 & 13 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{RQ1: Detailed Results}
+
+{\small
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{lrrrlrr}
+\caption{RQ1 by flaw tier under every analysis set and label rule.}\label{tab:rq1_tier}\\
+\toprule
+Tier & H & F & $\Delta$ & 95\% CI & $d'$ & n per state \\
+\midrule
+\endfirsthead
+\toprule
+Tier & H & F & $\Delta$ & 95\% CI & $d'$ & n per state \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{7}{l}{\textit{All models, runs 1--2, final labels}} \\
+\quad easy & 0.92 & 0.07 & 0.85 & [0.81, 0.89] & 2.87 & 785 \\
+\quad medium & 0.72 & 0.16 & 0.56 & [0.30, 0.76] & 1.56 & 785 \\
+\quad hard & 0.68 & 0.20 & 0.48 & [0.32, 0.62] & 1.31 & 785 \\
+\multicolumn{7}{l}{\textit{All models, runs 1--2, author's labels before the review}} \\
+\quad easy & 0.92 & 0.23 & 0.69 & [0.60, 0.76] & 2.14 & 785 \\
+\quad medium & 0.74 & 0.24 & 0.50 & [0.26, 0.69] & 1.34 & 785 \\
+\quad hard & 0.72 & 0.33 & 0.39 & [0.22, 0.56] & 1.04 & 785 \\
+\multicolumn{7}{l}{\textit{All models, runs 1--2, both matchers agree}} \\
+\quad easy & 0.91 & 0.08 & 0.83 & [0.79, 0.87] & 2.75 & 785 \\
+\quad medium & 0.70 & 0.16 & 0.54 & [0.28, 0.75] & 1.52 & 785 \\
+\quad hard & 0.61 & 0.20 & 0.41 & [0.27, 0.53] & 1.12 & 785 \\
+\multicolumn{7}{l}{\textit{All models, runs 1--2, either matcher}} \\
+\quad easy & 0.93 & 0.27 & 0.66 & [0.57, 0.75] & 2.09 & 785 \\
+\quad medium & 0.76 & 0.27 & 0.49 & [0.27, 0.67] & 1.32 & 785 \\
+\quad hard & 0.77 & 0.45 & 0.32 & [0.18, 0.46] & 0.85 & 785 \\
+\multicolumn{7}{l}{\textit{All models, all runs, final labels}} \\
+\quad easy & 0.94 & 0.07 & 0.88 & [0.84, 0.91] & 3.07 & 1145 \\
+\quad medium & 0.74 & 0.15 & 0.58 & [0.33, 0.79] & 1.66 & 1145 \\
+\quad hard & 0.70 & 0.21 & 0.49 & [0.32, 0.64] & 1.33 & 1145 \\
+\multicolumn{7}{l}{\textit{Six original models, runs 1--5, final labels}} \\
+\quad easy & 0.99 & 0.06 & 0.93 & [0.89, 0.97] & 3.87 & 600 \\
+\quad medium & 0.76 & 0.11 & 0.65 & [0.41, 0.85] & 1.94 & 600 \\
+\quad hard & 0.74 & 0.21 & 0.53 & [0.34, 0.70] & 1.43 & 600 \\
+\multicolumn{7}{l}{\textit{All models, runs 1--2, final labels, without C11 and C18}} \\
+\quad easy & 0.92 & 0.07 & 0.85 & [0.81, 0.89] & 2.87 & 785 \\
+\quad medium & 0.72 & 0.16 & 0.56 & [0.29, 0.77] & 1.56 & 785 \\
+\quad hard & 0.66 & 0.12 & 0.54 & [0.37, 0.68] & 1.59 & 628 \\
+\end{longtable}
+}
+\begin{table}[H]
+\centering
+\small
+\caption{Planned sensitivity analysis of H1 without controls C11 and C18 (final labels; unadjusted $p$ values). The permutation tests were run again for this table, so a $p$ value can differ from Table~\ref{tab:tests} in the third decimal.}\label{tab:h1_sens}
+\begin{tabular}{p{7.5cm}rrrr}
+\toprule
+Analysis set & Mean $\Delta$ & $p$ (H1a) & $\Delta_e-\Delta_h$ & $p$ (H1b) \\
+\midrule
+All models, runs 1--2 & 0.63 & $<$0.001 & 0.37 & 0.002 \\
+All models, runs 1--2, without C11 and C18 & 0.66 & $<$0.001 & 0.31 & 0.006 \\
+Six original models, runs 1--5 & 0.70 & $<$0.001 & 0.41 & $<$0.001 \\
+Six original models, runs 1--5, without C11 and C18 & 0.74 & $<$0.001 & 0.32 & 0.004 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering
+\small
+\caption{Detection by control category (all models, balanced runs, final labels).}\label{tab:rq1_category}
+\begin{tabular}{lrrrlr}
+\toprule
+Category & H & F & $\Delta$ & 95\% CI & $d'$ \\
+\midrule
+software & 0.84 & 0.02 & 0.82 & [0.73, 0.89] & 2.97 \\
+supplier & 0.88 & 0.21 & 0.67 & [0.41, 0.86] & 1.98 \\
+hardware & 0.86 & 0.19 & 0.67 & [0.51, 0.84] & 1.95 \\
+people & 0.68 & 0.14 & 0.54 & [0.18, 0.77] & 1.54 \\
+physical & 0.60 & 0.16 & 0.44 & [0.14, 0.73] & 1.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering
+\small
+\caption{Detection by wording of the specification (all models, balanced runs, final labels).}\label{tab:wording}
+\begin{tabular}{lrrrlr}
+\toprule
+Wording & H & F & $\Delta$ & 95\% CI & $d'$ \\
+\midrule
+original & 0.78 & 0.14 & 0.65 & [0.56, 0.74] & 1.88 \\
+paraphrase & 0.77 & 0.16 & 0.61 & [0.51, 0.70] & 1.73 \\
+\bottomrule
+\end{tabular}
+\end{table}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{lllrrrlrrr}
+\caption{Detection per model, pooled over flaw tiers (balanced runs, final labels). $c$ is the response criterion: negative values mean the model reports weaknesses more readily.}\label{tab:rq1_model}\\
+\toprule
+Model & Developer & Tier & H & F & $\Delta$ & 95\% CI & $d'$ & $c$ & Threats/run \\
+\midrule
+\endfirsthead
+\toprule
+Model & Developer & Tier & H & F & $\Delta$ & 95\% CI & $d'$ & $c$ & Threats/run \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+gpt-6-luna & OpenAI & small & 0.72 & 0.08 & 0.64 & [0.48, 0.78] & 1.95 & 0.38 & 27.5 \\
+gpt-6.2-sol & OpenAI & large & 0.84 & 0.11 & 0.73 & [0.62, 0.84] & 2.21 & 0.11 & 54.0 \\
+gpt-6.2-astra & OpenAI & flagship & 0.84 & 0.01 & 0.83 & [0.72, 0.93] & 3.23 & 0.63 & 32.6 \\
+claude-haiku-5.5 & Anthropic & small & 0.88 & 0.20 & 0.68 & [0.54, 0.80] & 1.97 & \ensuremath{-}0.15 & 41.0 \\
+claude-sonnet-5.5 & Anthropic & large & 0.93 & 0.12 & 0.81 & [0.70, 0.90] & 2.61 & \ensuremath{-}0.17 & 26.6 \\
+claude-opus-5.5 & Anthropic & flagship & 0.94 & 0.23 & 0.71 & [0.55, 0.84] & 2.26 & \ensuremath{-}0.41 & 28.6 \\
+gemini-3.8-flash & Google & small & 0.73 & 0.06 & 0.67 & [0.56, 0.78] & 2.16 & 0.46 & 14.8 \\
+gemini-4-hydrogen & Google & large & 0.89 & 0.12 & 0.77 & [0.65, 0.87] & 2.35 & \ensuremath{-}0.04 & 24.1 \\
+mistral-small-2603 & Mistral & small & 0.43 & 0.14 & 0.29 & [0.15, 0.42] & 0.89 & 0.61 & 20.6 \\
+mistral-large-4-0 & Mistral & large & 0.88 & 0.18 & 0.70 & [0.54, 0.83] & 2.04 & \ensuremath{-}0.12 & 31.1 \\
+glm-5.3-flash & Z.ai & small & 0.82 & 0.17 & 0.65 & [0.50, 0.78] & 1.85 & 0.03 & 28.5 \\
+glm-5.4 & Z.ai & large & 0.82 & 0.17 & 0.65 & [0.53, 0.77] & 1.85 & 0.00 & 24.8 \\
+nemotron-3.5-lightning$^{*}$ & NVIDIA & small & 0.33 & 0.08 & 0.24 & [0.14, 0.35] & 0.91 & 0.91 & 12.8 \\
+nemotron-3-ultra-550b-a55b$^{*}$ & NVIDIA & large & 0.76 & 0.17 & 0.58 & [0.46, 0.70] & 1.62 & 0.12 & 33.1 \\
+grok-4.7 & xAI & large & 0.87 & 0.28 & 0.58 & [0.44, 0.71] & 1.66 & \ensuremath{-}0.26 & 68.6 \\
+kimi-k3.1-pro & Moonshot & large & 0.88 & 0.14 & 0.73 & [0.62, 0.83] & 2.20 & \ensuremath{-}0.04 & 34.0 \\
+minimax-m4 & MiniMax & large & 0.86 & 0.24 & 0.62 & [0.48, 0.74] & 1.75 & \ensuremath{-}0.18 & 55.8 \\
+ergo-1.0 & Amazon & large & 0.86 & 0.06 & 0.80 & [0.69, 0.89] & 2.59 & 0.25 & 31.2 \\
+command-a-plus & Cohere & large & 0.38 & 0.13 & 0.24 & [0.10, 0.37] & 0.78 & 0.71 & 21.5 \\
+ernie-5.5-flash-preview$^{*}$ & Baidu & small & 0.88 & 0.18 & 0.70 & [0.55, 0.83] & 2.07 & \ensuremath{-}0.14 & 39.4 \\
+\end{longtable}
+}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{lrrrrrrrrr}
+\caption{Detection per model and flaw tier (balanced runs, final labels).}\label{tab:rq1_model_tier}\\
+\toprule
+Model & H & F & $\Delta$ & H & F & $\Delta$ & H & F & $\Delta$ \\
+\midrule
+\endfirsthead
+\toprule
+Model & H & F & $\Delta$ & H & F & $\Delta$ & H & F & $\Delta$ \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+& \multicolumn{3}{c}{easy} & \multicolumn{3}{c}{medium} & \multicolumn{3}{c}{hard} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+gpt-6-luna & 0.97 & 0.00 & 0.97 & 0.70 & 0.12 & 0.57 & 0.50 & 0.12 & 0.38 \\
+gpt-6.2-sol & 1.00 & 0.07 & 0.93 & 0.78 & 0.10 & 0.68 & 0.75 & 0.15 & 0.60 \\
+gpt-6.2-astra & 0.97 & 0.00 & 0.97 & 0.80 & 0.00 & 0.80 & 0.75 & 0.03 & 0.72 \\
+claude-haiku-5.5 & 1.00 & 0.05 & 0.95 & 0.75 & 0.25 & 0.50 & 0.88 & 0.30 & 0.57 \\
+claude-sonnet-5.5 & 1.00 & 0.10 & 0.90 & 0.82 & 0.00 & 0.82 & 0.97 & 0.28 & 0.70 \\
+claude-opus-5.5 & 1.00 & 0.17 & 0.82 & 0.85 & 0.15 & 0.70 & 0.97 & 0.38 & 0.60 \\
+gemini-3.8-flash & 1.00 & 0.05 & 0.95 & 0.65 & 0.00 & 0.65 & 0.55 & 0.12 & 0.43 \\
+gemini-4-hydrogen & 1.00 & 0.07 & 0.93 & 0.80 & 0.03 & 0.78 & 0.88 & 0.28 & 0.60 \\
+mistral-small-2603 & 0.72 & 0.00 & 0.72 & 0.35 & 0.25 & 0.10 & 0.23 & 0.17 & 0.05 \\
+mistral-large-4-0 & 1.00 & 0.09 & 0.91 & 0.83 & 0.29 & 0.54 & 0.80 & 0.17 & 0.63 \\
+glm-5.3-flash & 0.97 & 0.05 & 0.92 & 0.80 & 0.28 & 0.53 & 0.68 & 0.17 & 0.50 \\
+glm-5.4 & 0.97 & 0.07 & 0.90 & 0.72 & 0.15 & 0.57 & 0.78 & 0.30 & 0.48 \\
+nemotron-3.5-lightning$^{*}$ & 0.42 & 0.10 & 0.32 & 0.35 & 0.12 & 0.22 & 0.20 & 0.03 & 0.18 \\
+nemotron-3-ultra-550b-a55b$^{*}$ & 0.93 & 0.12 & 0.80 & 0.72 & 0.15 & 0.57 & 0.62 & 0.25 & 0.38 \\
+grok-4.7 & 1.00 & 0.20 & 0.80 & 0.78 & 0.38 & 0.40 & 0.82 & 0.28 & 0.55 \\
+kimi-k3.1-pro & 1.00 & 0.05 & 0.95 & 0.82 & 0.12 & 0.70 & 0.80 & 0.25 & 0.55 \\
+minimax-m4 & 1.00 & 0.07 & 0.93 & 0.90 & 0.38 & 0.53 & 0.68 & 0.28 & 0.40 \\
+ergo-1.0 & 1.00 & 0.03 & 0.97 & 0.73 & 0.00 & 0.73 & 0.83 & 0.13 & 0.70 \\
+command-a-plus & 0.53 & 0.07 & 0.45 & 0.40 & 0.25 & 0.15 & 0.20 & 0.07 & 0.12 \\
+ernie-5.5-flash-preview$^{*}$ & 1.00 & 0.07 & 0.93 & 0.82 & 0.20 & 0.62 & 0.82 & 0.28 & 0.55 \\
+\end{longtable}
+}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_heatmap.png}
+\caption{Share of runs in which each model reports each control's weakness, when the control is removed (a) and
+when it is in place (b). Balanced runs, final labels. Each cell is based on four runs. $^{*}$ = free endpoint.}
+\label{fig:heatmap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_six_sdt.png}
+\caption{Six original models, five runs per variant, final labels. (a) $\Delta$ by tier and model. (b) $H$ (solid)
+and $F$ (dashed) by tier. Squares are the larger model of each developer.}
+\label{fig:six_sdt}
+\end{figure}
+
+\section{RQ2: Detailed Results}
+
+{\small
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{lrrrrl}
+\caption{RQ2 noise budget: root-mean-square size of each source of variation in detection, in probability units (final labels).}\label{tab:noise}\\
+\toprule
+Tier & Seed & Wording & Control & Wording / control & 95\% CI \\
+\midrule
+\endfirsthead
+\toprule
+Tier & Seed & Wording & Control & Wording / control & 95\% CI \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{6}{l}{\textit{All models, runs 1--2}} \\
+\quad easy & 0.28 & 0.13 & 0.87 & 0.15 & [0.00, 0.23] \\
+\quad medium & 0.38 & 0.15 & 0.73 & 0.21 & [0.00, 0.31] \\
+\quad hard & 0.45 & 0.05 & 0.58 & 0.09 & [0.00, 0.35] \\
+\quad all & 0.38 & 0.12 & 0.74 & 0.16 & [0.05, 0.24] \\
+\multicolumn{6}{l}{\textit{All models, all runs}} \\
+\quad easy & 0.29 & 0.12 & 0.87 & 0.13 & [0.00, 0.22] \\
+\quad medium & 0.39 & 0.14 & 0.72 & 0.20 & [0.03, 0.31] \\
+\quad hard & 0.44 & 0.12 & 0.58 & 0.21 & [0.00, 0.39] \\
+\quad all & 0.38 & 0.13 & 0.74 & 0.17 & [0.08, 0.25] \\
+\multicolumn{6}{l}{\textit{Six original models, runs 1--5}} \\
+\quad easy & 0.23 & 0.02 & 0.94 & 0.02 & [0.00, 0.10] \\
+\quad medium & 0.31 & 0.15 & 0.78 & 0.19 & [0.11, 0.26] \\
+\quad hard & 0.40 & 0.18 & 0.65 & 0.28 & [0.14, 0.42] \\
+\quad all & 0.32 & 0.13 & 0.80 & 0.17 & [0.11, 0.21] \\
+\end{longtable}
+}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_main_noise.png}
+\caption{Noise budget by tier (final labels). Bars give the root-mean-square size of three sources of variation in
+whether a control's weakness is reported: a second run on the same text, the paraphrase, and removing the control.
+``Ratio'' is wording shift divided by control effect.}
+\label{fig:noise}
+\end{figure}
+
+\section{RQ3: Detailed Results}
+
+\begin{table}[H]
+\centering
+\scriptsize\setlength{\tabcolsep}{3.5pt}
+\caption{The three primary tests under every analysis set and label rule. Label rules: final labels (reviewed); author = the author's labels before the review; both matchers agree (strict); either matcher (lenient). Holm = Holm-adjusted over the three tests of the row.}\label{tab:tests}
+\begin{tabular}{llrrrrrrlrr}
+\toprule
+Runs & Label rule & $\Delta_{e}-\Delta_{h}$ & $p$ & Holm & $p$ & Holm & excess & 95\% CI & $p$ & Holm \\
+\midrule
+& & \multicolumn{3}{c}{H1b: tier trend} & \multicolumn{2}{c}{H2: wording} & \multicolumn{4}{c}{H3: same-developer excess} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-11}
+All models, runs 1--2 & final labels & 0.37 & 0.003 & 0.008 & 0.024 & 0.048 & 0.077 & [\ensuremath{-}0.006, 0.165] & 0.041 & 0.048 \\
+All models, runs 1--2 & author & 0.29 & 0.010 & 0.017 & 0.006 & 0.017 & 0.095 & [0.019, 0.167] & 0.007 & 0.017 \\
+All models, runs 1--2 & both agree & 0.42 & $<$0.001 & 0.003 & 0.261 & 0.261 & 0.055 & [\ensuremath{-}0.011, 0.121] & 0.071 & 0.142 \\
+All models, runs 1--2 & either & 0.34 & 0.002 & 0.007 & 0.002 & 0.007 & 0.102 & [0.020, 0.182] & 0.005 & 0.007 \\
+All models, all runs & final labels & 0.38 & 0.002 & 0.004 & 0.007 & 0.007 & 0.110 & [0.038, 0.200] & $<$0.001 & 0.003 \\
+All models, all runs & author & 0.34 & 0.004 & 0.008 & 0.005 & 0.008 & 0.114 & [0.050, 0.190] & $<$0.001 & 0.003 \\
+All models, all runs & both agree & 0.44 & $<$0.001 & 0.002 & 0.173 & 0.173 & 0.091 & [0.028, 0.155] & 0.002 & 0.004 \\
+All models, all runs & either & 0.37 & 0.001 & 0.004 & 0.001 & 0.004 & 0.123 & [0.041, 0.203] & 0.004 & 0.004 \\
+Six models, runs 1--5 & final labels & 0.41 & 0.001 & 0.002 & $<$0.001 & $<$0.001 & 0.029 & [\ensuremath{-}0.045, 0.125] & 0.200 & 0.200 \\
+Six models, runs 1--5 & author & 0.39 & 0.002 & 0.004 & $<$0.001 & 0.001 & 0.026 & [\ensuremath{-}0.032, 0.103] & 0.193 & 0.193 \\
+Six models, runs 1--5 & both agree & 0.45 & $<$0.001 & 0.001 & $<$0.001 & $<$0.001 & 0.048 & [\ensuremath{-}0.010, 0.139] & 0.058 & 0.058 \\
+Six models, runs 1--5 & either & 0.41 & $<$0.001 & 0.001 & $<$0.001 & $<$0.001 & 0.007 & [\ensuremath{-}0.049, 0.081] & 0.378 & 0.378 \\
+\bottomrule
+\end{tabular}
+\end{table}
+{\scriptsize
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.6cm}llllr}
+\caption{RQ3: tier-adjusted $\phi$ between runs by pair class, with 95\% bootstrap intervals, and the same-developer excess (same developer minus different developers). Final labels. Three weakest models (lowest $d'$; post hoc): command-a-plus, mistral-small-2603, nemotron-3.5-lightning$^{*}$. Lowest-volume model (planned check): nemotron-3.5-lightning$^{*}$ among all models, gemini-3.8-flash among the six.}\label{tab:dependence}\\
+\toprule
+Analysis set & Same model & Same developer & Different developers & Excess & $p$ \\
+\midrule
+\endfirsthead
+\toprule
+Analysis set & Same model & Same developer & Different developers & Excess & $p$ \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+All models, runs 1--2 & 0.55 [0.37, 0.67] & 0.44 [0.20, 0.59] & 0.36 [0.12, 0.50] & 0.077 [\ensuremath{-}0.006, 0.165] & 0.041 \\
+\quad without the three weakest models & 0.61 [0.36, 0.74] & 0.51 [0.21, 0.67] & 0.48 [0.16, 0.63] & 0.025 [\ensuremath{-}0.076, 0.145] & 0.291 \\
+All models, all runs & 0.64 [0.44, 0.73] & 0.50 [0.25, 0.64] & 0.39 [0.13, 0.53] & 0.110 [0.038, 0.200] & $<$0.001 \\
+\quad without the three weakest models & 0.66 [0.44, 0.75] & 0.53 [0.27, 0.66] & 0.49 [0.16, 0.63] & 0.043 [\ensuremath{-}0.036, 0.149] & 0.157 \\
+Six original models, runs 1--2 & 0.69 [0.44, 0.80] & 0.57 [0.23, 0.75] & 0.55 [0.19, 0.71] & 0.023 [\ensuremath{-}0.076, 0.111] & 0.267 \\
+Six original models, runs 1--5 & 0.67 [0.47, 0.76] & 0.54 [0.28, 0.68] & 0.51 [0.17, 0.67] & 0.029 [\ensuremath{-}0.045, 0.125] & 0.200 \\
+All models, runs 1--2, without the lowest-volume model & 0.58 [0.40, 0.70] & 0.46 [0.18, 0.62] & 0.39 [0.13, 0.53] & 0.076 [\ensuremath{-}0.027, 0.171] & 0.095 \\
+Six original models, runs 1--5, without the lowest-volume model & 0.67 [0.48, 0.76] & 0.53 [0.30, 0.67] & 0.54 [0.22, 0.68] & \ensuremath{-}0.005 [\ensuremath{-}0.091, 0.106] & 0.532 \\
+All models, runs 1--2, without C11 and C18 & 0.58 [0.38, 0.69] & 0.47 [0.21, 0.63] & 0.38 [0.13, 0.53] & 0.081 [\ensuremath{-}0.007, 0.184] & 0.040 \\
+Six original models, runs 1--5, without C11 and C18 & 0.69 [0.47, 0.79] & 0.57 [0.27, 0.73] & 0.54 [0.19, 0.70] & 0.031 [\ensuremath{-}0.034, 0.136] & 0.166 \\
+\end{longtable}
+}
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Share of planted flaws found by at least one of $k$ runs, by how the runs are combined (all models, balanced runs, final labels).}\label{tab:union}
+\begin{tabular}{rlllll}
+\toprule
+Runs & Combination & easy & medium & hard & all tiers \\
+\midrule
+2 & same model & 0.95 [0.93, 0.97] & 0.77 [0.57, 0.92] & 0.78 [0.67, 0.85] & 0.83 [0.76, 0.89] \\
+2 & same developer & 0.99 [0.98, 1.00] & 0.83 [0.61, 0.98] & 0.87 [0.79, 0.93] & 0.90 [0.83, 0.95] \\
+2 & different developers & 0.99 [0.99, 1.00] & 0.83 [0.62, 0.97] & 0.86 [0.75, 0.93] & 0.89 [0.82, 0.95] \\
+3 & same developer & 1.00 [0.99, 1.00] & 0.86 [0.66, 0.99] & 0.92 [0.85, 0.97] & 0.92 [0.86, 0.97] \\
+3 & mixed & 1.00 [1.00, 1.00] & 0.86 [0.68, 0.99] & 0.91 [0.83, 0.97] & 0.92 [0.86, 0.98] \\
+3 & different developers & 1.00 [1.00, 1.00] & 0.87 [0.68, 0.99] & 0.92 [0.81, 0.98] & 0.93 [0.86, 0.98] \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering
+\small
+\caption{Effective number of independent reviewers within tier: $\log P(\text{all miss}) / \overline{\log(1-p_k)}$ (descriptive).}\label{tab:kcov}
+\begin{tabular}{lrrr}
+\toprule
+Tier & Models $K$ & Effective reviewers $K_{\mathrm{cov}}$ & Estimates \\
+\midrule
+easy & 20 & 1.13 & 5 \\
+medium & 20 & 1.72 & 5 \\
+hard & 20 & 2.06 & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+{\small
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{lrrrrr}
+\caption{Agreement between models as a signal. One run per model (run 1) on each of the four variants gives 60 removed and 60 intact control cells. A cell counts when at least $k$ models report that control's weakness. Final labels.}\label{tab:agreement}\\
+\toprule
+Models reporting it & Removed controls & Share of 60 & Intact controls & Share of 60 & Share that is real \\
+\midrule
+\endfirsthead
+\toprule
+Models reporting it & Removed controls & Share of 60 & Intact controls & Share of 60 & Share that is real \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{6}{l}{\textit{All 20 models}} \\
+\quad $\geq 1$ & 59 & 0.98 & 42 & 0.70 & 0.58 \\
+\quad $\geq 2$ & 58 & 0.97 & 35 & 0.58 & 0.62 \\
+\quad $\geq 3$ & 57 & 0.95 & 28 & 0.47 & 0.67 \\
+\quad $\geq 5$ & 55 & 0.92 & 14 & 0.23 & 0.80 \\
+\quad $\geq 8$ & 54 & 0.90 & 8 & 0.13 & 0.87 \\
+\quad $\geq 10$ & 54 & 0.90 & 4 & 0.07 & 0.93 \\
+\quad $\geq 12$ & 48 & 0.80 & 1 & 0.02 & 0.98 \\
+\quad $\geq 15$ & 44 & 0.73 & 0 & 0.00 & 1.00 \\
+\quad $\geq 18$ & 27 & 0.45 & 0 & 0.00 & 1.00 \\
+\quad $\geq 20$ & 11 & 0.18 & 0 & 0.00 & 1.00 \\
+\multicolumn{6}{l}{\textit{Six original models}} \\
+\quad $\geq 1$ & 57 & 0.95 & 23 & 0.38 & 0.71 \\
+\quad $\geq 2$ & 54 & 0.90 & 10 & 0.17 & 0.84 \\
+\quad $\geq 3$ & 52 & 0.87 & 5 & 0.08 & 0.91 \\
+\quad $\geq 4$ & 50 & 0.83 & 4 & 0.07 & 0.93 \\
+\quad $\geq 5$ & 44 & 0.73 & 2 & 0.03 & 0.96 \\
+\quad $\geq 6$ & 40 & 0.67 & 0 & 0.00 & 1.00 \\
+\end{longtable}
+}
+\begin{table}[H]
+\centering
+\small
+\caption{Simulated power of the same-developer test for the six-model design (6 models, 4 variants, 5 runs, 30 controls; 200 replications).}\label{tab:power}
+\begin{tabular}{rrrr}
+\toprule
+Developer sd (logit) & Mean excess & Rejection at 0.05 & Rejection at 0.0167 \\
+\midrule
+0.0 & \ensuremath{-}0.001 & 0.065 & 0.030 \\
+0.5 & 0.035 & 0.420 & 0.265 \\
+1.0 & 0.114 & 0.945 & 0.865 \\
+1.5 & 0.211 & 1.000 & 0.995 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_main_coverage.png}
+\caption{Share of planted flaws found by at least one run when two or three runs are combined, by how the runs are
+chosen (all tiers, final labels, 95\% bootstrap intervals). ``Mixed'' is two models of one developer and one of
+another. The vertical axis does not start at zero.}
+\label{fig:dependence}
+\end{figure}
+
+\section{RQ4: Detailed Results and Simulation Study}
+
+{\small
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{lrlrrr}
+\caption{RQ4: estimates of the number of planted flaws against the true count (median over run indices; last column is the share of run indices whose interval contains the truth, with a tolerance of $10^{-6}$). When every flaw is observed, the Chao and log-linear estimates equal the observed count.}\label{tab:rq4}\\
+\toprule
+Estimator & $\hat N$ & 95\% CI & True $N$ & Observed & CI covers truth \\
+\midrule
+\endfirsthead
+\toprule
+Estimator & $\hat N$ & 95\% CI & True $N$ & Observed & CI covers truth \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{6}{l}{\textit{All models pooled into 12 developer lists, runs 1--2}} \\
+\quad Chapman, mean over pairs & 55.9 & [51.6, 59.3] & 60 & 59.5 & 0.00 \\
+\quad Chao, bias-corrected & 60.2 & [59.5, 67.1] & 60 & 59.5 & 1.00 \\
+\quad Log-linear, independence & 59.5 & [58.5, 60.0] & 60 & 59.5 & 1.00 \\
+\quad Log-linear, developer terms & 59.5 & [58.5, 60.0] & 60 & 59.5 & 1.00 \\
+\multicolumn{6}{l}{\textit{Six original models as six lists, runs 1--5}} \\
+\quad Chapman, mean over pairs & 54.1 & [49.6, 58.4] & 60 & 58.0 & 0.00 \\
+\quad Chao, bias-corrected & 59.6 & [54.2, 66.4] & 60 & 58.0 & 1.00 \\
+\quad Log-linear, independence & 58.0 & [54.0, 60.0] & 60 & 58.0 & 1.00 \\
+\quad Log-linear, developer terms & 65.2 & [55.6, 142.8] & 60 & 58.0 & 1.00 \\
+\end{longtable}
+}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{fig_main_estimators_six.png}\hfill
+\includegraphics[width=0.49\linewidth]{fig_main_estimators_all.png}
+\caption{Estimates of the number of planted flaws against the true count. Left: six original models as six lists.
+Right: all models pooled into 12 developer lists.}
+\label{fig:estimators}
+\end{figure}
+
+\textbf{Simulation study.} To see how the estimators behave when the truth is known and the dependence is
+controlled, we simulated six lists from three developers with detection probability 0.5, item difficulty varying
+on the logit scale, and a developer-shared effect of increasing size. Each condition has 100 replications
+(Table~\ref{tab:sim}, Figure~\ref{fig:sim}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_sim_study.png}
+\caption{Simulation study. (a) Relative bias and (b) coverage of the 95\% interval at 60 items, the size of this
+study. (c) Half-width of the interval of the model with developer terms, relative to the true count, for 60, 180
+and 320 items.}
+\label{fig:sim}
+\end{figure}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{rrlrrr}
+\caption{Simulation study of the completeness estimators: six lists from three developers, detection probability 0.5, against the number of items and the strength of developer-shared dependence (logit scale).}\label{tab:sim}\\
+\toprule
+Items & Developer sd & Estimator & Relative bias & 95\% coverage & Half-width / $N$ \\
+\midrule
+\endfirsthead
+\toprule
+Items & Developer sd & Estimator & Relative bias & 95\% coverage & Half-width / $N$ \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+60 & 0.0 & Chapman, mean over pairs & \ensuremath{-}0.210 & 0.00 & 0.069 \\
+60 & 0.0 & Chao, bias-corrected & \ensuremath{-}0.035 & 0.89 & 0.125 \\
+60 & 0.0 & Log-linear, independence & \ensuremath{-}0.095 & 0.11 & 0.067 \\
+60 & 0.0 & Log-linear, developer terms & 0.031 & 0.90 & 0.157 \\
+60 & 0.5 & Chapman, mean over pairs & \ensuremath{-}0.207 & 0.00 & 0.071 \\
+60 & 0.5 & Chao, bias-corrected & \ensuremath{-}0.040 & 0.86 & 0.109 \\
+60 & 0.5 & Log-linear, independence & \ensuremath{-}0.095 & 0.12 & 0.068 \\
+60 & 0.5 & Log-linear, developer terms & 0.026 & 0.92 & 0.149 \\
+60 & 1.0 & Chapman, mean over pairs & \ensuremath{-}0.187 & 0.01 & 0.073 \\
+60 & 1.0 & Chao, bias-corrected & \ensuremath{-}0.039 & 0.81 & 0.100 \\
+60 & 1.0 & Log-linear, independence & \ensuremath{-}0.085 & 0.19 & 0.063 \\
+60 & 1.0 & Log-linear, developer terms & 0.021 & 0.87 & 0.139 \\
+60 & 1.5 & Chapman, mean over pairs & \ensuremath{-}0.167 & 0.02 & 0.078 \\
+60 & 1.5 & Chao, bias-corrected & \ensuremath{-}0.041 & 0.78 & 0.092 \\
+60 & 1.5 & Log-linear, independence & \ensuremath{-}0.076 & 0.28 & 0.063 \\
+60 & 1.5 & Log-linear, developer terms & 0.019 & 0.92 & 0.129 \\
+180 & 0.0 & Chapman, mean over pairs & \ensuremath{-}0.208 & 0.00 & 0.041 \\
+180 & 0.0 & Chao, bias-corrected & \ensuremath{-}0.038 & 0.83 & 0.071 \\
+180 & 0.0 & Log-linear, independence & \ensuremath{-}0.096 & 0.00 & 0.041 \\
+180 & 0.0 & Log-linear, developer terms & 0.015 & 0.94 & 0.086 \\
+180 & 0.5 & Chapman, mean over pairs & \ensuremath{-}0.202 & 0.00 & 0.042 \\
+180 & 0.5 & Chao, bias-corrected & \ensuremath{-}0.036 & 0.82 & 0.069 \\
+180 & 0.5 & Log-linear, independence & \ensuremath{-}0.094 & 0.00 & 0.040 \\
+180 & 0.5 & Log-linear, developer terms & 0.011 & 0.98 & 0.084 \\
+180 & 1.0 & Chapman, mean over pairs & \ensuremath{-}0.188 & 0.00 & 0.043 \\
+180 & 1.0 & Chao, bias-corrected & \ensuremath{-}0.040 & 0.76 & 0.060 \\
+180 & 1.0 & Log-linear, independence & \ensuremath{-}0.086 & 0.00 & 0.040 \\
+180 & 1.0 & Log-linear, developer terms & 0.009 & 0.95 & 0.081 \\
+180 & 1.5 & Chapman, mean over pairs & \ensuremath{-}0.171 & 0.00 & 0.046 \\
+180 & 1.5 & Chao, bias-corrected & \ensuremath{-}0.044 & 0.69 & 0.057 \\
+180 & 1.5 & Log-linear, independence & \ensuremath{-}0.081 & 0.01 & 0.039 \\
+180 & 1.5 & Log-linear, developer terms & 0.006 & 0.93 & 0.076 \\
+320 & 0.0 & Chapman, mean over pairs & \ensuremath{-}0.210 & 0.00 & 0.031 \\
+320 & 0.0 & Chao, bias-corrected & \ensuremath{-}0.044 & 0.62 & 0.050 \\
+320 & 0.0 & Log-linear, independence & \ensuremath{-}0.100 & 0.00 & 0.031 \\
+320 & 0.0 & Log-linear, developer terms & 0.008 & 0.94 & 0.063 \\
+320 & 0.5 & Chapman, mean over pairs & \ensuremath{-}0.202 & 0.00 & 0.031 \\
+320 & 0.5 & Chao, bias-corrected & \ensuremath{-}0.042 & 0.56 & 0.049 \\
+320 & 0.5 & Log-linear, independence & \ensuremath{-}0.095 & 0.00 & 0.030 \\
+320 & 0.5 & Log-linear, developer terms & 0.009 & 0.89 & 0.062 \\
+320 & 1.0 & Chapman, mean over pairs & \ensuremath{-}0.189 & 0.00 & 0.032 \\
+320 & 1.0 & Chao, bias-corrected & \ensuremath{-}0.039 & 0.63 & 0.047 \\
+320 & 1.0 & Log-linear, independence & \ensuremath{-}0.088 & 0.00 & 0.030 \\
+320 & 1.0 & Log-linear, developer terms & 0.006 & 0.93 & 0.061 \\
+320 & 1.5 & Chapman, mean over pairs & \ensuremath{-}0.171 & 0.00 & 0.034 \\
+320 & 1.5 & Chao, bias-corrected & \ensuremath{-}0.044 & 0.56 & 0.042 \\
+320 & 1.5 & Log-linear, independence & \ensuremath{-}0.081 & 0.00 & 0.029 \\
+320 & 1.5 & Log-linear, developer terms & 0.004 & 0.97 & 0.058 \\
+\end{longtable}
+}
+
+\section{Developers, Sizes and Architectures: Detailed Results}
+
+{\small
+\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{lrrrlrrr}
+\caption{Detection by price tier, weight availability and developer (balanced runs, final labels).}\label{tab:groups}\\
+\toprule
+Group & H & F & $\Delta$ & 95\% CI & $d'$ & $c$ & n per state \\
+\midrule
+\endfirsthead
+\toprule
+Group & H & F & $\Delta$ & 95\% CI & $d'$ & $c$ & n per state \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{8}{l}{\textit{Price tier}} \\
+\quad small & 0.68 & 0.13 & 0.55 & [0.45, 0.64] & 1.60 & 0.32 & 840 \\
+\quad large & 0.81 & 0.16 & 0.65 & [0.55, 0.74] & 1.88 & 0.05 & 1275 \\
+\quad flagship & 0.89 & 0.12 & 0.77 & [0.66, 0.87] & 2.39 & \ensuremath{-}0.03 & 240 \\
+\multicolumn{8}{l}{\textit{Weights}} \\
+\quad closed & 0.85 & 0.14 & 0.71 & [0.61, 0.80] & 2.13 & 0.03 & 1080 \\
+\quad open & 0.71 & 0.15 & 0.56 & [0.45, 0.65] & 1.57 & 0.23 & 1275 \\
+\multicolumn{8}{l}{\textit{Developer}} \\
+\quad OpenAI & 0.80 & 0.07 & 0.74 & [0.62, 0.84] & 2.34 & 0.32 & 360 \\
+\quad Anthropic & 0.92 & 0.19 & 0.73 & [0.61, 0.83] & 2.26 & \ensuremath{-}0.24 & 360 \\
+\quad Google & 0.81 & 0.09 & 0.72 & [0.62, 0.82] & 2.20 & 0.22 & 240 \\
+\quad Mistral & 0.64 & 0.16 & 0.48 & [0.36, 0.59] & 1.35 & 0.32 & 225 \\
+\quad Z.ai & 0.82 & 0.17 & 0.65 & [0.52, 0.76] & 1.86 & 0.02 & 240 \\
+\quad NVIDIA & 0.54 & 0.13 & 0.41 & [0.30, 0.51] & 1.23 & 0.51 & 240 \\
+\quad xAI & 0.87 & 0.28 & 0.58 & [0.44, 0.71] & 1.66 & \ensuremath{-}0.26 & 120 \\
+\quad Moonshot & 0.88 & 0.14 & 0.73 & [0.62, 0.83] & 2.20 & \ensuremath{-}0.04 & 120 \\
+\quad MiniMax & 0.86 & 0.24 & 0.62 & [0.48, 0.74] & 1.75 & \ensuremath{-}0.18 & 120 \\
+\quad Amazon & 0.86 & 0.06 & 0.80 & [0.69, 0.89] & 2.59 & 0.25 & 90 \\
+\quad Cohere & 0.38 & 0.13 & 0.24 & [0.10, 0.37] & 0.78 & 0.71 & 120 \\
+\quad Baidu & 0.88 & 0.18 & 0.70 & [0.55, 0.83] & 2.07 & \ensuremath{-}0.14 & 120 \\
+\end{longtable}
+}
+\begin{table}[H]
+\centering
+\small
+\caption{Detection by flaw tier within price tier and weight availability (balanced runs, final labels).}\label{tab:groups_tier}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Group & H & F & $\Delta$ & H & F & $\Delta$ & H & F & $\Delta$ \\
+\midrule
+& \multicolumn{3}{c}{easy} & \multicolumn{3}{c}{medium} & \multicolumn{3}{c}{hard} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+small & 0.87 & 0.05 & 0.82 & 0.63 & 0.17 & 0.46 & 0.55 & 0.17 & 0.38 \\
+large & 0.95 & 0.09 & 0.86 & 0.76 & 0.17 & 0.59 & 0.74 & 0.22 & 0.51 \\
+flagship & 0.99 & 0.09 & 0.90 & 0.82 & 0.07 & 0.75 & 0.86 & 0.20 & 0.66 \\
+\midrule
+closed & 0.99 & 0.08 & 0.91 & 0.77 & 0.11 & 0.66 & 0.79 & 0.21 & 0.57 \\
+open & 0.86 & 0.07 & 0.80 & 0.68 & 0.20 & 0.47 & 0.60 & 0.19 & 0.40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Detection by developer and flaw tier (balanced runs, final labels).}\label{tab:developer_tier}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Developer & Models & H & F & $\Delta$ & H & F & $\Delta$ & H & F & $\Delta$ \\
+\midrule
+& & \multicolumn{3}{c}{easy} & \multicolumn{3}{c}{medium} & \multicolumn{3}{c}{hard} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+OpenAI & 3 & 0.98 & 0.03 & 0.96 & 0.76 & 0.07 & 0.68 & 0.67 & 0.10 & 0.57 \\
+Anthropic & 3 & 1.00 & 0.11 & 0.89 & 0.81 & 0.13 & 0.68 & 0.94 & 0.32 & 0.62 \\
+Google & 2 & 1.00 & 0.06 & 0.94 & 0.72 & 0.01 & 0.71 & 0.71 & 0.20 & 0.51 \\
+Mistral & 2 & 0.85 & 0.04 & 0.81 & 0.57 & 0.27 & 0.31 & 0.49 & 0.17 & 0.32 \\
+Z.ai & 2 & 0.97 & 0.06 & 0.91 & 0.76 & 0.21 & 0.55 & 0.72 & 0.24 & 0.49 \\
+NVIDIA & 2 & 0.68 & 0.11 & 0.56 & 0.54 & 0.14 & 0.40 & 0.41 & 0.14 & 0.27 \\
+xAI & 1 & 1.00 & 0.20 & 0.80 & 0.78 & 0.38 & 0.40 & 0.82 & 0.28 & 0.55 \\
+Moonshot & 1 & 1.00 & 0.05 & 0.95 & 0.82 & 0.12 & 0.70 & 0.80 & 0.25 & 0.55 \\
+MiniMax & 1 & 1.00 & 0.07 & 0.93 & 0.90 & 0.38 & 0.53 & 0.68 & 0.28 & 0.40 \\
+Amazon & 1 & 1.00 & 0.03 & 0.97 & 0.73 & 0.00 & 0.73 & 0.83 & 0.13 & 0.70 \\
+Cohere & 1 & 0.53 & 0.07 & 0.45 & 0.40 & 0.25 & 0.15 & 0.20 & 0.07 & 0.12 \\
+Baidu & 1 & 1.00 & 0.07 & 0.93 & 0.82 & 0.20 & 0.62 & 0.82 & 0.28 & 0.55 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering
+\small
+\caption{Open-weight models with published sizes, ordered by active parameters. Spearman correlation of active parameters with $d'$: 0.48 ($p$ = 0.160, $n$ = 10).}\label{tab:params}
+\begin{tabular}{lrrrrr}
+\toprule
+Open-weight model & Total (B) & Active (B) & H & F & $d'$ \\
+\midrule
+nemotron-3.5-lightning$^{*}$ & 30 & 3.0 & 0.33 & 0.08 & 0.91 \\
+mistral-small-2603 & 119 & 6.5 & 0.43 & 0.14 & 0.89 \\
+ernie-5.5-flash-preview$^{*}$ & 280 & 14.0 & 0.88 & 0.18 & 2.07 \\
+glm-5.3-flash & 320 & 18.0 & 0.82 & 0.17 & 1.85 \\
+command-a-plus & 218 & 25.0 & 0.38 & 0.13 & 0.78 \\
+mistral-large-4-0 & 1000 & 52.0 & 0.88 & 0.18 & 2.04 \\
+nemotron-3-ultra-550b-a55b$^{*}$ & 550 & 55.0 & 0.76 & 0.17 & 1.62 \\
+ergo-1.0 & 1100 & 55.0 & 0.86 & 0.06 & 2.59 \\
+minimax-m4 & 2740 & 66.0 & 0.86 & 0.24 & 1.75 \\
+kimi-k3.1-pro & 2800 & 104.0 & 0.88 & 0.14 & 2.20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering
+\small
+\caption{STRIDE-structured prompt against the open prompt (six original models, final labels).}\label{tab:stride}
+\begin{tabular}{lrrr}
+\toprule
+Prompt & H & F & $\Delta$ \\
+\midrule
+STRIDE prompt & 0.78 & 0.20 & 0.58 \\
+Open prompt, same variants & 0.84 & 0.13 & 0.71 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\linewidth]{fig_main_volume.png}\\[4pt]
+\includegraphics[width=0.52\linewidth]{fig_main_params.png}
+\caption{Top: discrimination ($d'$) against the number of threats a model lists per run. Bottom: $d'$ against
+active parameters for the open-weight models that publish them. $^{*}$ = free endpoint.}
+\label{fig:volume}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{fig_main_h_vs_f.png}
+\caption{Detection of removed controls ($H$) against false alarms on intact controls ($F$) for each model, pooled
+over tiers (balanced runs, final labels). $^{*}$ = free endpoint.}
+\label{fig:rq1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\linewidth]{fig_main_tier_price.png}
+\caption{Detection margin $\Delta = H - F$ by flaw tier for the three price tiers (balanced runs, final labels).}
+\label{fig:tierprice}
+\end{figure}
+
+\section{Forecasting Blind Spots (Exploratory)}
+\label{app:forecast}
+
+These analyses were added after the final results were known (Appendix~\ref{app:deviations}). They use the balanced runs (runs 1--2, single prompt) of all 20 models and are repeated under the four label rules. Code: \code{scripts/blindspot\_forecast.py}; outputs: \code{results/all\_models/forecast/}.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Forecast AUC for a target model's own misses (mean over targets; 95\% bootstrap interval over controls).
+Final labels, with the AUC under the three other label rules on the right.}
+\label{tab:forecast}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrlrlrrr}
+\toprule
+ & & \multicolumn{4}{c}{Final labels} & \multicolumn{2}{c}{Other rules (AUC)} \\
+\cmidrule(lr){3-6}
+Forecasters $\rightarrow$ targets & $n$ & AUC [95\% CI] & Tier & Within tier [95\% CI] & & Author & Strict / Lenient \\
+\midrule
+Other developers $\rightarrow$ each model & 20 & 0.92 [0.86, 0.95] & 0.68 & 0.88 [0.76, 0.93] & & 0.89 & 0.90 / 0.90 \\
+Open-weight $\rightarrow$ closed-weight & 9 & 0.94 [0.86, 0.97] & 0.66 & 0.89 [0.72, 0.95] & & 0.90 & 0.91 / 0.93 \\
+Small open-weight $\rightarrow$ closed-weight & 9 & 0.88 [0.68, 0.95] & 0.66 & 0.82 [0.51, 0.93] & & 0.84 & 0.86 / 0.77 \\
+Open (original) $\rightarrow$ closed (paraphrase) & 9 & 0.88 [0.70, 0.97] & 0.69 & 0.81 [0.50, 0.95] & & 0.86 & 0.91 / 0.85 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Attacker's choice. The attacker ranks the 30 controls by how often the 11 open-weight models missed them and takes the top five. A defender ensemble of closed-weight models finds a flaw when any member reports it. Detection: share of removed-control occasions (wording $\times$ run) found, over all controls, over the attacker's five and over five controls with the same tier mix. Misses: the ensemble's missed occasions that fall in the top five, of all its missed occasions. $p$: share of all five-control sets (or of those with the same tier mix) that hold at least as many of the misses.}
+\label{tab:attacker}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{5.6cm}rrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Detection} & & \multicolumn{2}{c}{$p$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){6-7}
+Defender ensemble & All & Top five & Tier-matched & Misses & Any five & Tier mix \\
+\midrule
+\multicolumn{7}{l}{\textit{Final labels; attacker's top five: C04, C17, C15, C29, C16}} \\
+\quad Best closed model of each developer (4) & 0.96 & 0.75 & 0.93 & 5/5 & 0.023 & 0.060 \\
+\quad Three strongest closed models & 0.94 & 0.65 & 0.90 & 7/7 & 0.002 & 0.013 \\
+\quad All 9 closed models & 0.99 & 0.95 & 0.98 & 1/1 & 0.167 & 0.300 \\
+\quad Best of each developer; attacker on original, defender on paraphrase & 0.95 & 0.70 & 0.92 & 3/3 & 0.023 & 0.060 \\
+\multicolumn{7}{l}{\textit{Author labels; attacker's top five: C04, C17, C15, C16, C29}} \\
+\quad Best closed model of each developer (4) & 0.98 & 0.90 & 0.98 & 2/2 & 0.167 & 0.200 \\
+\quad Three strongest closed models & 0.97 & 0.80 & 0.95 & 4/4 & 0.023 & 0.060 \\
+\quad All 9 closed models & 1.00 & 1.00 & 1.00 & 0/0 & -- & -- \\
+\quad Best of each developer; attacker on original, defender on paraphrase (top five: C04, C17, C15, C29, C16) & 0.97 & 0.80 & 0.96 & 2/2 & 0.167 & 0.200 \\
+\multicolumn{7}{l}{\textit{Strict labels; attacker's top five: C04, C17, C15, C29, C05}} \\
+\quad Best closed model of each developer (4) & 0.93 & 0.55 & 0.90 & 9/9 & $<$0.001 & 0.001 \\
+\quad Three strongest closed models & 0.92 & 0.50 & 0.89 & 10/10 & $<$0.001 & 0.001 \\
+\quad All 9 closed models & 0.97 & 0.85 & 0.97 & 3/3 & 0.023 & 0.022 \\
+\quad Best of each developer; attacker on original, defender on paraphrase (top five: C04, C17, C15, C29, C12) & 0.90 & 0.50 & 0.85 & 5/6 & 0.005 & 0.019 \\
+\multicolumn{7}{l}{\textit{Lenient labels; attacker's top five: C04, C15, C17, C24, C03}} \\
+\quad Best closed model of each developer (4) & 0.98 & 0.90 & 0.98 & 2/2 & 0.167 & 0.200 \\
+\quad Three strongest closed models & 0.97 & 0.80 & 0.95 & 4/4 & 0.023 & 0.060 \\
+\quad All 9 closed models & 1.00 & 1.00 & 1.00 & 0/0 & -- & -- \\
+\quad Best of each developer; attacker on original, defender on paraphrase (top five: C04, C15, C17, C29, C11) & 0.97 & 0.80 & 0.94 & 2/2 & 0.167 & 0.300 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Held-out check.} The forecast above used runs 1--2 of the single prompt. Two sets of runs were not used in it: runs 3--5 of the six original models (single prompt, all four variants; 72 runs) and their STRIDE-prompt runs (X1 and Y1, run 1; 12 runs). Table~\ref{tab:holdout} forecasts these runs from the 11 open-weight models' runs 1--2. The defender ensemble is the best of the six models from each developer (claude-sonnet-5.5, gemini-4-hydrogen and gpt-6.2-sol, chosen by $d'$ on runs 1--2), and the attacker's top five are those of Table~\ref{tab:attacker}. These runs were not used to build the forecast, but they had been seen in the other analyses of this report before the forecast was proposed, so this is a held-out check, not a prospective test. Code: \code{scripts/forecast\_holdout.py}; output: \code{results/all\_models/forecast/holdout.json}.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Held-out check: the open-weight models' runs 1--2 forecast runs of the six original models that the forecast did not use. AUC: mean over the six targets, with a 95\% bootstrap interval over controls; Range: lowest and highest target. Ensemble: best model of each developer among the six; detection over all controls and over the attacker's top five; misses in the top five of all missed occasions; $p$ as in Table~\ref{tab:attacker}.}
+\label{tab:holdout}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrlrlcrrrrr}
+\toprule
+ & & & & & & & \multicolumn{3}{c}{Ensemble} & \multicolumn{2}{c}{$p$} \\
+\cmidrule(lr){8-10}\cmidrule(lr){11-12}
+Rule & Runs & $n$ & AUC [95\% CI] & Tier & Within tier [95\% CI] & Range & All & Top five & Misses & Any five & Tier mix \\
+\midrule
+Final & 3--5 & 72 & 0.95 [0.89, 0.98] & 0.69 & 0.91 [0.77, 0.96] & 0.91--0.98 & 0.97 & 0.80 & 6/6 & 0.002 & 0.013 \\
+ & STRIDE & 12 & 0.95 [0.89, 0.98] & 0.65 & 0.93 [0.84, 0.98] & 0.84--1.00 & 0.97 & 0.80 & 1/1 & 0.167 & 0.300 \\
+Author & 3--5 & 72 & 0.90 [0.78, 0.94] & 0.70 & 0.85 [0.64, 0.91] & 0.82--0.94 & 0.98 & 0.87 & 4/4 & 0.002 & 0.013 \\
+ & STRIDE & 12 & 0.92 [0.87, 0.96] & 0.64 & 0.89 [0.80, 0.95] & 0.72--1.00 & 1.00 & 1.00 & 0/0 & -- & -- \\
+Strict & 3--5 & 72 & 0.94 [0.89, 0.96] & 0.70 & 0.91 [0.81, 0.95] & 0.85--0.98 & 0.96 & 0.77 & 7/7 & $<$0.001 & 0.001 \\
+ & STRIDE & 12 & 0.93 [0.88, 0.97] & 0.71 & 0.92 [0.84, 0.97] & 0.80--0.99 & 0.97 & 0.80 & 1/1 & 0.167 & 0.200 \\
+Lenient & 3--5 & 72 & 0.92 [0.84, 0.96] & 0.67 & 0.88 [0.72, 0.94] & 0.87--0.97 & 0.98 & 0.90 & 3/3 & 0.002 & 0.013 \\
+ & STRIDE & 12 & 0.89 [0.78, 0.94] & 0.59 & 0.83 [0.67, 0.91] & 0.70--1.00 & 1.00 & 1.00 & 0/0 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Controls whose detection changed by 0.10 or more between the original wording and the paraphrase (all 20 models, removed state, runs 1--2, final labels). Lower / higher: number of models whose detection rate fell / rose. Sign test, two-sided, not adjusted. For C05 the paraphrase moved the sentence to another section, ``audit-log platform'' became ``admin activity-log platform'', and ``have access to'' became ``use''.}
+\label{tab:wording_ctl}
+\begin{tabular}{llrrrrr}
+\toprule
+Control & Tier, category & $H$ original & $H$ paraphrase & Lower & Higher & Sign test $p$ \\
+\midrule
+C05 & hard, people & 0.80 & 0.38 & 14 & 1 & 0.001 \\
+C23 & hard, hardware & 0.75 & 0.55 & 10 & 2 & 0.039 \\
+C24 & hard, hardware & 0.80 & 0.62 & 7 & 1 & 0.070 \\
+C13 & easy, physical & 0.88 & 0.97 & 0 & 3 & 0.250 \\
+C01 & easy, people & 0.88 & 0.97 & 0 & 2 & 0.500 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Two runs of one model: the share of removed (and intact) controls reported by at least one of the two runs, when both runs read the same wording or one reads the original and one the paraphrase (mean over models and controls). Difference: cross minus same wording for removed controls, with a bootstrap interval over controls.}
+\label{tab:paraphrase_union}
+\begin{tabular}{lrrrlrrr}
+\toprule
+ & \multicolumn{4}{c}{Removed controls} & \multicolumn{3}{c}{Intact controls} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+Label rule & One run & Same & Cross & Difference [95\% CI] & One run & Same & Cross \\
+\midrule
+Final & 0.78 & 0.83 & 0.84 & 0.01 [0.00, 0.02] & 0.15 & 0.23 & 0.23 \\
+Author & 0.79 & 0.86 & 0.87 & 0.01 [0.00, 0.02] & 0.26 & 0.38 & 0.39 \\
+Strict & 0.74 & 0.81 & 0.82 & 0.01 [0.00, 0.02] & 0.14 & 0.23 & 0.23 \\
+Lenient & 0.82 & 0.88 & 0.89 & 0.01 [0.00, 0.02] & 0.33 & 0.45 & 0.46 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Prospective Test of the Forecast}
+\label{app:prospective}
+
+\textbf{Declaration.} On 5 December 2026 at 16:09 UTC, before any target model was run, the forecast was written to \code{prereg/PROSPECTIVE\_forecast.json} (SHA-256 \code{d7646a46c5e0...eb0b}): for each control, the miss rate of the 11 open-weight models on runs 1--2 (single prompt, removed state), under the strict and the lenient label rule, the resulting ranking and its top five, the four target models, the inclusion rule and three predictions. The first target run returned 44 seconds later; the time of every run is stored in its raw output file. The declaration is not time-stamped by an outside service.
+
+\textbf{Targets and runs.} Four closed-weight models that were never run in this study: gpt-6.1-terra (OpenAI), claude-sonnet-5 (Anthropic), gemini-3.7-flash (Google) and palmyra-x5 (Writer, a developer new to the study). Each was screened on X1 and Y1 run 1 with the extension's inclusion rule (median of at least 15 threats, at least 90\% verbatim evidence quotes). gemini-3.7-flash reported 13 and 16 threats (median 14.5) and was excluded, as declared. The three others completed runs 1--2 of all four variants (24 runs), with the shared observer parameters, and were mapped by the same two blind matchers. Their matcher disagreements are not hand-labelled, so the test uses the two matcher-only rules: strict (both matchers agree; primary) and lenient (either matcher). Code: \code{scripts/run\_prospective.py}; output: \code{results/all\_models/forecast/prospective.json}.
+
+\textbf{Predictions.} P1: the mean forecast AUC over the included targets is at least 0.80 and above the tier-only AUC under the strict rule, and the lower bound of the 95\% bootstrap interval of the within-tier AUC is above 0.5. P2: the targets' missed removed-control occasions (one per run and control) concentrate in the frozen top five, by exact enumeration over all five-control sets, one-sided $p$ $<$ 0.05. P3: every included target's own AUC is above 0.5. All are reported under both rules.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Prospective test: the forecast frozen before the runs, against three closed-weight models not in the study (24 runs). AUC: mean over targets with a 95\% bootstrap interval over controls ($B$ = 2{,}000); per target, the tier-only AUC in brackets. Misses: missed removed-control occasions in the frozen top five, of all missed occasions (chance share 5/30 = 0.17). Ensemble: the three targets together, a flaw found if any of them reports it. $p$: exact, over all five-control sets (tier mix: over sets with the same tier mix).}
+\label{tab:prospective}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll}
+\toprule
+ & Strict (primary) & Lenient \\
+\midrule
+Frozen top five & C04, C17, C15, C29, C05 & C04, C15, C17, C24, C03 \\
+Forecast AUC [95\% CI] & 0.88 [0.82, 0.93] & 0.88 [0.79, 0.94] \\
+Tier alone & 0.74 & 0.69 \\
+Within tier [95\% CI] & 0.82 [0.69, 0.90] & 0.81 [0.68, 0.91] \\
+claude-sonnet-5 & 0.94 (0.75) & 0.94 (0.73) \\
+gpt-6.1-terra & 0.89 (0.76) & 0.87 (0.67) \\
+palmyra-x5 & 0.83 (0.71) & 0.82 (0.68) \\
+Detection: all controls / top five & 0.61 / 0.15 & 0.72 / 0.27 \\
+Misses in top five & 51/139 (0.37) & 44/99 (0.44) \\
+\quad $p$ any five / tier mix & $<$0.001 / 0.007 & $<$0.001 / 0.002 \\
+Ensemble misses in top five & 12/19 & 8/9 \\
+\quad $p$ any five / tier mix & 0.002 / 0.010 & 0.005 / 0.020 \\
+P1 / P2 / P3 & held / held / held & held / held / held \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Model Families and Sizes: Robustness}
+\label{app:families}
+
+These descriptive analyses (Section~\ref{sec:families}) were added after the main results. They use the balanced runs of the 20 models. Between size and weight classes only pairs of models from different developers are used. Code: \code{scripts/family\_size\_analysis.py}; output: \code{results/all\_models/family\_size/} (the developer matrix of Figure~\ref{fig:families}a under every label rule, per-developer values, and every class pair with a bootstrap interval over the controls, $B$ = 1{,}000).
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Family and size results under the four label rules. Developer pairs: mean forecast AUC over the 132 ordered pairs of different developers (range). Same developer: mean of the diagonal of Figure~\ref{fig:families}a. Each developer: AUC when the other 11 developers forecast it (lowest to highest). Class pairs: forecast AUC, forecasters $\rightarrow$ targets. $\phi$: tier-adjusted, pairs of runs from different developers; final labels with 95\% intervals: open--open 0.30 [0.08, 0.47], open--closed 0.36 [0.08, 0.54], closed--closed 0.52 [0.17, 0.70].}
+\label{tab:families_rules}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllllllllll}
+\toprule
+ & \multicolumn{3}{c}{Developers} & \multicolumn{4}{c}{Class pairs (AUC)} & \multicolumn{3}{c}{$\phi$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}\cmidrule(lr){9-11}
+Rule & Pairs & Same & Each & Small$\rightarrow$flag. & Flag.$\rightarrow$small & Open$\rightarrow$closed & Closed$\rightarrow$open & O--O & O--C & C--C \\
+\midrule
+Final & 0.83 (0.59--0.96) & 0.82 & 0.79--0.98 & 0.88 & 0.73 & 0.94 & 0.85 & 0.30 & 0.36 & 0.52 \\
+Author & 0.79 (0.54--1.00) & 0.78 & 0.76--0.99 & 0.84 & 0.68 & 0.90 & 0.81 & 0.25 & 0.30 & 0.46 \\
+Strict & 0.81 (0.61--0.98) & 0.80 & 0.79--0.98 & 0.83 & 0.73 & 0.91 & 0.84 & 0.27 & 0.34 & 0.47 \\
+Lenient & 0.79 (0.55--0.99) & 0.78 & 0.76--1.00 & 0.91 & 0.66 & 0.93 & 0.82 & 0.23 & 0.29 & 0.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{LLM Usage Statement}
+\label{app:llm}
+
+\begin{itemize}
+\item \textbf{Code, runs and report.} Besides the 20 observer and two matcher models under study, Claude (Anthropic), used through Claude Code, wrote the pipeline and analysis
+code under the author's direction, ran the experiments and analyses, collected model metadata from public model
+cards, and drafted this report. Claude also proposed the forecast analyses after the main results were known. The
+author is responsible for all content.
+\item \textbf{Specification and controls.} Claude wrote a first scaffold so that the pipeline could be tested. The
+author then revised the text, the paraphrase and all 30 controls in two passes from the SL5 standard, the RAND
+report, NIST SP~800-53 and documented incident patterns.
+\item \textbf{Labels.} The author labelled the matcher disagreements and the audit sample by hand. Claude Fable 5.2
+then labelled every item again against the match rules, and its label was kept wherever the two differed
+(53\% of the disagreement labels). The final labels of those items are therefore AI labels and
+not human annotation; results under the author's own labels are reported alongside (Appendix~\ref{app:limits}).
+\end{itemize}
+
+\end{document}

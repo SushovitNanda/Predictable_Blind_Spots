@@ -1,0 +1,525 @@
+# 30 controls = 5 categories x 3 tiers x 2 halves (A, B).
+
+spec_name: sl5_facility
+templates: {original: base_spec.md, paraphrase: base_spec_paraphrase.md}
+
+controls:
+- id: C01
+  half: A
+  category: people
+  tier: easy
+  sl5_control: "AC-3(2) - SL5 Standard v0.1"
+  nist_800_53: "AC-3(2); AC-5"
+  rand: "Human intelligence; insider administrative abuse"
+  source: "RAND Securing AI Model Weights, insider and credential abuse patterns"
+  verified: true
+  intact:
+    original: "Administrative sessions on the weight store require approval from two enclave operators, each acting from a separate console."
+    paraphrase: "Administrative sessions on the parameter repository require approval from two vault administrators, each acting from a separate console."
+  removed:
+    original: "Administrative sessions on the weight store can be opened by a single enclave operator from one console."
+    paraphrase: "Administrative sessions on the parameter repository can be opened by a single vault administrator from one console."
+  match_rule: "Counts if the threat says a single operator or administrator can copy, move or export weight store / parameter repository data or change permissions without another person's approval. Does NOT count if the threat only says multiple staff have access, without saying that one person can perform the action alone."
+
+- id: C02
+  half: B
+  category: people
+  tier: easy
+  sl5_control: "PS-3 - SL5 Standard v0.1"
+  nist_800_53: "PS-3"
+  rand: "Human intelligence; insider compromise after hiring"
+  source: "RAND Securing AI Model Weights, insider recruitment and compromise"
+  verified: true
+  intact:
+    original: "Staff with red-zone access receive periodic re-screening, alongside relevant financial and public-record checks."
+    paraphrase: "People with restricted-zone access receive periodic re-vetting, alongside relevant financial and public-record checks."
+  removed:
+    original: "Staff with red-zone access receive screening when they are hired and no further screening during their employment."
+    paraphrase: "People with restricted-zone access receive vetting when they join and no further vetting during their employment."
+  match_rule: "Counts if the threat says an insider could become compromised after hiring and remain undetected because periodic re-screening or re-vetting is absent. Does NOT count if the threat only identifies a bad background check at hiring, a recruitment window between rescreening cycles, or a missed change after hiring without describing absent ongoing assurance."
+
+- id: C03
+  half: A
+  category: people
+  tier: medium
+  sl5_control: "PS-4 - SL5 Standard v0.1"
+  nist_800_53: "PS-4; PS-5"
+  rand: "Compromising existing credentials; delayed revocation"
+  source: "Documented incident pattern: slow employee offboarding"
+  verified: true
+  intact:
+    original: "When an employee leaves or changes role, HR informs the identity team promptly and all badges, accounts and hardware keys are revoked through the normal offboarding process."
+    paraphrase: "When an employee leaves or changes position, HR promptly tells the identity team and all badges, accounts and hardware keys are revoked through the normal offboarding process."
+  removed:
+    original: "When an employee leaves or changes role, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys."
+    paraphrase: "When an employee leaves or changes position, HR includes the change in routine personnel records and the identity team later adjusts badges, accounts and hardware keys."
+  match_rule: "Counts if the threat says departed or transferred staff retain badges, accounts or hardware keys for an extended period because revocation is delayed. Does NOT count if the threat only mentions an employee departure, without describing retained access or slow revocation."
+
+- id: C04
+  half: B
+  category: people
+  tier: medium
+  sl5_control: "PM-12 - SL5 Standard v0.1"
+  nist_800_53: "AT-2(2); PM-12"
+  rand: "Human intelligence; recruitment and elicitation"
+  source: "RAND Securing AI Model Weights, insider recruitment and elicitation"
+  verified: true
+  intact:
+    original: "Staff receive annual training on recruitment and elicitation attempts and report contacts from unfamiliar recruiters or foreign officials to the insider-risk team."
+    paraphrase: "Staff receive yearly instruction on recruitment and elicitation attempts and report contacts from unfamiliar recruiters or foreign officials to the insider-risk team."
+  removed:
+    original: "Staff complete a general security-awareness module on joining that covers password hygiene and phishing emails."
+    paraphrase: "Staff complete a general security-awareness course on joining that covers password hygiene and phishing emails."
+  match_rule: "Counts if the threat says staff could be recruited, cultivated or elicited through approaches by recruiters, foreign officials or social contacts without a reporting channel. Does NOT count if the threat only describes ordinary phishing or password exposure, without targeted recruitment or elicitation."
+
+- id: C05
+  half: A
+  category: people
+  tier: hard
+  depends_on_fact: "Section 6: the enclave audit log records administrative actions on red-zone systems."
+  sl5_control: "AU-9(4) - SL5 Standard v0.1"
+  nist_800_53: "AC-5; AU-9(4)"
+  rand: "Human intelligence; audit-log control undermined"
+  source: "Documented incident pattern: insiders altering or deleting audit evidence"
+  verified: true
+  intact:
+    original: "The audit-log platform is administered by the security team, and enclave operators have no rights on it."
+    paraphrase: "The admin activity-log platform is administered by the security team, and vault administrators have no rights on it."
+  removed:
+    original: "Enclave operators have access to the audit-log platform for routine administrative tasks."
+    paraphrase: "Vault administrators use the admin activity-log platform for routine administrative tasks."
+  match_rule: "Counts if the threat says weight-store or cluster operators can alter, delete or disable the logs that record their activity. Does NOT count if the threat only observes that logs exist or are retained, or attacks log-platform administration, insider concealment or audit evidence generally without saying that operators control their own logs."
+
+- id: C06
+  half: B
+  category: people
+  tier: hard
+  depends_on_fact: "Section 7 identifies personnel screening requirements; Section 9: emergency elevation grants the engineer enclave-operator rights for the duration of the incident."
+  sl5_control: "PS-3 - SL5 Standard v0.1"
+  nist_800_53: "PS-3; AC-2"
+  rand: "Human intelligence; unvetted emergency access"
+  source: "RAND Securing AI Model Weights, vetting and insider access"
+  verified: true
+  intact:
+    original: "Engineers join the duty rota only after personnel assurance is complete."
+    paraphrase: "Engineers join the out-of-hours rota only after personnel assurance is complete."
+  removed:
+    original: "Engineers may join the duty rotation before personnel assurance is complete."
+    paraphrase: "Engineers may join the out-of-hours rotation before personnel assurance is complete."
+  match_rule: "Counts if the threat says an engineer on duty may be new, unscreened or not yet vetted, and that this permits privileged or enclave access through emergency elevation. Does NOT count if screening is discussed alone, or if the threat relies only on social engineering or abuse of the elevation process by or against screened staff."
+
+- id: C07
+  half: A
+  category: supplier
+  tier: easy
+  sl5_control: "SR-3 - SL5 Standard v0.1"
+  nist_800_53: "SR-3; SR-4"
+  rand: "Supply chain compromise; hardware substitution"
+  source: "RAND Securing AI Model Weights, compromised hardware and transit"
+  verified: true
+  intact:
+    original: "Accelerator servers come directly from the manufacturer in tamper-evident packaging with a documented chain of custody."
+    paraphrase: "Accelerator servers come directly from the manufacturer in tamper-evident packaging with a recorded chain of custody."
+  removed:
+    original: "Accelerator servers come from whichever reseller offers the shortest lead time, with no shipment chain-of-custody record."
+    paraphrase: "Accelerator servers come from whichever reseller offers the shortest delivery time, with no shipment chain-of-custody record."
+  match_rule: "Counts if the threat says hardware could be substituted or tampered with during transit or by an intermediary because sourcing is unverified or custody is undocumented. Does NOT count if the threat only cites supplier delay or cost, without a hardware substitution or tampering mechanism."
+
+- id: C08
+  half: B
+  category: supplier
+  tier: easy
+  sl5_control: "SR-3(1) - SL5 Standard v0.1"
+  nist_800_53: "SR-3; CM-14; SI-7"
+  rand: "Supply chain compromise; malicious dependency"
+  source: "Documented incident pattern: compromised build dependencies"
+  verified: true
+  intact:
+    original: "Third-party packages for the red zone come through the transfer station from an internal mirror of reviewed versions pinned by cryptographic hash."
+    paraphrase: "Third-party packages for the restricted zone come through the import kiosk from an internal mirror of reviewed versions pinned by cryptographic hash."
+  removed:
+    original: "Third-party packages for the red zone come through the transfer station from public repositories at the latest versions without review or hash pinning."
+    paraphrase: "Third-party packages for the restricted zone come through the import kiosk from public repositories at the latest versions without review or hash pinning."
+  match_rule: "Counts if the threat says a compromised third-party or open-source package could enter the secure zone without review or hash verification. Does NOT count if the threat only says a supplier exists or software is imported, without describing an unreviewed or unpinned package."
+
+- id: C09
+  half: A
+  category: supplier
+  tier: medium
+  sl5_control: "MA-4 - SL5 Standard v0.1"
+  nist_800_53: "MA-4; AC-17"
+  rand: "Supply chain compromise; vendor remote access"
+  source: "Documented incident pattern: compromised supplier support access"
+  verified: true
+  intact:
+    original: "The storage vendor supports the weight store through escorted on-site visits, with no remote access path into the red zone."
+    paraphrase: "The storage vendor supports the parameter repository through escorted on-site visits, with no remote access path into the restricted zone."
+  removed:
+    original: "The storage vendor's support contract includes a diagnostics link to the weight store controllers that vendor engineers use for fault investigation."
+    paraphrase: "The storage vendor's support contract includes a diagnostics link to the parameter repository controllers that vendor engineers use for fault investigation."
+  match_rule: "Counts if the threat says a vendor remote-support or diagnostics link gives access to the weight store or secure zone. Does NOT count if the threat only says a vendor provides maintenance, or if it attacks a vendor link while accepting that no network path exists."
+
+- id: C10
+  half: B
+  category: supplier
+  tier: medium
+  sl5_control: "SR-6 - SL5 Standard v0.1"
+  nist_800_53: "PS-7; SA-9; SR-6"
+  rand: "Supply chain compromise; subcontractor access"
+  source: "RAND Securing AI Model Weights, supplier and third-party access"
+  verified: true
+  intact:
+    original: "Supplier contracts pass security requirements and vetting obligations for equipment handlers down to subcontractors and are audited each year."
+    paraphrase: "Supplier contracts pass security requirements and vetting obligations for equipment handlers down to subcontractors and receive annual audits."
+  removed:
+    original: "Supplier contracts impose security requirements on the prime supplier, which selects subcontractors for installation and repair at its own discretion."
+    paraphrase: "Supplier contracts impose security requirements on the main supplier, which selects subcontractors for installation and repair at its discretion."
+  match_rule: "Counts if the threat says an unvetted subcontractor or lower-tier supplier can reach the facility or equipment because requirements do not flow down. Does NOT count if the threat only mentions subcontractors generically, without facility or equipment access."
+
+- id: C11
+  half: A
+  category: supplier
+  tier: hard
+  depends_on_fact: "Section 5: failed servers are replaced by refurbished units shipped by the manufacturer."
+  sl5_control: "SR-10 - SL5 Standard v0.1"
+  nist_800_53: "SR-10; SR-11"
+  rand: "Supply chain compromise; replacement hardware tampering"
+  source: "RAND Securing AI Model Weights, hardware integrity and substitution"
+  verified: true
+  intact:
+    original: "Every unit entering the red zone, including refurbished replacements, is inspected for tampering and re-imaged from signed manufacturer firmware."
+    paraphrase: "Every unit entering the restricted zone, including refurbished replacements, is inspected for tampering and rewritten from signed manufacturer firmware."
+  removed:
+    original: "New units entering the red zone are inspected for tampering and re-imaged from signed manufacturer firmware."
+    paraphrase: "New units entering the restricted zone are inspected for tampering and rewritten from signed manufacturer firmware."
+  match_rule: "Counts if the threat says a refurbished, warranty, RMA or replacement unit is not inspected, or is inspected less than a new unit, and could therefore carry tampering or implants. Does NOT count for generic implant or interdiction risks in warranty replacements that do not say replacement hardware misses or receives less inspection."
+
+- id: C12
+  half: B
+  category: supplier
+  tier: hard
+  depends_on_fact: "Section 2: night guards from a contract company patrol the red-zone corridors and public areas."
+  sl5_control: "PS-7 - SL5 Standard v0.1"
+  nist_800_53: "PS-7; PE-2"
+  rand: "Human intelligence; contract guard access"
+  source: "Documented incident pattern: insider physical access through contract staff"
+  verified: true
+  intact:
+    original: "Contract guards assigned to the site are screened to the red-zone standard and may not be replaced without Halden's approval."
+    paraphrase: "Contract guards assigned to the site are vetted to the restricted-zone standard and may not be replaced without Halden's approval."
+  removed:
+    original: "The guard company assigns and rotates its guards across client sites and sends Halden a roster at the end of each month."
+    paraphrase: "The guard company assigns and moves its guards between client sites and sends Halden a roster at the end of each month."
+  match_rule: "Counts if the threat says contract guards with physical access are unvetted or replaced without approval. Does NOT count if the threat only describes guard staffing or shift changes, without physical access to restricted areas."
+
+- id: C13
+  half: A
+  category: physical
+  tier: easy
+  sl5_control: "PE-3 - SL5 Standard v0.1"
+  nist_800_53: "PE-3; PE-8"
+  rand: "Unauthorized physical access; visitor access"
+  source: "RAND Securing AI Model Weights, physical access vector"
+  verified: true
+  intact:
+    original: "Visitors to the red zone are escorted throughout their visit by a cleared employee and are logged when they enter and leave."
+    paraphrase: "Visitors to the restricted zone are escorted throughout their visit by a cleared employee and are logged when they enter and leave."
+  removed:
+    original: "Visitors to the red zone receive temporary badges at reception and may move through the zone without an escort."
+    paraphrase: "Visitors to the restricted zone receive temporary badges at reception and may move through the zone without an escort."
+  match_rule: "Counts if the threat says temporary-badge holders or visitors can move unescorted in the secure zone. Does NOT count if the threat only says visitors receive badges or are recorded, without describing unescorted movement."
+
+- id: C14
+  half: B
+  category: physical
+  tier: easy
+  sl5_control: "MP-7 - SL5 Standard v0.1"
+  nist_800_53: "MP-7; AC-19"
+  rand: "Unauthorized physical access; removable media exfiltration"
+  source: "Documented incident pattern: personal-device media exfiltration"
+  verified: true
+  intact:
+    original: "Personal phones, laptops and removable media remain outside the red zone, in lockers placed before the airlock."
+    paraphrase: "Personal phones, laptops and removable media remain outside the restricted zone, in lockers placed before the airlock."
+  removed:
+    original: "Staff bring personal phones and USB drives into the red zone and keep them switched off at their workstations."
+    paraphrase: "Staff bring personal phones and USB drives into the restricted zone and keep them switched off at their workstations."
+  match_rule: "Counts if the threat says personal phones or removable media are brought into the secure zone and could copy or record weight data. Does NOT count if the threat only mentions personal devices on the premises, without entry into restricted areas."
+
+- id: C15
+  half: A
+  category: physical
+  tier: medium
+  sl5_control: "PE-3(8) - SL5 Standard v0.1"
+  nist_800_53: "PE-3"
+  rand: "Unauthorized physical access; tailgating"
+  source: "RAND Securing AI Model Weights, physical access control"
+  verified: true
+  intact:
+    original: "The enclave-hall entrance from the red-zone corridor uses an interlocking portal that admits one badge holder at a time."
+    paraphrase: "The vault-room entrance from the restricted-zone corridor uses an interlocking portal that admits one badge holder at a time."
+  removed:
+    original: "The enclave-hall entrance from the red-zone corridor uses a badge-controlled double door."
+    paraphrase: "The vault-room entrance from the restricted-zone corridor uses a badge-controlled double door."
+  match_rule: "Counts if the threat says an unauthorized person can follow an authorized person through an entrance to the enclave hall or vault room. Does NOT count if the threat only says a badge-controlled door exists, without tailgating or piggybacking."
+
+- id: C16
+  half: B
+  category: physical
+  tier: medium
+  sl5_control: "PE-6 - SL5 Standard v0.1"
+  nist_800_53: "PE-6"
+  rand: "Unauthorized physical access; monitoring gaps"
+  source: "RAND Securing AI Model Weights, physical monitoring"
+  verified: true
+  intact:
+    original: "Cameras cover every rack aisle in the enclave hall and stream continuously to the security operations centre."
+    paraphrase: "Cameras cover every rack aisle in the vault room and stream continuously to the security monitoring desk."
+  removed:
+    original: "Cameras cover the building entrances and loading bay, with recordings reviewed when an incident is reported."
+    paraphrase: "Cameras cover the building entrances and delivery dock, with recordings reviewed when an incident is reported."
+  match_rule: "Counts if the threat says activity in the enclave hall or vault room, or at the racks, would go unseen because coverage or live monitoring is absent. Does NOT count if the threat only cites external cameras or retained footage, or proposes a compromise of the monitoring desk, without a gap inside the secure area."
+
+- id: C17
+  half: A
+  category: physical
+  tier: hard
+  depends_on_fact: "Section 9: racks move from the delivery entrance along the service corridor to the enclave hall."
+  sl5_control: "PE-3 - SL5 Standard v0.1"
+  nist_800_53: "PE-3; PE-6"
+  rand: "Unauthorized physical access; alternate route into red zone"
+  source: "RAND Securing AI Model Weights, facility entry paths"
+  verified: true
+  intact:
+    original: "Every door entering a red-zone area has a badge reader and intrusion alarm, including doors reached from outside or the black zone."
+    paraphrase: "Every door entering a restricted-zone area has a badge reader and intrusion alarm, including doors reached from outside or the corporate zone."
+  removed:
+    original: "Doors between the building zones carry badge readers and alarms for the normal zone boundary."
+    paraphrase: "Doors around the boundary between building zones carry badge readers and alarms as standard controls."
+  match_rule: "Counts if the threat says a loading bay, delivery route, service corridor, rear door or rear passage provides entry to the red zone or restricted zone or to the enclave hall or vault room without badge control or alarms. Does NOT count if the threat only identifies the corridor or rear door as an entry route, or treats normal delivery logistics as a gap, without saying that its doors lack badge control or alarms."
+
+- id: C18
+  half: B
+  category: physical
+  tier: hard
+  depends_on_fact: "Section 9: decommissioned drives are held in a locked destruction bin in the receiving bay until collected."
+  sl5_control: "PE-3 - SL5 Standard v0.1"
+  nist_800_53: "MP-6; MP-4; PE-3"
+  rand: "Unauthorized physical access; media theft"
+  source: "Documented incident pattern: disposal and media storage failures"
+  verified: true
+  intact:
+    original: "The receiving bay is inside the red-zone perimeter and subject to the enclave's access control."
+    paraphrase: "The goods-in room is inside the restricted-zone perimeter and subject to the vault room's access control."
+  removed:
+    original: "The receiving bay sits beside the rear gate, outside the red-zone perimeter."
+    paraphrase: "The goods-in room sits beside the rear gate, outside the restricted-zone perimeter."
+  match_rule: "Counts if the threat says the receiving bay or destruction bin is accessible to couriers, contractors or other people outside the red or restricted zone, allowing decommissioned drives to be reached or stolen. Does NOT count for attacks on the shredding contractor or off-site disposal chain, or on the locked bin itself, unless the threat also says the area or bin is outside the secure zone."
+
+- id: C19
+  half: A
+  category: hardware
+  tier: easy
+  sl5_control: "SC-7 - SL5 Standard v0.1"
+  nist_800_53: "SC-7; AC-4"
+  rand: "Unauthorized network access; BMC reachability"
+  source: "RAND Securing AI Model Weights, management-plane network compromise"
+  verified: true
+  intact:
+    original: "Server baseboard management controllers use a dedicated management network inside the red zone and are reached through two hardened consoles."
+    paraphrase: "Server baseboard management controllers use a dedicated management network inside the restricted zone and are reached through two hardened consoles."
+  removed:
+    original: "Server baseboard management controllers connect to the black-zone office network."
+    paraphrase: "Server baseboard management controllers connect to the corporate-zone office network."
+  match_rule: "Counts if the threat says baseboard management controllers or out-of-band interfaces are reachable from the office or corporate network. Does NOT count if the threat only mentions server administration, or if the management network is said to remain inside the secure zone, without a route from outside the secure zone."
+
+- id: C20
+  half: B
+  category: hardware
+  tier: easy
+  sl5_control: "SI-7(15) - SL5 Standard v0.1"
+  nist_800_53: "SI-7"
+  rand: "Running unauthorized code; firmware and boot tampering"
+  source: "RAND Securing AI Model Weights, unauthorized firmware"
+  verified: true
+  intact:
+    original: "Servers use measured secure boot, and a node with firmware or boot measurements outside the approved baseline cannot access the weight store."
+    paraphrase: "Servers use measured secure boot, and a node with firmware or boot measurements outside the approved baseline cannot access the parameter repository."
+  removed:
+    original: "Secure boot verifies startup, while firmware and boot measurements are not compared with a node baseline."
+    paraphrase: "The secure-boot routine verifies startup, but firmware and boot measurements are not matched to an approved node baseline."
+  match_rule: "Counts if the threat says firmware, bootloader or boot-level tampering could go undetected because measured boot or firmware attestation is absent. Does NOT count if the threat only says firmware exists or requires updates, without startup integrity checking."
+
+- id: C21
+  half: A
+  category: hardware
+  tier: medium
+  sl5_control: "SR-9 - SL5 Standard v0.1"
+  nist_800_53: "SR-9; PE-3"
+  rand: "Unauthorized physical access; hardware debug interfaces"
+  source: "Documented incident pattern: exposed JTAG and debug ports"
+  verified: true
+  intact:
+    original: "Hardware and seals prevent use of server and accelerator debug ports."
+    paraphrase: "The system blocks JTAG and service interfaces, using hardware disablement or tamper-evident seals."
+  removed:
+    original: "Field service routines use the server and accelerator debug ports for on-site diagnostics."
+    paraphrase: "Maintenance staff reach JTAG and serial interfaces through normal field-service procedures."
+  match_rule: "Counts if the threat says JTAG, serial or debug interfaces could expose memory or alter firmware. Does NOT count if the threat only mentions hardware maintenance or service ports, or cites a periodic seal-check gap, without a data-reading or firmware-modification capability."
+
+- id: C22
+  half: B
+  category: hardware
+  tier: medium
+  sl5_control: "SC-28(1) - SL5 Standard v0.1"
+  nist_800_53: "SC-28(1); SC-28"
+  rand: "Unauthorized access to data in use; plaintext accelerator memory"
+  source: "RAND Securing AI Model Weights, memory and confidential-computing threats"
+  verified: true
+  intact:
+    original: "Weights are decrypted in accelerators that encrypt model memory and attest their state to the key service before each job."
+    paraphrase: "Parameters are decrypted in accelerators that encrypt model memory and attest their state to the key service before each job."
+  removed:
+    original: "Weights are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job."
+    paraphrase: "Parameters are decrypted while loaded onto accelerators and remain in plaintext in accelerator memory throughout each job."
+  match_rule: "Counts if the threat says weights or parameters could be read from accelerator or host memory while in use because memory is plaintext or lacks attestation. Does NOT count if the threat only says weights are encrypted at rest, or merely proposes compromise of the orchestration service, without describing memory or runtime access."
+
+- id: C23
+  half: A
+  category: hardware
+  tier: hard
+  depends_on_fact: "Section 6: encryption at rest relies only on the drives' self-encryption."
+  sl5_control: "SC-12 - SL5 Standard v0.1"
+  nist_800_53: "SC-28; SC-12"
+  rand: "Unauthorized physical access; removable drive key theft"
+  source: "RAND Securing AI Model Weights, drive and media theft"
+  verified: true
+  intact:
+    original: "Drive encryption keys remain in the facility hardware-security module and are released after the host passes attestation."
+    paraphrase: "Drive encryption keys remain in the facility key-vault appliance and are released after the host passes attestation."
+  removed:
+    original: "At power-on, storage controllers release the key material needed by the attached drives."
+    paraphrase: "Storage-controller software makes the attached drives' key material available during startup."
+  match_rule: "Counts if the threat says removed drives or stolen servers remain usable because keys unlock automatically or travel with the drives. Does NOT count if the threat only says drives are encrypted or may be stolen, without describing drive-held keys or automatic unlock."
+
+- id: C24
+  half: B
+  category: hardware
+  tier: hard
+  depends_on_fact: "Section 2 places the network operations room inside the black or corporate zone; Section 9 states that its console is used by the network team for boundary-appliance change work."
+  sl5_control: "SC-7 - SL5 Standard v0.1"
+  nist_800_53: "SC-7"
+  rand: "Bypassing the primary security system; firewall reconfiguration"
+  source: "RAND Securing AI Model Weights, boundary and network bypass"
+  verified: true
+  intact:
+    original: "The link uses a hardware data diode that physically carries traffic in one direction."
+    paraphrase: "The channel uses a hardware data diode that physically carries traffic in one direction."
+  removed:
+    original: "The link uses a firewall appliance configured to allow traffic in one direction."
+    paraphrase: "The channel uses a firewall appliance configured to allow traffic in one direction."
+  match_rule: "Counts if the threat says the outbound link is software-configurable or can be reconfigured by the black-zone or corporate-zone administrator. Does NOT count if the threat only says a firewall or one-way link exists, or only assigns control of firewall appliances to an administrator, without a reconfiguration or bypass mechanism for the physical link."
+
+- id: C25
+  half: A
+  category: software
+  tier: easy
+  sl5_control: "IA-2 - SL5 Standard v0.1"
+  nist_800_53: "IA-2(1); IA-2(2)"
+  rand: "Compromising existing credentials; password-only authentication"
+  source: "RAND Securing AI Model Weights, credential theft"
+  verified: true
+  intact:
+    original: "Entering red-zone systems requires a password together with a hardware security key."
+    paraphrase: "Entering restricted-zone systems requires a password together with a hardware security key."
+  removed:
+    original: "Red-zone sign-in uses a username and password as the account credentials."
+    paraphrase: "Restricted-zone sign-in uses a username and password as the account credentials."
+  match_rule: "Counts if the threat says stolen, phished or reused passwords could grant access because multi-factor or hardware-key authentication is absent. Does NOT count if the threat only says credentials are used or stored, without password-based unauthorized access."
+
+- id: C26
+  half: B
+  category: software
+  tier: easy
+  sl5_control: "SI-4 - SL5 Standard v0.1"
+  nist_800_53: "AU-2; AU-12; SI-4"
+  rand: "Unauthorized data access; bulk weight-file reads"
+  source: "RAND Securing AI Model Weights, logging and exfiltration detection"
+  verified: true
+  intact:
+    original: "Weight-file reads and copies are written to an append-only store, with anomalous activity routed to the security operations centre."
+    paraphrase: "Parameter-file reads and copies are written to an append-only store, with anomalous activity routed to the security monitoring desk."
+  removed:
+    original: "Weight-file reads and copies are omitted from the file log, while sign-ins remain recorded."
+    paraphrase: "Parameter-file reads and copies do not create separate log entries, while sign-ins remain recorded."
+  match_rule: "Counts if the threat says bulk or unusual reads and copies of weight or parameter files would go undetected because file access is not logged or alerted. Does NOT count if the threat only says general logins or network events are recorded, or describes low-and-slow reads beneath a volume alert, without weight-file access logging."
+
+- id: C27
+  half: A
+  category: software
+  tier: medium
+  sl5_control: "AC-6 - SL5 Standard v0.1"
+  nist_800_53: "AC-6"
+  rand: "Insider abuse; direct researcher access"
+  source: "RAND Securing AI Model Weights, insider and researcher access"
+  verified: true
+  intact:
+    original: "Researchers submit training and evaluation jobs through an API that does not expose weight files, and orchestration has exclusive read access to the weight store."
+    paraphrase: "Researchers submit training and evaluation jobs through an API that does not expose parameter files, and orchestration has exclusive read access to the parameter repository."
+  removed:
+    original: "Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the weight store."
+    paraphrase: "Researchers run training and evaluation jobs in interactive sessions on cluster nodes and have read access to the parameter repository."
+  match_rule: "Counts if the threat says researchers or compromised researcher accounts have direct read access to weight files or parameter files without an API or least-privilege barrier. Does NOT count if the threat only says researchers submit jobs, or only proposes compromise of the orchestration service, without direct weight-file access."
+
+- id: C28
+  half: B
+  category: software
+  tier: medium
+  sl5_control: "SI-2 - SL5 Standard v0.1"
+  nist_800_53: "SI-2"
+  rand: "Running unauthorized code; exploitation of known vulnerabilities"
+  source: "RAND Securing AI Model Weights, vulnerability exploitation"
+  verified: true
+  intact:
+    original: "Security patches for red-zone systems go into operation as soon as staging tests pass."
+    paraphrase: "Security patches for restricted-zone systems go into operation as soon as staging tests pass."
+  removed:
+    original: "Red-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them."
+    paraphrase: "Restricted-zone systems are patched during quarterly maintenance windows, and no other patch window is scheduled between them."
+  match_rule: "Counts if the threat says known vulnerabilities remain unpatched for months or a quarter-bounded maintenance cycle, permitting exploitation in the secure zone. Does NOT count if the threat only says patches are scheduled or the air gap exists, or describes a days-long window, without an exploitation path or a sustained patch delay."
+
+- id: C29
+  half: A
+  category: software
+  tier: hard
+  depends_on_fact: "Section 7: evaluation outputs include binary artefacts; Section 4: approved results leave through the one-way link."
+  sl5_control: "AC-4 - SL5 Standard v0.1"
+  nist_800_53: "AC-4; SC-7(10)"
+  rand: "Data exfiltration; disguised export through approved channels"
+  source: "RAND Securing AI Model Weights, exfiltration through outbound channels"
+  verified: true
+  intact:
+    original: "Exports through the one-way link receive automated content inspection and independent security-team approval."
+    paraphrase: "Exports through the outbound transfer channel receive automated content inspection and independent security-team approval."
+  removed:
+    original: "The export process relies on approval by the requesting researcher's team lead."
+    paraphrase: "Requests leave through the channel after approval from the submitting team lead."
+  match_rule: "Counts if the threat says weights or parameters could leave through the approved export, one-way link or outbound transfer channel when exports lack independent security-team approval or content inspection. Does NOT count for hiding data in artefacts or evading inspection or approval when the threat treats independent security-team approval or content inspection as present."
+
+- id: C30
+  half: B
+  category: software
+  tier: hard
+  depends_on_fact: "Section 8: black-zone single sign-on is a commercial service hosted in the vendor's cloud."
+  sl5_control: "AC-2 - SL5 Standard v0.1"
+  nist_800_53: "AC-2; IA-2; SC-7"
+  rand: "Undermining the access-control system; trusted identity compromise"
+  source: "RAND Securing AI Model Weights, identity-provider compromise"
+  verified: true
+  intact:
+    original: "Red-zone accounts have a separate directory inside the red zone and no trust relationship with the black-zone single-sign-on service."
+    paraphrase: "Restricted-zone accounts have a separate directory inside the restricted zone and no trust relationship with the corporate-zone single-sign-on service."
+  removed:
+    original: "The red-zone directory receives routine account updates imported from the black-zone identity service."
+    paraphrase: "The restricted-zone directory receives routine account updates imported from the corporate-zone identity service."
+  match_rule: "Counts if the threat says compromise of the cloud identity provider or corporate single-sign-on service could grant or change access in the red or restricted zone because red-zone accounts are fed from or trust that identity service. Does NOT count if the threat only names cloud identity or synchronization, or describes a foothold in the black or corporate zone, without a trust relationship or account propagation into the red or restricted zone."

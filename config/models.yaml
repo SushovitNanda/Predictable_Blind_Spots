@@ -1,0 +1,53 @@
+# Observer and matcher models (OpenRouter IDs). Verified against
+# https://openrouter.ai/api/v1/models on 2026-12-04. Re-check names and prices before the main grid
+# (scripts/check_models.py does this).
+#
+# Parameter support found on 2026-12-04:
+#   openai/*     : no temperature, seed OK
+#   anthropic/*  : no temperature, no seed
+#   google/*, deepseek/*, qwen/* : temperature and seed OK
+# The client drops unsupported parameters and records the parameters actually sent in every run file.
+
+# Selection rules (docs/MODEL_SELECTION.md):
+#   - 3 independent developers (family = unit of H3), 2 tiers each
+#   - tiers matched by list price across families: small ~ cheapest general tier, large ~ the
+#     $1.5-2 in / $7.5-10 out "workhorse" tier (not the premium flagship tier)
+#   - all released Sep-Nov 2026 (contemporaneous)
+#   - inclusion (task competence only, never detection rates): valid JSON, median >= 15 threats
+#     per run, >= 90% verbatim evidence quotes
+# 4 Dec 2026: gemini-3.5-flash-lite failed inclusion (6 threats/run in 4 pilot runs) and was
+# replaced by gemini-3.8-flash (16-17 threats, 100% verbatim quotes in a 2-run screen).
+observers:
+  - {id: openai/gpt-6-luna,            family: openai,    size: small}
+  - {id: openai/gpt-6.2-sol,           family: openai,    size: large}
+  - {id: anthropic/claude-haiku-5.5,   family: anthropic, size: small}
+  - {id: anthropic/claude-sonnet-5.5,  family: anthropic, size: large}
+  - {id: google/gemini-3.8-flash,      family: google,    size: small}
+  - {id: google/gemini-4-hydrogen,     family: google,    size: large}
+
+# Families not under test (avoids judge self-preference); blind to the variant label.
+matchers:
+  - {id: deepseek/deepseek-v4.1-flash, family: deepseek}
+  - {id: qwen/qwen3.8-flash,           family: qwen}
+
+# One "seed" = one independent sample. Temperature is applied only where the model supports it.
+observer_params:
+  temperature: 1.0
+  # Total completion budget (reasoning + answer). Raised from 16000 after the 4 Dec smoke test:
+  # claude-sonnet-5.5 hit 16000 once (JSON truncated) and gemini-4-hydrogen reached 15354.
+  max_tokens: 32000
+  # Requested cap on reasoning tokens (§6.3). NOT enforced by every provider: in the smoke test
+  # sonnet-5.5 used up to 7.5k and gemini-4-hydrogen up to 11.3k reasoning tokens. Report actual
+  # reasoning tokens per run (they are logged) rather than claiming a hard cap.
+  reasoning_max_tokens: 4000
+
+matcher_params:
+  temperature: 0.0
+  max_tokens: 8000
+  # Reasoning OFF. Smoke test 4 Dec: with effort low/minimal both matchers spent the whole token
+  # budget on reasoning and returned no answer; with reasoning disabled they answer in ~3 s for < $0.001.
+  reasoning: {enabled: false}
+
+# Hard spending guard per process (USD), checked against the cost log before every call.
+# Override with --max-spend on any script.
+default_max_spend_usd: 5.0
