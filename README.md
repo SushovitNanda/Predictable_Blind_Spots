@@ -1,4 +1,4 @@
-# Predictable Blind Spots
+# Predictable Blind Spots: AI Threat Modellers Miss the Same Flaws, and Cheap Models Can Forecast Which
 
 **AI threat modellers miss the same flaws, and cheap models can forecast which.**
 A control-ablation audit of 20 LLMs from 12 developers on an SL5-style AI facility.
@@ -6,8 +6,6 @@ A control-ablation audit of 20 LLMs from 12 developers on an SL5-style AI facili
 This repository holds the code, data and results of a study made for the Apart Research × SL5 sprint
 (Track 2, Threat Modelling, December 2026). All code was written for this project.
 
-> **Private until review.** Do not make the repository public, and do not publish a preprint or an anonymised
-> copy, until the sprint's infohazard review has cleared.
 
 ## The study in one paragraph
 
