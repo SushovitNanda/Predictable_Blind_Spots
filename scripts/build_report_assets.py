@@ -33,8 +33,8 @@ from blindspots.sdt import TIER_ORDER, hf_table  # noqa: E402
 SPEC = "sl5_facility"
 ALL = RUNS_DIR / "all_models" / SPEC
 AUD = AUDIT_DIR / SPEC
-# Assets go to results/report_assets/. report/main.tex holds the numbers and tables as plain text (filled in on
-# 5 Dec 2026); scripts/sync_report_figures.py copies the figures it uses into report/figures/.
+# Summary figures go to results/report_assets/figures/ (kept in the repository). LaTeX table fragments and
+# number macros go to results/report_assets/generated/ (git-ignored; the report itself is kept outside the repo).
 REP = ROOT / "results" / "report_assets"
 GEN, FIG = REP / "generated", REP / "figures"
 SIX = ["openai/gpt-6-luna", "openai/gpt-6.2-sol", "anthropic/claude-haiku-5.5", "anthropic/claude-sonnet-5.5",
