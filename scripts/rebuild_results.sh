@@ -29,6 +29,7 @@ echo "== 6. forecast, held-out, prospective (re-scored, no API calls) and family
 $PY scripts/blindspot_forecast.py
 $PY scripts/forecast_holdout.py
 $PY scripts/run_prospective.py evaluate
+$PY scripts/forecast_sensitivity.py
 $PY scripts/family_size_analysis.py
 
 echo "done"
