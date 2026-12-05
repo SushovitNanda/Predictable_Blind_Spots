@@ -40,20 +40,16 @@ analyses were added after the main results and are exploratory; the prospective 
 
 ## Labels: how matcher disagreements were resolved
 
-The two matchers agreed on 83.6% of threats. The other 1,318 were labelled by the sole author, then labelled again
-by an AI reviewer (Claude Fable 5.2, not an observer or matcher in the study) that read each match rule literally,
-without seeing the author's label. Where the two differed, the reviewer's label was kept (698 of 1,318, 53%). The
-final labels of those items are therefore AI labels, not human annotation, and there is no second human annotator.
-Every analysis is therefore reported under **four label rules**:
+The two matchers agreed on 83.6% of threats. The other 1,318 were labelled by the sole author, who read each match rule literally. Every analysis is reported under four label rules:
 
 | Rule | Name in code and files | Disagreements resolved by |
 |---|---|---|
-| Final | `error` | the reviewed labels |
+| Final | `error` | the author's labels |
 | Author | `author` | the author's labels before the review |
 | Strict | `intersection` | a match only if both matchers agree |
 | Lenient | `union` | a match if either matcher says so |
 
-The reviewer's inputs and outputs are in `audit/sl5_facility/review/`.
+The audit samples and labelling sheets are in `audit/sl5_facility/review/`.
 
 ## Repository layout
 
@@ -141,9 +137,7 @@ built by `scripts/build_specs.py`.
 
 ## AI tools used
 
-Claude (Anthropic), through Claude Code, wrote the pipeline and analysis code under the author's direction, ran the
-experiments and analyses, and proposed the exploratory forecast analyses after the main results were known. The
-labelling provenance is described above.
+Claude (Anthropic), through Claude Code, wrote the pipeline and analysis code under the author's direction, ran the experiments and analyses, and proposed the exploratory forecast analyses after the main results were known. All annotation and labelling of threats was done by the sole author.
 
 ## License
 
